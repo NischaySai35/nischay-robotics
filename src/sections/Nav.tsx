@@ -187,9 +187,10 @@ const OWN = listed.filter((p) => p.featured)
 function ProductsMenu({ onPick }: { onPick: () => void }) {
   const join = useWaitlist()
   return (
-    <div className="glass-strong bg-void w-[min(640px,calc(100vw-2rem))] p-3">
-      <div className="relative z-10 grid gap-3 md:grid-cols-[1.35fr_1fr]">
-        <div>
+    <div className="glass-strong bg-void w-[min(720px,calc(100vw-2rem))] p-3">
+      {/* minmax(0,…) so long descriptions truncate instead of stretching the columns past the panel. */}
+      <div className="relative z-10 grid gap-3 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
           <p className="text-chalk/35 px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.2em] uppercase">Popular</p>
           <ul>
             {OWN.map((p) => (
@@ -199,12 +200,12 @@ function ProductsMenu({ onPick }: { onPick: () => void }) {
                   onClick={onPick}
                   className="hover:bg-chalk/[0.05] flex items-center justify-between gap-3 rounded-xl px-3 py-2.5"
                 >
-                  <span className="min-w-0">
-                    <span className="block text-[14px] font-semibold">{p.name}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px] font-semibold">{p.name}</span>
                     <span className="text-chalk/50 mt-0.5 block truncate text-[12px]">{p.short}</span>
                   </span>
                   <span className={`shrink-0 text-[13px] ${p.price ? 'text-accent font-bold' : 'text-chalk/40 font-medium'}`}>
-                    {p.price ? inr(p.price) : 'Soon'}
+                    {p.price ? inr(p.price) : p.availability === 'preorder' ? 'Soon' : 'On request'}
                   </span>
                 </Link>
               </li>
@@ -212,7 +213,7 @@ function ProductsMenu({ onPick }: { onPick: () => void }) {
           </ul>
         </div>
 
-        <div className="md:border-chalk/10 md:border-l md:pl-3">
+        <div className="md:border-chalk/10 min-w-0 md:border-l md:pl-3">
           <p className="text-chalk/35 px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.2em] uppercase">Software</p>
           <ul>
             <li>
