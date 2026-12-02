@@ -201,13 +201,13 @@ const KIT_SHAPES = [
 ] as const
 
 const ADD_ONS = [
-  { label: '+ Modules', to: '/shop/tetrobot-lock-module' },
-  { label: '+ Wheels', to: '/shop/tetrobot-lock-wheel-tip' },
-  { label: '+ Camera & light', to: '/shop/tetrobot-lock-camera-light-tip' },
+  { label: '+ Modules', to: '/shop/tetrobot-v1-module' },
+  { label: '+ Wheels', to: '/shop/tetrobot-v1-wheel-tip' },
+  { label: '+ Camera & light', to: '/shop/tetrobot-v1-camera-light-tip' },
 ] as const
 
 function HeroKit() {
-  const kit = findProduct('tetrobot-lock-kit')
+  const kit = findProduct('tetrobot-kit-v1')
   const still = useReducedMotion()
   const [i, setI] = useState(0)
 
@@ -226,7 +226,7 @@ function HeroKit() {
       animate={{ opacity: 1, y: 0, rotate: 0 }}
       transition={{ duration: 1.1, delay: 0.45, ease: EASE }}
       className="glass-strong group relative mx-auto w-full max-w-sm overflow-hidden p-3 lg:mx-0"
-      aria-label="Tetrobot Lock Kit — in stock"
+      aria-label="Tetrobot Kit V1.0 — in stock"
     >
       <div className="pointer-events-none absolute -top-20 -right-16 h-48 w-48 rounded-full bg-[rgba(69,227,255,0.35)] blur-[60px]" />
 
@@ -236,7 +236,7 @@ function HeroKit() {
           <motion.img
             key={shape.src}
             src={shape.src}
-            alt={`Tetrobot Lock Kit built as: ${shape.label}`}
+            alt={`Tetrobot Kit V1.0 built as: ${shape.label}`}
             className="absolute inset-0 h-full w-full object-cover"
             initial={{ opacity: 0, scale: 1.06 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -285,9 +285,9 @@ function HeroKit() {
 
       <div className="relative z-10 px-2 pt-4 pb-2">
         <p className="text-accent text-[10px] font-semibold tracking-[0.22em] uppercase">Ships now · one kit, any shape</p>
-        <h2 className="font-display mt-1.5 text-xl leading-tight font-bold">Tetrobot Lock Kit</h2>
+        <h2 className="font-display mt-1.5 text-xl leading-tight font-bold">Tetrobot Kit V1.0</h2>
         <p className="text-chalk/60 mt-1 text-[13px] leading-snug">
-          Hub + two 2-DOF modules + gripper. Lock them together by hand, build any shape, program it your way.
+          Wireless hub + two 2-DOF modules + gripper. Push to lock, build any shape, program it from your phone or laptop.
         </p>
 
         <div className="mt-4 flex items-center justify-between gap-3">

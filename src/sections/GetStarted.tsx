@@ -17,7 +17,7 @@ const SHOP_LINK: Record<string, string> = {
 }
 
 /** The kit that ships today, shown above the releasing-soon range. */
-const lockKit = findProduct('tetrobot-lock-kit')
+const lockKit = findProduct('tetrobot-kit-v1')
 
 /**
  * The two things a visitor can actually do today, straight under the hero:
@@ -59,7 +59,7 @@ export function GetStarted() {
               <p className="text-accent text-[11px] font-semibold tracking-[0.24em] uppercase">Buy the hardware</p>
               <h2 className="mt-3 text-2xl sm:text-3xl">Modules & kits</h2>
               <p className="text-chalk/58 mt-2 text-sm leading-relaxed">
-                The Lock Kit ships now. Self-reconfiguring modules are releasing soon — join the waitlist to be first.
+                Tetrobot Kit V1.0 ships now. Self-reconfiguring modules are releasing soon — join the waitlist to be first.
               </p>
 
               <ul className="mt-5 divide-y divide-chalk/10">
@@ -68,7 +68,7 @@ export function GetStarted() {
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
                         <Link to={productPath(lockKit)} className="hover:text-accent transition-colors">
-                          Tetrobot Lock Kit
+                          Tetrobot Kit V1.0
                         </Link>
                         <span className="bg-gold text-onbrand rounded-full px-2 py-0.5 text-[9px] font-bold tracking-[0.14em] uppercase">
                           In stock

@@ -55,9 +55,9 @@ export const contact = {
 export const hero = {
   eyebrow: 'Modular shape-changing robotics · Bengaluru',
   titleLines: ['Robots that', 'can be', 'any shape.'],
-  body: 'Lock a hub, 2-DOF modules and tool tips together into any shape you want — an arm, a walker, a car, a desk lamp — and program it however you like. The Tetrobot Lock Kit ships now; our self-reconfiguring modules, which rebuild themselves, are releasing soon.',
+  body: 'Lock a hub, 2-DOF modules and tool tips together into any shape you want — an arm, a walker, a car, a desk lamp — and program it however you like. Tetrobot Kit V1.0 ships now; our self-reconfiguring modules, which rebuild themselves, are releasing soon.',
   stats: [
-    { value: 'Lock Kit', label: 'hub + 2 modules + gripper · in stock now' },
+    { value: 'Kit V1.0', label: 'hub + 2 modules + gripper · in stock now' },
     { value: '21', label: 'configurations from one hardware set' },
     { value: 'Patent', label: 'pending — shape-changing system' },
   ],
@@ -450,7 +450,7 @@ export const products: readonly Product[] = [
 export const productSection = {
   kicker: 'Modules',
   headline: 'Buy the parts. Build any body.',
-  lead: 'Every configuration on this page came from the same modules — latched, released and relatched. These self-reconfiguring modules are being readied for release now: join the list and you will be told the moment they ship. Want to build today? The Tetrobot Lock Kit — a hub, two 2-DOF modules and a gripper you lock together by hand — is in stock in the shop.',
+  lead: 'Every configuration on this page came from the same modules — latched, released and relatched. These self-reconfiguring modules are being readied for release now: join the list and you will be told the moment they ship. Want to build today? Tetrobot Kit V1.0 — a wireless hub, two 2-DOF modules and a gripper you push-lock together by hand — is in stock in the shop.',
   shippingNote:
     'Built and shipped from Bengaluru to anywhere in India. Every order takes 2–4 days to prepare before it ships.',
 }
@@ -567,7 +567,7 @@ export const pageAt = (path: PageInfo['path']): PageInfo => pages.find((p) => p.
 export const seo = {
   title: 'Nischay Robotics — Robots that can be any shape',
   description:
-    'An independent robotics lab in Bengaluru building modular robots that can be any shape — Tetrobot Lock kits shipping now, self-reconfiguring modules releasing soon — and Tetrobot, a graph-native robotics runtime for robots whose body changes at runtime.',
+    'An independent robotics lab in Bengaluru building modular robots that can be any shape — Tetrobot Kit V1.0 shipping now, self-reconfiguring modules releasing soon — and Tetrobot, a graph-native robotics runtime for robots whose body changes at runtime.',
   /** The live domain. Change it here AND in index.html and public/robots.txt
    *  (static files the build copies as-is). The sitemap, product pages and
    *  Merchant feed are generated from this value. */
@@ -579,8 +579,8 @@ export const seo = {
    `id` when the message changes so people who closed the old one see it. */
 
 export const announcement = {
-  id: 'lock-kit-2026-12',
-  text: 'Tetrobot Lock Kit in stock — build any shape · SO-101 robot arms from ₹20,999' as string | null,
+  id: 'tetrobot-v1-2026-12',
+  text: 'Tetrobot Kit V1.0 in stock — build any shape · SO-101 robot arms from ₹20,999' as string | null,
   cta: 'Shop now',
   /** Where the button goes. `null` opens the waitlist form instead. */
   to: '/shop' as string | null,

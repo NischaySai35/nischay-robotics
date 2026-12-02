@@ -56,7 +56,7 @@ export const store = {
 const rupees = (n: number) => '₹' + n.toLocaleString('en-IN')
 
 export const SHOP_DESCRIPTION =
-  'Buy Tetrobot modular robot kits that lock into any shape, extra 2-DOF modules and tool tips, plus assembled SO-101 robot arms for LeRobot from Nischay Robotics, Bengaluru. Prices include all taxes; delivered across India.'
+  'Buy Tetrobot Kit V1.0 — a modular robot that locks into any shape — plus extra 2-DOF modules and tool tips, plus assembled SO-101 robot arms for LeRobot from Nischay Robotics, Bengaluru. Prices include all taxes; delivered across India.'
 
 export const freeShippingLine = `Free shipping on orders over ${rupees(store.shipping.freeAbove)}`
 export const deliveryLine = `Dispatched from Bengaluru in ${store.shipping.handlingDays.join('–')} days · delivered anywhere in India in ${store.shipping.transitDays.join('–')} business days`
@@ -156,18 +156,20 @@ const SO101_SPECS = [
 ] as const
 
 export const catalog: readonly CatalogItem[] = [
-  /* -- Tetrobot Lock series — manual-locking modules, shipping now ----------
-     Each module has 2 degrees of freedom and locks on by hand. A hub is the
-     centre of every build; modules and tool tips attach to it and to each
-     other in any shape.
-     TODO: prices. `null` shows "Price on request" and the WhatsApp order
-     button until real prices go in here.                                   */
+  /* -- Tetrobot Kit V1.0 — manual shape-changing range, shipping now -------
+     The hub holds the PCB, ESP32-C3 controller and rechargeable LiPo, with a
+     charging port, power button and connectors on all four sides. Every module
+     is 2-DOF (bend + twist). Any module locks to any module, hub or tool tip:
+     align and push — it only locks when aligned — and press the 4 release
+     buttons (2 per lock) to take it apart. Each face carries 3 contacts:
+     V+, V− and signal. The hub is sold only inside the kit.
+     TODO: kit and module prices. `null` shows "Price on request".          */
   {
-    slug: 'tetrobot-lock-kit',
-    name: 'Tetrobot Lock Kit — Hub + 2 Modules + Gripper',
+    slug: 'tetrobot-kit-v1',
+    name: 'Tetrobot Kit V1.0 — Hub + 2 Modules + Gripper',
     brand: 'Nischay Robotics',
     category: 'kits',
-    sku: 'NR-LOCK-KIT',
+    sku: 'NR-TB-V1-KIT',
     price: null,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
@@ -178,37 +180,48 @@ export const catalog: readonly CatalogItem[] = [
       '/products/tetrobot-lock/line.jpg',
       '/products/tetrobot-lock/arm-reach.jpg',
     ],
-    short: 'A hub, two 2-DOF modules and a gripper that lock together by hand into any shape — an arm, a walker, a crawler, whatever you build — and you program it however you want.',
+    short: 'A wireless hub, two 2-DOF modules and a gripper that push-lock together into any shape — an arm, a walker, a crawler, whatever you build — and you program it however you want.',
     description: [
-      'The Lock Kit is the quickest way into modular robotics. The hub sits at the centre; the two modules and the gripper lock onto it, and onto each other, by hand. Unlock, rearrange, lock again: the same parts become a robot arm on your desk, a walker on the floor, or a shape nobody has tried yet.',
-      'Every module has two degrees of freedom, so even this starter set moves in useful ways. What it does is up to your code: build the shape you need and program it the way you want.',
-      'Want a bigger robot? Add extra Lock Modules and tool tips at any time — they all fit the same hub.',
+      'Tetrobot Kit V1.0 is a modular robot you rebuild by hand. The hub is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable LiPo. Lock modules and tool tips onto any of its four sides, or onto each other, and the same parts become a robot arm, a walker, a crawler or a shape nobody has tried yet.',
+      'Joining is one push: line the parts up and press them together. A connector only locks when it is aligned correctly, so it cannot go on the wrong way. To take a module off, press its four release buttons — two on each lock — and pull. Each face carries power and signal through three contacts, so there are no wires to plug.',
+      'Every hub has its own ID. Switch it on, connect from your phone or laptop over Wi-Fi or a hotspot, and follow the manual. Every module adds two degrees of freedom — bend and twist — so each module you add makes the robot more capable. What it does is up to your program.',
+      'Want a bigger robot? Add extra V1.0 modules and tool tips at any time. More module designs are on the way.',
     ],
     highlights: [
       'Build any shape — arm, walker, crawler, tower and more',
-      'Modules lock on by hand: quick to rebuild, again and again',
-      '2 degrees of freedom in every module',
+      'Push to lock, press to release: rebuild in seconds',
+      'Connectors only lock when aligned, and carry power and signal',
+      'Wireless hub: ESP32-C3, rechargeable LiPo, connect from phone or laptop',
+      'Every module is 2-DOF — bend and twist',
       'Gripper included, so the robot can pick things up',
       'Program it however you want',
-      'Grows with extra modules, wheel tips and camera & light tips',
     ],
     specs: [
-      ['Series', 'Tetrobot Lock (manual locking)'],
-      ['Modules', '2, plus the hub and a gripper'],
-      ['Degrees of freedom', '2 per module'],
-      ['Connection', 'Locked by hand between hub, modules and tips'],
+      ['Version', 'Tetrobot V1.0 (manual shape-changing)'],
+      ['In the kit', 'Hub, 2 modules, gripper'],
+      ['Controller', 'ESP32-C3 on the hub’s own PCB'],
+      ['Connection', 'Wi-Fi — connect from your phone or laptop, or over a hotspot'],
+      ['Power', 'Rechargeable LiPo in the hub, charging port, power button'],
+      ['Hub faces', '4 connectors, one on each side'],
+      ['Modules', '2 degrees of freedom each — bend and twist'],
+      ['Connector', 'Push to lock (aligned only), 4 release buttons; 3 contacts: V+, V−, signal'],
       ['Programming', 'Open — program any shape the way you want'],
     ],
-    inBox: ['1 × Tetrobot hub', '2 × Tetrobot Lock Modules (2-DOF)', '1 × gripper module', 'Getting-started guide'],
+    inBox: [
+      '1 × Tetrobot V1.0 hub (controller, battery, unique hub ID)',
+      '2 × Tetrobot V1.0 modules (2-DOF)',
+      '1 × Tetrobot V1.0 gripper',
+      'Manual — connecting parts, Wi-Fi setup and first steps',
+    ],
     countryOfOrigin: 'India',
     featured: true,
   },
   {
-    slug: 'tetrobot-lock-module',
-    name: 'Tetrobot Lock Module — 2-DOF',
+    slug: 'tetrobot-v1-module',
+    name: 'Tetrobot V1.0 Module — 2-DOF',
     brand: 'Nischay Robotics',
     category: 'modules',
-    sku: 'NR-LOCK-MOD',
+    sku: 'NR-TB-V1-MOD',
     price: null,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
@@ -217,47 +230,48 @@ export const catalog: readonly CatalogItem[] = [
       '/products/tetrobot-lock/tower.jpg',
       '/products/tetrobot-lock/bend.jpg',
     ],
-    short: 'One extra 2-DOF module for your Lock Kit — more reach, more legs, bigger shapes.',
+    short: 'An extra 2-DOF module (bend + twist) for your Tetrobot Kit V1.0 — more reach, more legs, bigger shapes.',
     description: [
-      'Each Lock Module adds two more degrees of freedom to your robot. Lock it onto the hub or onto another module to make a longer arm, more legs, or a taller tower.',
-      'Buy as many as your build needs. Every module fits every other part of the Tetrobot Lock series.',
+      'Each module adds two degrees of freedom — bend and twist — to your robot. Push it onto the hub, another module or a tool tip to make a longer arm, more legs or a taller tower; press its release buttons to take it off again.',
+      'Buy as many as your build needs. Every V1.0 module fits every other V1.0 part.',
     ],
-    highlights: ['2 degrees of freedom', 'Locks onto the hub, other modules and tool tips', 'Add as many as you like'],
+    highlights: ['2 degrees of freedom — bend and twist', 'Locks onto the hub, other modules and tool tips', 'Power and signal pass through the connector', 'Add as many as you like'],
     specs: [
-      ['Series', 'Tetrobot Lock (manual locking)'],
-      ['Degrees of freedom', '2'],
-      ['Fits', 'Tetrobot Lock Kit, hub, modules and tips'],
+      ['Version', 'Tetrobot V1.0'],
+      ['Degrees of freedom', '2 — bend and twist'],
+      ['Connector', 'Push to lock (aligned only), release buttons; 3 contacts: V+, V−, signal'],
+      ['Needs', 'Tetrobot Kit V1.0 (the hub powers and controls it)'],
     ],
-    inBox: ['1 × Tetrobot Lock Module (2-DOF)'],
+    inBox: ['1 × Tetrobot V1.0 module (2-DOF)'],
     countryOfOrigin: 'India',
     featured: true,
   },
   {
-    slug: 'tetrobot-lock-wheel-tip',
-    name: 'Tetrobot Wheel Tip — Lock Series',
+    slug: 'tetrobot-v1-wheel-tip',
+    name: 'Tetrobot V1.0 Wheel Tip — Motor Driven',
     brand: 'Nischay Robotics',
     category: 'accessories',
-    sku: 'NR-LOCK-WHEEL',
-    price: null,
+    sku: 'NR-TB-V1-WHEEL',
+    price: 3699,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/tetrobot-lock/crawler.jpg', '/products/tetrobot-lock/line.jpg'],
-    short: 'Lock a wheel onto your robot and drive it — turn your build into a car, a rover, or anything that rolls.',
+    short: 'A motor-driven wheel that locks onto your robot so it can drive — make a car, a rover, or anything that rolls.',
     description: [
-      'The wheel tip locks onto a module or the hub like any other part. Add wheels and your robot can drive: make it a car, a rover, or a rolling shape of your own, and program how it moves.',
+      'The wheel tip has its own motor and locks onto a module or the hub like any other part, taking power and signal through the connector. Add wheels and your robot drives: build a car, a rover or a rolling shape of your own, and program how it moves.',
     ],
-    highlights: ['Locks on like a module', 'Make cars, rovers and rolling robots', 'Combine several for wheeled bodies'],
-    specs: [['Series', 'Tetrobot Lock (manual locking)'], ['Fits', 'Tetrobot Lock Kit, hub and modules']],
+    highlights: ['Motor-driven wheel', 'Push-locks on like a module — no wiring', 'Make cars, rovers and rolling robots'],
+    specs: [['Version', 'Tetrobot V1.0'], ['Drive', 'Built-in motor'], ['Fits', 'Tetrobot Kit V1.0 hub and modules']],
     inBox: ['1 × wheel tip'],
     countryOfOrigin: 'India',
   },
   {
-    slug: 'tetrobot-lock-camera-light-tip',
-    name: 'Tetrobot Camera & Light Tip — Lock Series',
+    slug: 'tetrobot-v1-camera-light-tip',
+    name: 'Tetrobot V1.0 Camera & Light Tip',
     brand: 'Nischay Robotics',
     category: 'accessories',
-    sku: 'NR-LOCK-CAMLIGHT',
-    price: null,
+    sku: 'NR-TB-V1-CAMLIGHT',
+    price: 1999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/tetrobot-lock/tower-head.jpg', '/products/tetrobot-lock/arm-reach.jpg'],
@@ -267,7 +281,7 @@ export const catalog: readonly CatalogItem[] = [
       'How it moves is up to your program — that is the point of Tetrobot.',
     ],
     highlights: ['Built-in light', 'Clip for a camera', 'Make a robotic desk lamp, a gimbal or a camera rig'],
-    specs: [['Series', 'Tetrobot Lock (manual locking)'], ['Fits', 'Tetrobot Lock Kit, hub and modules']],
+    specs: [['Version', 'Tetrobot V1.0'], ['Fits', 'Tetrobot Kit V1.0 hub and modules']],
     inBox: ['1 × camera & light tip'],
     countryOfOrigin: 'India',
   },
@@ -570,8 +584,8 @@ export const catalog: readonly CatalogItem[] = [
   },
   {
     slug: 'feetech-st3215-servo-12v-30kg',
-    name: 'Feetech ST3215 Serial Bus Servo — 12V, 30 kg·cm',
-    brand: 'Feetech',
+    name: 'Waveshare / Feetech ST3215 Serial Bus Servo — 12V, 30 kg·cm',
+    brand: 'Waveshare',
     category: 'components',
     sku: 'NR-ST3215-12V',
     price: 2599,
@@ -581,7 +595,7 @@ export const catalog: readonly CatalogItem[] = [
     short: 'The 12V, 30 kg·cm serial bus servo used in SO-100 and SO-101 arms — with position, speed and load feedback.',
     description: [
       'A smart serial bus servo: daisy-chain many on one cable, give each an ID, and read back position, speed, load, voltage and temperature. It is the servo the SO-100 and SO-101 arms are built on, and works just as well in your own robots.',
-      'Every servo is checked before it ships.',
+      'Feetech makes this servo and Waveshare sells it under its own label — it is the same hardware as the Feetech STS3215. Every servo is checked before it ships.',
     ],
     highlights: [
       '12V, about 30 kg·cm of torque',

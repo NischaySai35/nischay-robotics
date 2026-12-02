@@ -26,6 +26,26 @@
 
 # Single-page app: hash routes need no rewrite, but this keeps deep links safe.
 [[redirects]]
+  from = "/shop/tetrobot-lock-kit"
+  to = "/shop/tetrobot-kit-v1"
+  status = 301
+
+[[redirects]]
+  from = "/shop/tetrobot-lock-module"
+  to = "/shop/tetrobot-v1-module"
+  status = 301
+
+[[redirects]]
+  from = "/shop/tetrobot-lock-wheel-tip"
+  to = "/shop/tetrobot-v1-wheel-tip"
+  status = 301
+
+[[redirects]]
+  from = "/shop/tetrobot-lock-camera-light-tip"
+  to = "/shop/tetrobot-v1-camera-light-tip"
+  status = 301
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
