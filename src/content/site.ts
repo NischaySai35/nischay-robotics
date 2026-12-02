@@ -59,7 +59,7 @@ export const hero = {
   stats: [
     { value: 'Kit V1.0', label: 'hub + 2 modules + gripper · in stock now' },
     { value: '21', label: 'configurations from one hardware set' },
-    { value: 'Patent', label: 'pending — shape-changing system' },
+    { value: '2-DOF', label: 'every module bends and twists — add more for more shapes' },
   ],
 } as const
 
