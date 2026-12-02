@@ -65,8 +65,8 @@ export function Hero() {
       id="top"
       className="relative z-10 flex min-h-[100svh] flex-col justify-center px-5 pt-32 pb-20 sm:px-8"
     >
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_340px]">
-       <div className="min-w-0">
+      <div className="mx-auto grid w-full max-w-6xl items-start gap-x-[clamp(1.5rem,3vw,3rem)] gap-y-12 lg:grid-cols-[minmax(0,1fr)_clamp(300px,28vw,400px)]">
+       <div className="@container min-w-0">
         {/* Eyebrow */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
@@ -84,7 +84,7 @@ export function Hero() {
         </motion.div>
 
         {/* Title */}
-        <h1 className="mt-8 text-[clamp(2.9rem,9vw,7.2rem)] leading-[0.94]">
+        <h1 className="mt-8 text-[clamp(2.6rem,16.5cqw,7.2rem)] leading-[0.94]">
           {hero.titleLines.map((line, i) => (
             <motion.span
               key={line}
@@ -225,13 +225,13 @@ function HeroKit() {
       initial={{ opacity: 0, y: 30, rotate: 1.5 }}
       animate={{ opacity: 1, y: 0, rotate: 0 }}
       transition={{ duration: 1.1, delay: 0.45, ease: EASE }}
-      className="glass-strong group relative mx-auto w-full max-w-sm overflow-hidden p-3 lg:mx-0"
+      className="glass-strong group relative mx-auto w-full max-w-sm overflow-hidden p-3 lg:sticky lg:top-28 lg:mx-0 lg:mt-[4.25rem] lg:max-w-none"
       aria-label="Tetrobot Kit V1.0 — in stock"
     >
       <div className="pointer-events-none absolute -top-20 -right-16 h-48 w-48 rounded-full bg-[rgba(69,227,255,0.35)] blur-[60px]" />
 
       {/* Shape-shifting photo */}
-      <Link to={productPath(kit)} className="relative block aspect-[4/3] overflow-hidden rounded-[1.1rem] bg-black/5">
+      <Link to={productPath(kit)} className="relative block aspect-[4/3] max-h-[34svh] w-full overflow-hidden rounded-[1.1rem] bg-black/5">
         <AnimatePresence initial={false}>
           <motion.img
             key={shape.src}
@@ -286,7 +286,7 @@ function HeroKit() {
       <div className="relative z-10 px-2 pt-4 pb-2">
         <p className="text-accent text-[10px] font-semibold tracking-[0.22em] uppercase">Ships now · one kit, any shape</p>
         <h2 className="font-display mt-1.5 text-xl leading-tight font-bold">Tetrobot Kit V1.0</h2>
-        <p className="text-chalk/60 mt-1 text-[13px] leading-snug">
+        <p className="text-chalk/60 mt-1 text-[13px] leading-snug [@media(max-height:700px)]:hidden">
           Wireless hub + two 2-DOF modules + gripper. Push to lock, build any shape, program it from your phone or laptop.
         </p>
 
