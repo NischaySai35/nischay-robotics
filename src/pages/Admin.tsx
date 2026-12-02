@@ -237,7 +237,7 @@ export default function Admin() {
   useEffect(() => {
     document.title = unseen > 0 ? `(${unseen}) Waitlist — Nischay Robotics` : 'Waitlist — Nischay Robotics'
     return () => {
-      document.title = 'Nischay Robotics — Robots that change their own shape'
+      document.title = 'Nischay Robotics — Robots that can be any shape'
     }
   }, [unseen])
 

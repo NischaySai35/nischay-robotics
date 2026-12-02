@@ -17,7 +17,7 @@ export const company = {
   founded: 2026,
   location: 'Bengaluru, Karnataka, India',
   descriptor: 'Modular shape-changing robotics',
-  tagline: 'Robots that change their own shape.',
+  tagline: 'Robots that can be any shape.',
 } as const
 
 export const links = {
@@ -54,10 +54,10 @@ export const contact = {
 
 export const hero = {
   eyebrow: 'Modular shape-changing robotics · Bengaluru',
-  titleLines: ['Robots that', 'change their', 'own shape.'],
-  body: 'We build modular robots that rebuild themselves — a walker becomes an arm becomes a rolling vehicle, from the same parts. Modules and developer kits are releasing soon, running on Tetrobot, our graph-native runtime.',
+  titleLines: ['Robots that', 'can be', 'any shape.'],
+  body: 'Lock a hub, 2-DOF modules and tool tips together into any shape you want — an arm, a walker, a car, a desk lamp — and program it however you like. The Tetrobot Lock Kit ships now; our self-reconfiguring modules, which rebuild themselves, are releasing soon.',
   stats: [
-    { value: '₹29,999', label: 'per module · 3-module kit ₹84,999' },
+    { value: 'Lock Kit', label: 'hub + 2 modules + gripper · in stock now' },
     { value: '21', label: 'configurations from one hardware set' },
     { value: 'Patent', label: 'pending — shape-changing system' },
   ],
@@ -450,7 +450,7 @@ export const products: readonly Product[] = [
 export const productSection = {
   kicker: 'Modules',
   headline: 'Buy the parts. Build any body.',
-  lead: 'Every configuration on this page came from the same modules — latched, released and relatched. They are being readied for release now. Join the list and you will be told the moment they ship, before anyone else.',
+  lead: 'Every configuration on this page came from the same modules — latched, released and relatched. These self-reconfiguring modules are being readied for release now: join the list and you will be told the moment they ship. Want to build today? The Tetrobot Lock Kit — a hub, two 2-DOF modules and a gripper you lock together by hand — is in stock in the shop.',
   shippingNote:
     'Built and shipped from Bengaluru to anywhere in India. Every order takes 2–4 days to prepare before it ships.',
 }
@@ -565,9 +565,9 @@ export type PageInfo = (typeof pages)[number]
 export const pageAt = (path: PageInfo['path']): PageInfo => pages.find((p) => p.path === path)!
 
 export const seo = {
-  title: 'Nischay Robotics — Robots that change their own shape',
+  title: 'Nischay Robotics — Robots that can be any shape',
   description:
-    'An independent robotics lab in Bengaluru building modular, self-reconfiguring machines and Tetrobot, a graph-native robotics runtime for robots whose body changes at runtime.',
+    'An independent robotics lab in Bengaluru building modular robots that can be any shape — Tetrobot Lock kits shipping now, self-reconfiguring modules releasing soon — and Tetrobot, a graph-native robotics runtime for robots whose body changes at runtime.',
   /** The live domain. Change it here AND in index.html and public/robots.txt
    *  (static files the build copies as-is). The sitemap, product pages and
    *  Merchant feed are generated from this value. */
@@ -579,8 +579,8 @@ export const seo = {
    `id` when the message changes so people who closed the old one see it. */
 
 export const announcement = {
-  id: 'so101-2026-11',
-  text: 'SO-101 robot arms in stock from ₹20,999 · Tetrobot modules from ₹29,999' as string | null,
+  id: 'lock-kit-2026-12',
+  text: 'Tetrobot Lock Kit in stock — build any shape · SO-101 robot arms from ₹20,999' as string | null,
   cta: 'Shop now',
   /** Where the button goes. `null` opens the waitlist form instead. */
   to: '/shop' as string | null,

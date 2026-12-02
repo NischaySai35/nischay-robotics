@@ -4,9 +4,20 @@ import { DownloadCompact } from '@/components/DownloadPanel'
 import { Link } from '@/components/ui/Link'
 import { ArrowIcon, Reveal, Section } from '@/components/ui/primitives'
 import { currency, products, software } from '@/content/site'
+import { findProduct, productPath } from '@/content/catalog'
 import { useWaitlist } from '@/lib/waitlistContext'
 
 const inr = (n: number) => n.toLocaleString('en-IN')
+
+/** Where each name in the list goes in the shop. Tool tips are several products, so they open that category. */
+const SHOP_LINK: Record<string, string> = {
+  module: '/shop/tetrobot-module',
+  kit: '/shop/tetrobot-kit',
+  'tool-tips': '/shop#accessories',
+}
+
+/** The kit that ships today, shown above the releasing-soon range. */
+const lockKit = findProduct('tetrobot-lock-kit')
 
 /**
  * The two things a visitor can actually do today, straight under the hero:
@@ -48,15 +59,44 @@ export function GetStarted() {
               <p className="text-accent text-[11px] font-semibold tracking-[0.24em] uppercase">Buy the hardware</p>
               <h2 className="mt-3 text-2xl sm:text-3xl">Modules & kits</h2>
               <p className="text-chalk/58 mt-2 text-sm leading-relaxed">
-                Releasing soon. Join the waitlist and you'll be first to order.
+                The Lock Kit ships now. Self-reconfiguring modules are releasing soon — join the waitlist to be first.
               </p>
 
               <ul className="mt-5 divide-y divide-chalk/10">
+                {lockKit && (
+                  <li className="flex items-center gap-4 py-3.5">
+                    <div className="min-w-0 flex-1">
+                      <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
+                        <Link to={productPath(lockKit)} className="hover:text-accent transition-colors">
+                          Tetrobot Lock Kit
+                        </Link>
+                        <span className="bg-gold text-onbrand rounded-full px-2 py-0.5 text-[9px] font-bold tracking-[0.14em] uppercase">
+                          In stock
+                        </span>
+                      </p>
+                      <p className="text-chalk/50 mt-0.5 text-[13px]">
+                        {lockKit.price ? (
+                          <span className="text-gold-grad font-display text-lg font-bold">₹{inr(lockKit.price)}</span>
+                        ) : (
+                          'Hub + 2 modules + gripper · build any shape'
+                        )}
+                      </p>
+                    </div>
+                    <Link
+                      to={productPath(lockKit)}
+                      className="from-sun via-gold to-ember text-onbrand shrink-0 rounded-full bg-gradient-to-br px-4 py-2 text-[12px] font-bold shadow-[0_8px_24px_-10px_rgba(255,201,60,0.8)] transition-all hover:-translate-y-0.5"
+                    >
+                      Buy now
+                    </Link>
+                  </li>
+                )}
                 {products.map((p) => (
                   <li key={p.slug} className="flex items-center gap-4 py-3.5">
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
-                        {p.name}
+                        <Link to={SHOP_LINK[p.slug] ?? '/shop'} className="hover:text-accent transition-colors">
+                          {p.name}
+                        </Link>
                         {p.featured && (
                           <span className="bg-gold text-onbrand rounded-full px-2 py-0.5 text-[9px] font-bold tracking-[0.14em] uppercase">
                             Best value

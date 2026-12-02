@@ -1,6 +1,9 @@
-import { motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useEffect, useState } from 'react'
 import { HeroDownloadButton } from '@/components/DownloadPanel'
+import { Link } from '@/components/ui/Link'
 import { Button, ArrowIcon } from '@/components/ui/primitives'
+import { findProduct, inr, productPath } from '@/content/catalog'
 import { company, featuredVideo, hero, links } from '@/content/site'
 import { navigate } from '@/lib/router'
 import { useVideoPlayer } from '@/lib/videoContext'
@@ -62,7 +65,8 @@ export function Hero() {
       id="top"
       className="relative z-10 flex min-h-[100svh] flex-col justify-center px-5 pt-32 pb-20 sm:px-8"
     >
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_340px]">
+       <div className="min-w-0">
         {/* Eyebrow */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
@@ -120,8 +124,8 @@ export function Hero() {
           transition={{ duration: 0.9, delay: 0.62, ease: EASE }}
           className="mt-10 flex flex-wrap items-center gap-3"
         >
-          <Button onClick={() => navigate('/modules')}>
-            Buy modules <ArrowIcon />
+          <Button onClick={() => navigate('/shop')}>
+            Shop kits <ArrowIcon />
           </Button>
           {/* Always the latest release, for the visitor's own OS. */}
           <HeroDownloadButton />
@@ -155,6 +159,9 @@ export function Hero() {
             </div>
           ))}
         </motion.dl>
+       </div>
+
+        <HeroKit />
       </div>
 
       {/* Scroll cue */}
@@ -177,6 +184,143 @@ export function Hero() {
         </div>
       </motion.div>
     </section>
+  )
+}
+
+/* -- The kit that ships today, beside the headline ----------------------------
+   One photo frame that steps through what the same parts become — the
+   headline's promise, shown with the real kit — with the buy button under it. */
+
+const KIT_SHAPES = [
+  { src: '/products/tetrobot-lock/hero-kit-parts.jpg', label: 'In the box' },
+  { src: '/products/tetrobot-lock/hero-arm-gripper.jpg', label: 'Robot arm' },
+  { src: '/products/tetrobot-lock/hero-walker.jpg', label: 'Walker' },
+  { src: '/products/tetrobot-lock/hero-crawler.jpg', label: 'Crawler' },
+  { src: '/products/tetrobot-lock/hero-tower.jpg', label: 'Tower' },
+  { src: '/products/tetrobot-lock/hero-arm-reach.jpg', label: 'Reaching arm' },
+] as const
+
+const ADD_ONS = [
+  { label: '+ Modules', to: '/shop/tetrobot-lock-module' },
+  { label: '+ Wheels', to: '/shop/tetrobot-lock-wheel-tip' },
+  { label: '+ Camera & light', to: '/shop/tetrobot-lock-camera-light-tip' },
+] as const
+
+function HeroKit() {
+  const kit = findProduct('tetrobot-lock-kit')
+  const still = useReducedMotion()
+  const [i, setI] = useState(0)
+
+  useEffect(() => {
+    if (still) return
+    const t = window.setInterval(() => setI((n) => (n + 1) % KIT_SHAPES.length), 2600)
+    return () => window.clearInterval(t)
+  }, [still])
+
+  if (!kit) return null
+  const shape = KIT_SHAPES[i]
+
+  return (
+    <motion.aside
+      initial={{ opacity: 0, y: 30, rotate: 1.5 }}
+      animate={{ opacity: 1, y: 0, rotate: 0 }}
+      transition={{ duration: 1.1, delay: 0.45, ease: EASE }}
+      className="glass-strong group relative mx-auto w-full max-w-sm overflow-hidden p-3 lg:mx-0"
+      aria-label="Tetrobot Lock Kit — in stock"
+    >
+      <div className="pointer-events-none absolute -top-20 -right-16 h-48 w-48 rounded-full bg-[rgba(69,227,255,0.35)] blur-[60px]" />
+
+      {/* Shape-shifting photo */}
+      <Link to={productPath(kit)} className="relative block aspect-[4/3] overflow-hidden rounded-[1.1rem] bg-black/5">
+        <AnimatePresence initial={false}>
+          <motion.img
+            key={shape.src}
+            src={shape.src}
+            alt={`Tetrobot Lock Kit built as: ${shape.label}`}
+            className="absolute inset-0 h-full w-full object-cover"
+            initial={{ opacity: 0, scale: 1.06 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: EASE }}
+          />
+        </AnimatePresence>
+        {/* Preload the rest so each step is instant. */}
+        <span className="hidden">
+          {KIT_SHAPES.map((s) => (
+            <img key={s.src} src={s.src} alt="" />
+          ))}
+        </span>
+
+        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-white uppercase backdrop-blur">
+          <span className="relative flex h-1.5 w-1.5">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-[#7CFF8A] opacity-75 [animation:pulse-ring_2s_ease-out_infinite]" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#7CFF8A]" />
+          </span>
+          In stock
+        </span>
+
+        <AnimatePresence mode="wait">
+          <motion.span
+            key={shape.label}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.35 }}
+            className="bg-gold text-onbrand absolute bottom-3 left-3 rounded-full px-3 py-1 text-[11px] font-bold"
+          >
+            {i === 0 ? shape.label : `Now: ${shape.label}`}
+          </motion.span>
+        </AnimatePresence>
+
+        {/* Progress — one tick per shape */}
+        <span className="absolute right-3 bottom-4 flex gap-1">
+          {KIT_SHAPES.map((s, k) => (
+            <span
+              key={s.src}
+              className={`h-1 rounded-full transition-all duration-500 ${k === i ? 'w-4 bg-white' : 'w-1 bg-white/50'}`}
+            />
+          ))}
+        </span>
+      </Link>
+
+      <div className="relative z-10 px-2 pt-4 pb-2">
+        <p className="text-accent text-[10px] font-semibold tracking-[0.22em] uppercase">Ships now · one kit, any shape</p>
+        <h2 className="font-display mt-1.5 text-xl leading-tight font-bold">Tetrobot Lock Kit</h2>
+        <p className="text-chalk/60 mt-1 text-[13px] leading-snug">
+          Hub + two 2-DOF modules + gripper. Lock them together by hand, build any shape, program it your way.
+        </p>
+
+        <div className="mt-4 flex items-center justify-between gap-3">
+          {kit.price ? (
+            <span className="text-gold-grad font-display text-2xl font-bold">{inr(kit.price)}</span>
+          ) : (
+            <span className="text-chalk/55 text-[12px] leading-tight">
+              Price on request
+              <br />
+              <span className="text-chalk/40">order on WhatsApp</span>
+            </span>
+          )}
+          <Link
+            to={productPath(kit)}
+            className="from-sun via-gold to-ember text-onbrand inline-flex items-center gap-2 rounded-full bg-gradient-to-br px-5 py-2.5 text-[13px] font-bold shadow-[0_10px_28px_-10px_rgba(255,201,60,0.9)] transition-transform hover:-translate-y-0.5"
+          >
+            Buy now <ArrowIcon />
+          </Link>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {ADD_ONS.map((a) => (
+            <Link
+              key={a.to}
+              to={a.to}
+              className="glass-soft text-chalk/70 hover:text-accent !rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors"
+            >
+              {a.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </motion.aside>
   )
 }
 

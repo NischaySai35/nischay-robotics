@@ -54,7 +54,7 @@ export function Section({
     width === 'wide' ? 'max-w-[1400px]' : width === 'narrow' ? 'max-w-3xl' : 'max-w-6xl'
 
   return (
-    <section id={id} className={`relative z-10 px-5 py-24 sm:px-8 md:py-32 ${className}`}>
+    <section id={id} className={`relative z-10 px-5 py-14 sm:px-8 md:py-20 ${className}`}>
       <div className={`mx-auto ${max}`}>{children}</div>
     </section>
   )

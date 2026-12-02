@@ -84,7 +84,7 @@ export function Price({ item, large = false }: { item: CatalogItem; large?: bool
   if (item.price === null) {
     return (
       <span className={`text-chalk/50 ${large ? 'text-xl' : 'text-sm'}`}>
-        {item.availability === 'made_to_order' ? 'Price on request' : 'Price at launch'}
+        {item.availability === 'preorder' ? 'Price at launch' : 'Price on request'}
       </span>
     )
   }
