@@ -163,14 +163,14 @@ export const catalog: readonly CatalogItem[] = [
      align and push — it only locks when aligned — and press the 4 release
      buttons (2 per lock) to take it apart. Each face carries 3 contacts:
      V+, V− and signal. The hub is sold only inside the kit.
-     TODO: kit and module prices. `null` shows "Price on request".          */
+     TODO: module price. `null` shows "Price on request".          */
   {
     slug: 'tetrobot-kit-v1',
     name: 'Tetrobot Kit V1.0 — Hub + 2 Modules + Gripper',
     brand: 'Nischay Robotics',
     category: 'kits',
     sku: 'NR-TB-V1-KIT',
-    price: null,
+    price: 17999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: [
