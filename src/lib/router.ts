@@ -23,8 +23,8 @@ const EVENT = 'nr:navigate'
  * page mounts exactly once and its deep-link scroll lands correctly.
  */
 const REDIRECTS: Record<string, string> = {
-  '/download': '/tetrobot#download',
-  '/downloads': '/tetrobot#download',
+  '/download': '/software#download',
+  '/downloads': '/software#download',
   // Renamed product pages (Netlify also 301s these — see netlify.toml).
   '/shop/tetrobot-developer-kit': '/shop/tetrobot-kit',
   '/shop/tetrobot-tool-tips': '/shop/tetrobot-gripper-tip',
@@ -50,9 +50,17 @@ function subscribe(cb: () => void) {
 
 const snapshot = () => window.location.pathname + window.location.hash
 
+/* The build renders every page to HTML on the server (src/entry-server.tsx),
+   where there is no window. This is the path that render is for. */
+let serverLocation = '/'
+export function setServerLocation(path: string) {
+  serverLocation = path
+}
+const serverSnapshot = () => serverLocation
+
 /** Current path plus hash, re-rendering on every navigation. */
 export function useLocation(): { path: string; hash: string } {
-  const loc = useSyncExternalStore(subscribe, snapshot, () => '/')
+  const loc = useSyncExternalStore(subscribe, snapshot, serverSnapshot)
   const i = loc.indexOf('#')
   const rawPath = i === -1 ? loc : loc.slice(0, i)
   // Normalise "/modules/" to "/modules" so a trailing slash never 404s.

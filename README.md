@@ -1,10 +1,12 @@
 # Nischay Robotics
 
-Marketing site for Nischay Robotics — an independent robotics lab in Bengaluru
-building modular, shape-changing robots and **Tetrobot**, a graph-native
-robotics runtime.
+Website for Nischay Robotics, Bengaluru, makers of **TETROBOT**: modular robot
+building blocks, Lego for real robots. Identical motorised modules join by hand,
+and power and data flow to one master box. The Tetrobot graph-native runtime
+(the software) lives at /software.
 
-Single-page React app. Static build, deploys anywhere.
+React app, server-rendered to static HTML at build time (see "SEO & AI
+discoverability" below). Deploys anywhere.
 
 ---
 
@@ -333,6 +335,35 @@ Routing is hand-rolled in `lib/router.ts` — real paths, no library. Both hosts
 send unknown paths to `index.html` (`firebase.json` rewrites,
 `netlify.toml` redirect), so a refresh or a shared link always works. Deep
 links to a section work too: `/tetrobot#capabilities`.
+
+## SEO & AI discoverability
+
+Every page is **server-rendered at build time**: `scripts/prerender.ts` loads
+`src/entry-server.tsx` through Vite's SSR loader and writes each route's real
+HTML (head *and* body) to `dist/<path>.html`. Crawlers that never run
+JavaScript (GPTBot, ClaudeBot, PerplexityBot) read the full text; in the
+browser `main.tsx` mounts the app over it. Check with
+`curl -s https://nischayrobotics.in/tetrobot | grep -c "master box"`.
+
+- **Content pages** (`/tetrobot`, `/how-it-works`, `/build/*`, `/use-cases`,
+  `/faq`, `/about`, `/blog/*`, `/contact`) are data in `src/content/docs.ts`,
+  rendered by `components/ContentPage.tsx`. Add a page or blog post there; it
+  is routed, prerendered, put in the sitemap, given JSON-LD and listed in
+  `llms.txt` automatically. `draft: true` keeps it off the site.
+- **Canonical facts** (`facts` in `docs.ts`) are reused word for word by the
+  pages, the FAQ, the JSON-LD and `/llms.txt` + `/llms-full.txt`. Change a
+  fact there, nowhere else.
+- **JSON-LD**: Organization + WebSite on every page; Product (shop pages and
+  `/tetrobot`), BreadcrumbList, FAQPage, Person, HowTo and BlogPosting per page
+  (`src/content/structuredData.ts`).
+- **No SPA fallback**: missing paths (including `.txt`/`.xml`) get `404.html`
+  with a real 404 status. `/admin` is the only rewrite.
+- **Leads** from `/contact` go to the Firestore `waitlist` collection with
+  `product: "demo-request"` (visible at `/#/admin`) and to your inbox through
+  the EmailJS admin template.
+- **Rules**: never describe how the connector locks, releases or makes
+  contact; never call TETROBOT V1 self-reconfiguring. `seo-kit/` holds the
+  GitHub README, YouTube template, Hackster write-up and LinkedIn article.
 
 ## What's where
 

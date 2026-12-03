@@ -16,7 +16,7 @@ export const company = {
   short: 'NR',
   founded: 2026,
   location: 'Bengaluru, Karnataka, India',
-  descriptor: 'Modular shape-changing robotics',
+  descriptor: 'TETROBOT · modular robot building blocks',
   tagline: 'Robots that can be any shape.',
 } as const
 
@@ -55,7 +55,7 @@ export const contact = {
 export const hero = {
   eyebrow: 'Modular shape-changing robotics · Bengaluru',
   titleLines: ['Robots that', 'can be', 'any shape.'],
-  body: 'Lock a hub, 2-DOF modules and tool tips together into any shape you want — an arm, a walker, a car, a desk lamp — and program it however you like. Tetrobot Kit V1.0 ships now; our self-reconfiguring modules, which rebuild themselves, are releasing soon.',
+  body: 'TETROBOT is Lego for real robots. Join identical 2-DOF modules, a master box and tool tips by hand into any shape you want — an arm, a rover, a walker, a desk lamp — and control it from your browser. Tetrobot Kit V1.0 ships now; a self-reconfiguring generation is in R&D, with a pre-order waitlist.',
   stats: [
     { value: 'Kit V1.0', label: 'hub + 2 modules + gripper · in stock now' },
     { value: '21', label: 'configurations from one hardware set' },
@@ -171,13 +171,18 @@ export const videos: readonly Video[] = [
   {
     id: '5Z3qYwFF2VI',
     title: 'Shape-changing modular robots',
-    caption: 'Transformable robotic units reconfiguring into new bodies — the main demo',
+    caption: 'R&D prototype (not TETROBOT V1): transformable units reconfiguring into new bodies',
     featured: true,
+  },
+  {
+    id: 'uAA7hWnqpAw',
+    title: 'TETROBOT V1 — one modular robot kit, any shape',
+    caption: 'The TETROBOT V1 demo: one kit, joined by hand into different shapes',
   },
   {
     id: '7i2y1PvKCtw',
     title: 'Solo-built modular robotic arm',
-    caption: '2nd place at L&T Techgium — designed, printed and wired alone',
+    caption: '2nd place at TechGium by L&T Technology Services — designed, printed and wired alone',
   },
   {
     id: 'v6UweSmTuP4',
@@ -256,16 +261,16 @@ export const keystoneConfig = configurations.find((c) => c.keystone) ?? configur
 export const shapeShiftClip = {
   webm: '/visuals/shape-shift.webm',
   poster: '/visuals/shape-shift-poster.jpg',
-  title: 'Rolling: four wheels, three, two',
+  title: 'R&D prototype rolling: four wheels, three, two',
   caption:
-    'The same two chains reconfiguring on the floor into a four-wheeled vehicle, then three, then two — without a human touching them between shapes.',
+    'R&D prototype, not TETROBOT V1: the same two chains reconfiguring on the floor into a four-wheeled vehicle, then three, then two — without a human touching them between shapes. TETROBOT V1 modules are joined by hand.',
   duration: '0:29',
 }
 
 export const configSection = {
   kicker: 'Evidence',
   headline: 'Two modules. Every one of these.',
-  lead: 'Nothing was added between these photographs. The same two chains were rebuilt, by hand and by command, into every body below — walkers, arches, towers, closed rings, a rolling vehicle. This is the whole hardware set, and it is already out of shapes before I am out of ideas.',
+  lead: 'These are the R&D prototype chains, the research line behind TETROBOT. Nothing was added between these photographs. The same two chains were rebuilt, by hand and by command, into every body below — walkers, arches, towers, closed rings, a rolling vehicle. This is the whole hardware set, and it is already out of shapes before I am out of ideas.',
   ask: 'If two modules do this, the interesting question is what twenty do. That is the part I cannot fund alone.',
 }
 
@@ -273,7 +278,7 @@ export const configSection = {
 
 export const founder = {
   name: 'Nischay Sai D R',
-  role: 'Founder · Nischay Robotics',
+  role: 'Robotics engineer & founder · Nischay Robotics, Bengaluru',
   current: {
     title: 'Robotics Engineer',
     period: 'Present',
@@ -285,9 +290,9 @@ export const founder = {
     note: 'CGPA 9.2',
   },
   bio: [
-    'I build shape-changing robots at home. Not in a lab, not with a grant — on a desk in Bengaluru, with printed parts, salvaged motors and a lot of failed latches.',
+    'I build robots at home. Not in a lab, not with a grant — on a desk in Bengaluru, with printed parts, off-the-shelf servos and more than a year of building, breaking and fixing.',
     'The hardware taught me the software problem. Every existing stack wanted me to declare my robot\'s body up front and never change it, which is precisely the one thing my robots do. So I started writing my own runtime around a graph instead of a tree.',
-    'Nischay Robotics is the name for that work as it grows past what one student can carry alone.',
+    'That work became TETROBOT: modular robot building blocks you join by hand into an arm, a rover or a desk lamp. Nischay Robotics is the product company that makes it.',
   ],
   skills: [
     'ROS 2',
@@ -377,14 +382,14 @@ export type Product = {
 export const products: readonly Product[] = [
   {
     slug: 'module',
-    name: 'Tetrobot Module',
-    tagline: 'One unit. The smallest thing that changes shape.',
+    name: 'Tetrobot Self-Reconfiguring Module (Pre-order)',
+    tagline: 'R&D line, pre-order waitlist. One unit, the smallest thing that changes shape.',
     inr: 29999,
     usd: 315,
     status: 'waitlist',
-    statusLabel: 'Releasing soon',
+    statusLabel: 'Pre-order · waitlist',
     summary:
-      'A single self-contained module: powered joints, a latching face on each end, and wireless control. On its own it bends, drives and latches. Chained with others it becomes whatever the task needs.',
+      'Pre-order only: a future-generation R&D product, separate from TETROBOT V1 and not shipping yet. A single self-contained module: powered joints, a latching face on each end, and wireless control. On its own it bends, drives and latches. Chained with others it becomes whatever the task needs.',
     includes: [
       'One assembled module, tested and calibrated',
       'Latching interface on both ends',
@@ -400,15 +405,15 @@ export const products: readonly Product[] = [
   },
   {
     slug: 'kit',
-    name: 'Tetrobot Kit',
-    tagline: 'Three modules — the point where it stops being a demo.',
+    name: 'Tetrobot Self-Reconfiguring Kit (Pre-order)',
+    tagline: 'R&D line, pre-order waitlist. Three modules, the point where it stops being a demo.',
     inr: 84999,
     usd: 892,
     compareInr: 29999 * 3,
     status: 'waitlist',
-    statusLabel: 'Releasing soon',
+    statusLabel: 'Pre-order · waitlist',
     summary:
-      'Three modules and everything needed to run them together. Two modules already produce walkers, arches, towers, closed rings and a rolling vehicle — every shape documented on this site. The third adds reach, legs and bigger loops.',
+      'Pre-order only: a future-generation R&D product, separate from TETROBOT V1 and not shipping yet. Three modules and everything needed to run them together. Two modules already produce walkers, arches, towers, closed rings and a rolling vehicle — every shape documented on this site. The third adds reach, legs and bigger loops.',
     includes: [
       'Three assembled modules, tested and calibrated',
       'Controller and power setup for running them as one body',
@@ -426,14 +431,14 @@ export const products: readonly Product[] = [
   },
   {
     slug: 'tool-tips',
-    name: 'Tool Tips',
-    tagline: 'Gripper and wheel tips — ₹3,000 each.',
+    name: 'Self-Reconfiguring Tool Tips (Pre-order)',
+    tagline: 'R&D line, pre-order waitlist. Gripper and wheel tips, ₹3,000 each.',
     inr: 3000,
     usd: 32,
     status: 'waitlist',
-    statusLabel: 'Releasing soon',
+    statusLabel: 'Pre-order · waitlist',
     summary:
-      'Tips that latch onto the end of a chain and give it a job. The gripper tip picks things up; the wheel tip lets a chain drive. Custom tips — longer fingers, prismatic fingers, dual crab-style opening, candy fingers — are made to order.',
+      'Pre-order only: part of the future-generation R&D line, separate from TETROBOT V1 and not shipping yet. Tips that latch onto the end of a chain and give it a job. The gripper tip picks things up; the wheel tip lets a chain drive. Custom tips — longer fingers, prismatic fingers, dual crab-style opening, candy fingers — are made to order.',
     includes: [
       'Gripper tip or wheel tip, ₹3,000 each',
       'Same latching interface as the modules',
@@ -450,7 +455,7 @@ export const products: readonly Product[] = [
 export const productSection = {
   kicker: 'Modules',
   headline: 'Buy the parts. Build any body.',
-  lead: 'Every configuration on this page came from the same modules — latched, released and relatched. These self-reconfiguring modules are being readied for release now: join the list and you will be told the moment they ship. Want to build today? Tetrobot Kit V1.0 — a wireless hub, two 2-DOF modules and a gripper you push-lock together by hand — is in stock in the shop.',
+  lead: 'Two product lines. TETROBOT V1 ships today: Tetrobot Kit V1.0 is a master box, two 2-DOF modules and a gripper that you join together by hand, in stock in the shop. The self-reconfiguring modules below are a separate R&D line, open for pre-order on a waitlist only: join it and you will be told if and when they ship.',
   shippingNote:
     'Built and shipped from Bengaluru to anywhere in India. Every order takes 2–4 days to prepare before it ships.',
 }
@@ -519,7 +524,7 @@ export const pages = [
     path: '/modules',
     label: 'Modules',
     kicker: 'Modules & pricing',
-    blurb: 'Single modules, the three-module Tetrobot Kit and the tool tips: prices, what ships in the box, and how the waitlist works.',
+    blurb: 'The self-reconfiguring R&D line, open for pre-order on a waitlist: prices, what would ship in the box, and how the waitlist works.',
     image: '/visuals/cfg-09-thumb.jpg',
   },
   {
@@ -530,8 +535,8 @@ export const pages = [
     image: '/visuals/cfg-05-thumb.jpg',
   },
   {
-    path: '/tetrobot',
-    label: 'Tetrobot',
+    path: '/software',
+    label: 'Software',
     kicker: 'The software',
     blurb: "Why a kinematic tree can't describe a robot that rebuilds itself, and the graph-native runtime built to do it instead.",
     image: '/visuals/cfg-18-thumb.jpg',
@@ -547,7 +552,7 @@ export const pages = [
     path: '/company',
     label: 'Company',
     kicker: 'Company',
-    blurb: 'Who builds this and how it started, plus the partnerships (incubation, lab access, funding) that would help it scale.',
+    blurb: 'Partnerships, background and how it started, plus the ways in (incubation, lab access, funding) that would help it scale.',
     image: '/visuals/cfg-14-thumb.jpg',
   },
   {
@@ -565,9 +570,9 @@ export type PageInfo = (typeof pages)[number]
 export const pageAt = (path: PageInfo['path']): PageInfo => pages.find((p) => p.path === path)!
 
 export const seo = {
-  title: 'Nischay Robotics — Robots that can be any shape',
+  title: 'Nischay Robotics — TETROBOT modular robot building blocks',
   description:
-    'An independent robotics lab in Bengaluru building modular robots that can be any shape — Tetrobot Kit V1.0 shipping now, self-reconfiguring modules releasing soon — and Tetrobot, a graph-native robotics runtime for robots whose body changes at runtime.',
+    'TETROBOT by Nischay Robotics, Bengaluru: modular robot building blocks, Lego for real robots. Join motorised modules by hand into arms, rovers and lamps. Kits for robotics workshops.',
   /** The live domain. Change it here AND in index.html and public/robots.txt
    *  (static files the build copies as-is). The sitemap, product pages and
    *  Merchant feed are generated from this value. */
@@ -604,7 +609,7 @@ export const pageSections = {
     { id: 'gallery', label: 'All configurations' },
     { id: 'why', label: 'Why it matters' },
   ],
-  '/tetrobot': [
+  '/software': [
     { id: 'download', label: 'Download' },
     { id: 'graph-vs-tree', label: 'Graph vs tree' },
     { id: 'proof', label: 'Hardware proof' },

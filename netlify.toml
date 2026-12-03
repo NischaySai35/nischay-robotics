@@ -24,7 +24,6 @@
   to = "/shop/tetrobot-gripper-tip"
   status = 301
 
-# Single-page app: hash routes need no rewrite, but this keeps deep links safe.
 [[redirects]]
   from = "/shop/tetrobot-lock-kit"
   to = "/shop/tetrobot-kit-v1"
@@ -45,7 +44,43 @@
   to = "/shop/tetrobot-v1-camera-light-tip"
   status = 301
 
+# The software page moved from /tetrobot (now the product page) to /software.
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
+  from = "/download"
+  to = "/software#download"
+  status = 301
+
+[[redirects]]
+  from = "/downloads"
+  to = "/software#download"
+  status = 301
+
+# The admin view is client-rendered; everything else is a real prerendered file.
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
   status = 200
+
+# No catch-all rewrite any more: every page is a real HTML file (see
+# scripts/prerender.ts), so a missing path, .txt or .xml gets Netlify's
+# automatic 404.html with a real 404 status instead of index.html.
+
+[[headers]]
+  for = "/*.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/products/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, must-revalidate"
+
+[[headers]]
+  for = "/visuals/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, must-revalidate"

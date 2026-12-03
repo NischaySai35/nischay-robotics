@@ -29,6 +29,8 @@ import { ProductPage } from '@/pages/Product'
 import { PolicyPage } from '@/pages/Policy'
 import { findProduct } from '@/content/catalog'
 import { findPolicy } from '@/content/policies'
+import { findDoc } from '@/content/docs'
+import { ContentPage, CtaBand } from '@/components/ContentPage'
 
 // Three.js is ~40% of the bundle. Nothing above the fold depends on it, so it
 // loads after the page is already interactive — and never at all on devices
@@ -84,7 +86,7 @@ const ROUTES: Record<string, () => ReactNode> = {
   '/shop': () => <ShopPage />,
   '/modules': () => <ModulesPage />,
   '/shapes': () => <ShapesPage />,
-  '/tetrobot': () => <TetrobotPage />,
+  '/software': () => <TetrobotPage />,
   '/prototypes': () => <PrototypesPage />,
   '/company': () => <CompanyPage />,
   '/community': () => <CommunityPage />,
@@ -93,6 +95,9 @@ const ROUTES: Record<string, () => ReactNode> = {
 
 /** /shop/<slug> and /policies/<id>. Unknown slugs fall through to the 404. */
 function dynamicRoute(path: string): (() => ReactNode) | null {
+  // Content pages: /tetrobot, /faq, /build/…, /blog/… (src/content/docs.ts).
+  const doc = findDoc(path)
+  if (doc) return () => <ContentPage doc={doc} />
   const [, section, id] = path.split('/')
   if (section === 'shop' && id) {
     const item = findProduct(id)
@@ -147,6 +152,7 @@ export default function App() {
             {/* Keyed by path so each page mounts fresh: entrance animations
                 replay and per-page state never leaks between pages. */}
             <div key={path}>{page()}</div>
+            <CtaBand />
             <Footer />
           </VideoProvider>
         </WaitlistProvider>

@@ -24,12 +24,12 @@ function CheckIcon() {
   )
 }
 
-const SECTIONS = pageSections['/tetrobot']
+const SECTIONS = pageSections['/software']
 
 export function TetrobotPage() {
   return (
     <PageShell
-      page={pageAt('/tetrobot')}
+      page={pageAt('/software')}
       title={
         <>
           A tree cannot describe a robot that <span className="text-iridescent">rebuilds itself</span>.
@@ -40,7 +40,7 @@ export function TetrobotPage() {
       aside={
         <AsideCard title={tetrobot.name} body={`The ${tetrobot.nameNote}. Free desktop demo for Windows, macOS and Linux.`}>
           <Link
-            to="/tetrobot#download"
+            to="/software#download"
             onClick={() => scrollToId('download', window.innerWidth >= 1024 ? 112 : 150)}
             className="from-sun via-gold to-ember text-onbrand flex w-full items-center justify-center rounded-full bg-gradient-to-br py-2.5 text-[13px] font-semibold"
           >

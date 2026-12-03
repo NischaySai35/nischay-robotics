@@ -14,6 +14,7 @@ import {
 } from '@/content/site'
 import { availabilityLabel, categories, inr, listed, productPath } from '@/content/catalog'
 import { policies } from '@/content/policies'
+import { faq, publishedDocs } from '@/content/docs'
 import { navigate } from '@/lib/router'
 import { pauseScroll, resumeScroll } from '@/lib/scroll'
 import { useWaitlist } from '@/lib/waitlistContext'
@@ -36,6 +37,14 @@ type Entry = {
  */
 function buildIndex(): Entry[] {
   const out: Entry[] = [{ title: 'Home', group: 'Page', to: '/' }]
+
+  for (const d of publishedDocs) {
+    out.push({ title: d.label, group: d.parent ? d.parent.label : 'Page', keywords: `${d.kicker} ${d.h1} ${d.description}`, to: d.path })
+    for (const s of d.sections) {
+      if (s.blocks.length) out.push({ title: s.label, group: d.label, to: `${d.path}#${s.id}` })
+    }
+  }
+  for (const x of faq) out.push({ title: x.q, group: 'FAQ', keywords: x.a.replace(/\[|\]\([^)]*\)/g, ''), to: '/faq' })
 
   for (const p of pages) {
     out.push({ title: p.label, group: 'Page', keywords: `${p.kicker} ${p.blurb}`, to: p.path })

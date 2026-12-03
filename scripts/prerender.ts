@@ -1,8 +1,13 @@
 // REUSE-CHECKED: prerender|sitemap|feed|build plugin -> vite.config.ts had only react + tailwind plugins and public/sitemap.xml was hand-written; nothing generated per-page HTML.
 
 /* ============================================================================
-   Build step: one real HTML file per page, plus sitemap.xml and the Google
-   Merchant Center feed.
+   Build step: one real HTML file per page — head AND body — plus
+   sitemap.xml, the Google Merchant Center feed, /llms.txt and /llms-full.txt.
+
+   BODY: every route is rendered with React on the server (src/entry-server.tsx
+   through a Vite SSR loader), so the full page text is in the raw HTML for
+   crawlers that never run JavaScript (GPTBot, ClaudeBot, PerplexityBot …).
+   In the browser main.tsx mounts over it and the app runs as before.
 
    The site is a single-page app, so without this every URL would serve the
    same index.html with the home page's title. After `vite build` this writes
@@ -22,12 +27,20 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
-import { loadEnv } from 'vite'
-import { SHOP_DESCRIPTION, categories, isShoppable, listed, store } from '../src/content/catalog.ts'
+import { createServer, loadEnv } from 'vite'
+import { SHOP_DESCRIPTION, availabilityLabel, categories, isShoppable, listed, store } from '../src/content/catalog.ts'
 import type { CatalogItem } from '../src/content/catalog.ts'
+import { docToText, facts, faq, plain, posts, publishedDocs, social } from '../src/content/docs.ts'
 import { policies } from '../src/content/policies.ts'
-import { pages, seo } from '../src/content/site.ts'
-import { breadcrumbJsonLd, productJsonLd, shippingFeeFor } from '../src/content/structuredData.ts'
+import { contact, pages, seo } from '../src/content/site.ts'
+import {
+  breadcrumbJsonLd,
+  docJsonLd,
+  organizationJsonLd,
+  productJsonLd,
+  shippingFeeFor,
+  websiteJsonLd,
+} from '../src/content/structuredData.ts'
 import type { ReviewSummary } from '../src/content/structuredData.ts'
 
 type Route = {
@@ -35,8 +48,11 @@ type Route = {
   title: string
   description: string
   image?: string
+  imageAlt?: string
   jsonLd?: Record<string, object>
   priority: number
+  ogType?: 'website' | 'article' | 'product'
+  noindex?: boolean
 }
 
 const esc = (s: string) =>
@@ -101,10 +117,37 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
 
   for (const p of pages) {
     if (p.path === '/shop') continue
-    list.push({ path: p.path, title: `${p.label} — Nischay Robotics`, description: p.blurb, priority: 0.7 })
+    list.push({
+      path: p.path,
+      title: `${p.label} — Nischay Robotics`,
+      description: p.blurb,
+      priority: 0.6,
+      jsonLd: { 'ld-breadcrumb': breadcrumbJsonLd(seo.url, [{ name: 'Home', path: '/' }, { name: p.label, path: p.path }]) },
+    })
   }
 
-  list.push({ path: '/shop', title: 'Shop — Nischay Robotics', description: SHOP_DESCRIPTION, priority: 0.9 })
+  // Content pages: TETROBOT, how it works, build guides, FAQ, about, blog …
+  const PRIORITY: Record<string, number> = { '/tetrobot': 1, '/faq': 0.9, '/how-it-works': 0.9, '/build': 0.8, '/use-cases': 0.8, '/about': 0.8, '/contact': 0.8 }
+  for (const d of publishedDocs) {
+    list.push({
+      path: d.path,
+      title: d.title,
+      description: d.description,
+      image: d.image,
+      imageAlt: d.imageAlt,
+      priority: PRIORITY[d.path] ?? 0.7,
+      ogType: d.kind === 'article' ? 'article' : d.kind === 'product' ? 'product' : 'website',
+      jsonLd: docJsonLd(d, seo.url),
+    })
+  }
+
+  list.push({
+    path: '/shop',
+    title: 'Shop — Nischay Robotics',
+    description: SHOP_DESCRIPTION,
+    priority: 0.9,
+    jsonLd: { 'ld-breadcrumb': breadcrumbJsonLd(seo.url, [{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }]) },
+  })
 
   for (const p of listed) {
     const price = p.price ? ` — ₹${p.price.toLocaleString('en-IN')}` : ''
@@ -113,7 +156,9 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
       title: `${p.name}${price} | Nischay Robotics`,
       description: `${p.short} ${p.price ? `₹${p.price.toLocaleString('en-IN')}, ${store.priceNote.toLowerCase()}.` : ''} Ships from Bengaluru across India.`,
       image: p.images[0],
+      imageAlt: p.name,
       priority: 0.8,
+      ogType: 'product',
       jsonLd: {
         'ld-product': productJsonLd(p, seo.url, summaries.get(p.slug)),
         'ld-breadcrumb': breadcrumbJsonLd(seo.url, [
@@ -145,20 +190,30 @@ function setMeta(html: string, attr: 'name' | 'property', key: string, value: st
   return re.test(html) ? html.replace(re, tag) : html.replace('</head>', `    ${tag}\n  </head>`)
 }
 
-function render(base: string, r: Route) {
-  const url = seo.url + r.path
+/** Organization + WebSite on every page; Google ties the rest to them by @id. */
+const GLOBAL_LD = { 'ld-org': organizationJsonLd(seo.url), 'ld-website': websiteJsonLd(seo.url) }
+
+function render(base: string, r: Route, body = '') {
+  const url = seo.url + (r.path === '/' ? '/' : r.path)
   let html = base.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(r.title)}</title>`)
   html = setMeta(html, 'name', 'description', r.description)
   html = setMeta(html, 'property', 'og:title', r.title)
   html = setMeta(html, 'property', 'og:description', r.description)
   html = setMeta(html, 'property', 'og:url', url)
+  html = setMeta(html, 'property', 'og:type', r.ogType ?? 'website')
+  html = setMeta(html, 'name', 'twitter:title', r.title)
+  html = setMeta(html, 'name', 'twitter:description', r.description)
+  if (r.noindex) html = setMeta(html, 'name', 'robots', 'noindex, follow')
   if (r.image) {
     html = setMeta(html, 'property', 'og:image', seo.url + r.image)
+    html = setMeta(html, 'name', 'twitter:image', seo.url + r.image)
+    if (r.imageAlt) html = setMeta(html, 'property', 'og:image:alt', r.imageAlt)
     // The site card is 1200×630; product photos aren't, so drop the fixed size.
     html = html.replace(/\s*<meta property="og:image:(width|height)" content="\d+" \/>/g, '')
   }
-  html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${url}" />`)
-  for (const [id, data] of Object.entries(r.jsonLd ?? {})) {
+  html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, r.noindex ? '' : `<link rel="canonical" href="${url}" />`)
+  html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`)
+  for (const [id, data] of Object.entries({ ...GLOBAL_LD, ...(r.jsonLd ?? {}) })) {
     // "<" escaped so a product description can never close the script tag.
     const json = JSON.stringify(data).replace(/</g, '\\u003c')
     html = html.replace('</head>', `    <script type="application/ld+json" id="${id}">${json}</script>\n  </head>`)
@@ -170,7 +225,7 @@ function render(base: string, r: Route) {
 
 function sitemap(list: Route[]) {
   const today = new Date().toISOString().slice(0, 10)
-  const urls = [{ path: '/', priority: 1 }, ...list]
+  const urls = [{ path: '/', priority: 1 }, ...list.filter((r) => !r.noindex)]
     .map(
       (r) =>
         `  <url><loc>${seo.url}${r.path === '/' ? '/' : r.path}</loc><lastmod>${today}</lastmod><priority>${r.priority.toFixed(1)}</priority></url>`,
@@ -224,16 +279,132 @@ ${entries.join('\n')}
 `
 }
 
+/* -- /llms.txt and /llms-full.txt -------------------------------------------
+   Plain-text summaries for AI assistants (https://llmstxt.org). Built from
+   the same facts and pages as the site, so the wording matches word for word. */
+
+const u = (path: string) => seo.url + path
+
+function llmsTxt() {
+  const docLine = (path: string) => {
+    const d = publishedDocs.find((x) => x.path === path)
+    return d ? `- [${d.h1}](${u(d.path)}): ${d.description}` : ''
+  }
+  const v1 = listed.filter((p) => p.slug.startsWith('tetrobot-kit-v1') || p.slug.startsWith('tetrobot-v1-'))
+  return `# Nischay Robotics
+
+> ${facts.oneLiner} ${facts.maker}
+
+${facts.what}
+
+Key facts:
+- ${facts.module}
+- ${facts.master}
+- ${facts.connector}
+- ${facts.tips}
+- ${facts.dashboard}
+- ${facts.manual}
+- ${facts.audience}
+- ${facts.builds}
+- ${facts.offer}
+- ${facts.kit}
+- ${facts.founder}
+${facts.milestones.map((m) => `- ${m}`).join('\n')}
+- ${facts.vision}
+- ${facts.rd}
+
+## TETROBOT
+
+${['/tetrobot', '/how-it-works', '/use-cases', '/faq'].map(docLine).join('\n')}
+
+## Build guides
+
+${['/build', '/build/two-wheel-rover', '/build/desk-lamp', '/build/pick-and-place-arm'].map(docLine).join('\n')}
+
+## Shop (TETROBOT V1, prices in INR including taxes)
+
+${v1.map((p) => `- [${p.name}](${u(`/shop/${p.slug}`)}): ${p.price ? `₹${p.price.toLocaleString('en-IN')}` : 'price on request'}, ${availabilityLabel[p.availability].toLowerCase()}. ${p.short}`).join('\n')}
+- [All products](${u('/shop')})
+
+## Company
+
+${['/about', '/contact', '/blog'].map(docLine).join('\n')}
+${posts.map((p) => `- [${p.h1}](${u(p.path)}): ${p.description}`).join('\n')}
+
+## Links
+
+- Website: ${seo.url}
+- Email: ${contact.email}
+- LinkedIn: ${social.linkedinCompany}
+- YouTube: ${social.youtube}
+- GitHub: ${social.github}
+${social.discord ? `- Discord: ${social.discord}\n` : ''}- Linktree: ${social.linktree}
+
+## Optional
+
+- [Full text of every page, the FAQ and the catalog](${u('/llms-full.txt')})
+`
+}
+
+function llmsFullTxt() {
+  const order = ['/tetrobot', '/how-it-works', '/build', '/build/pick-and-place-arm', '/build/two-wheel-rover', '/build/desk-lamp', '/use-cases', '/faq', '/about', '/contact']
+  const docs = [
+    ...order.map((p) => publishedDocs.find((d) => d.path === p)).filter((d) => d !== undefined),
+    ...posts,
+  ]
+  const shop = listed.map((p) =>
+    [
+      `### ${p.name}`,
+      `URL: ${u(`/shop/${p.slug}`)}`,
+      `Price: ${p.price ? `₹${p.price.toLocaleString('en-IN')} (inclusive of all taxes)` : 'on request'} · ${availabilityLabel[p.availability]}`,
+      '',
+      p.short,
+      '',
+      ...p.description,
+      ...(p.specs.length ? ['', ...p.specs.map(([k, v]) => `- ${k}: ${v}`)] : []),
+    ].join('\n'),
+  )
+  return `# Nischay Robotics — full text
+
+> ${facts.oneLiner} ${facts.maker}
+
+Generated from ${seo.url} on every build; the website says the same thing word for word.
+
+${publishedDocs.length} pages · ${faq.length} FAQ answers · ${listed.length} products.
+
+${docs.map((d) => docToText(d, seo.url)).join('\n\n---\n\n')}
+
+---
+
+## Shop catalog
+
+Prices in Indian rupees, inclusive of all taxes. Ships from Bengaluru to anywhere in India. Products marked "Pre-order" belong to the self-reconfiguring R&D line and are not shipping; TETROBOT V1 products are joined by hand.
+
+${shop.join('\n\n')}
+
+---
+
+## Contact
+
+${plain(facts.offer, seo.url)}
+Email: ${contact.email} · Orders and support: ${contact.support}
+`
+}
+
 /* -- Plugin ---------------------------------------------------------------- */
 
 export function prerender(): Plugin {
   let outDir = 'dist'
+  let root = process.cwd()
+  let mode = 'production'
   let env: Record<string, string> = {}
   return {
     name: 'nr-prerender',
     apply: 'build',
     configResolved(config) {
       outDir = join(config.root, config.build.outDir)
+      root = config.root
+      mode = config.mode
       env = loadEnv(config.mode, config.root, 'VITE_')
     },
     async closeBundle() {
@@ -241,14 +412,52 @@ export function prerender(): Plugin {
       const summaries = await fetchSummaries(env.VITE_FIREBASE_PROJECT_ID, env.VITE_FIREBASE_API_KEY)
       const list = routes(summaries)
 
-      for (const r of list) {
-        const file = join(outDir, `${r.path.slice(1)}.html`)
-        await mkdir(dirname(file), { recursive: true })
-        await writeFile(file, render(base, r))
+      // React SSR of the real app, loaded through Vite so '@/…' aliases,
+      // TSX and import.meta.env all work exactly as in the browser build.
+      const server = await createServer({
+        root,
+        mode,
+        logLevel: 'error',
+        appType: 'custom',
+        server: { middlewareMode: true, hmr: false, watch: null },
+      })
+      let ssr: (path: string) => string
+      try {
+        const mod = (await server.ssrLoadModule('/src/entry-server.tsx')) as { render: (path: string) => string }
+        ssr = mod.render
+      } catch (err) {
+        await server.close()
+        throw err
       }
+
+      try {
+        const home: Route = { path: '/', title: seo.title, description: seo.description, priority: 1 }
+        await writeFile(join(outDir, 'index.html'), render(base, home, ssr('/')))
+
+        for (const r of list) {
+          const file = join(outDir, `${r.path.slice(1)}.html`)
+          await mkdir(dirname(file), { recursive: true })
+          await writeFile(file, render(base, r, ssr(r.path)))
+        }
+
+        // Real 404 page (Netlify and Firebase serve it with status 404).
+        const notFound: Route = { path: '/404', title: 'Page not found — Nischay Robotics', description: seo.description, priority: 0, noindex: true }
+        await writeFile(join(outDir, '404.html'), render(base, notFound, ssr('/__not-found__')))
+      } finally {
+        await server.close()
+      }
+
+      // The admin view is client-only and private: an empty, noindex shell.
+      await writeFile(
+        join(outDir, 'admin.html'),
+        render(base, { path: '/admin', title: 'Admin — Nischay Robotics', description: 'Admin', priority: 0, noindex: true }),
+      )
+
       await writeFile(join(outDir, 'sitemap.xml'), sitemap(list))
       await writeFile(join(outDir, 'merchant-feed.xml'), merchantFeed(listed))
-      console.log(`[prerender] ${list.length} pages, sitemap.xml and merchant-feed.xml written`)
+      await writeFile(join(outDir, 'llms.txt'), llmsTxt())
+      await writeFile(join(outDir, 'llms-full.txt'), llmsFullTxt())
+      console.log(`[prerender] ${list.length + 1} pages server-rendered, plus 404.html, sitemap.xml, merchant-feed.xml, llms.txt, llms-full.txt`)
     },
   }
 }

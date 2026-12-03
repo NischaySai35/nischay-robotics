@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { SearchIcon, SiteSearch } from '@/components/SiteSearch'
 import { Wordmark } from '@/components/ui/Logo'
-import { Button } from '@/components/ui/primitives'
 import { Link } from '@/components/ui/Link'
 import { ChannelIconView, DiscordIcon } from '@/components/ui/SocialIcons'
 import { inr, listed, productPath } from '@/content/catalog'
-import { announcement, channels, contact, links, pageAt } from '@/content/site'
+import { announcement, channels, contact, links } from '@/content/site'
 import { useLocation } from '@/lib/router'
 import { scrollToTop } from '@/lib/scroll'
 import { useWaitlist } from '@/lib/waitlistContext'
@@ -179,7 +178,7 @@ function TopBar({ hidden }: { hidden: boolean }) {
 
 /* -- Products dropdown ------------------------------------------------------ */
 
-const isShopPath = (path: string) => ['/shop', '/modules', '/tetrobot'].includes(path) || path.startsWith('/shop/')
+const isShopPath = (path: string) => ['/shop', '/modules', '/software'].includes(path) || path.startsWith('/shop/')
 /** Products marked `featured` in catalog.ts lead the menu; everything else is one click away in the shop. */
 const OWN = listed.filter((p) => p.featured)
 
@@ -205,7 +204,7 @@ function ProductsMenu({ onPick }: { onPick: () => void }) {
                     <span className="text-chalk/50 mt-0.5 block truncate text-[12px]">{p.short}</span>
                   </span>
                   <span className={`shrink-0 text-[13px] ${p.price ? 'text-accent font-bold' : 'text-chalk/40 font-medium'}`}>
-                    {p.price ? inr(p.price) : p.availability === 'preorder' ? 'Soon' : 'On request'}
+                    {p.price ? inr(p.price) : p.availability === 'preorder' ? 'Pre-order' : 'On request'}
                   </span>
                 </Link>
               </li>
@@ -217,7 +216,7 @@ function ProductsMenu({ onPick }: { onPick: () => void }) {
           <p className="text-chalk/35 px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.2em] uppercase">Software</p>
           <ul>
             <li>
-              <Link to="/tetrobot" onClick={onPick} className="hover:bg-chalk/[0.05] block rounded-xl px-3 py-2.5">
+              <Link to="/software" onClick={onPick} className="hover:bg-chalk/[0.05] block rounded-xl px-3 py-2.5">
                 <span className="block text-[14px] font-semibold">Tetrobot runtime</span>
                 <span className="text-chalk/50 mt-0.5 block text-[12px]">The graph-native software</span>
               </Link>
@@ -326,20 +325,33 @@ function ProductsDropdown({ active }: { active: boolean }) {
 
 /* -- Nav --------------------------------------------------------------------- */
 
-/** Top-level links after "Shop". Modules and Tetrobot live in its panel. */
-const AFTER_SHOP = (['/shapes', '/prototypes', '/company', '/community'] as const).map((p) => ({
-  path: p,
-  label: pageAt(p).label,
-}))
+/** Top-level links after "Shop". Modules and the software live in its panel. */
+const AFTER_SHOP = [
+  { path: '/build', label: 'Build' },
+  { path: '/use-cases', label: 'Use cases' },
+  { path: '/faq', label: 'FAQ' },
+  { path: '/about', label: 'About' },
+  { path: '/blog', label: 'Blog' },
+]
 
 /** Phone menu, grouped the way the desktop bar is. */
 const MOBILE_GROUPS = [
   {
+    title: 'TETROBOT',
+    items: [
+      { path: '/tetrobot', label: 'TETROBOT' },
+      { path: '/how-it-works', label: 'How it works' },
+      { path: '/build', label: 'Build guides' },
+      { path: '/use-cases', label: 'Use cases' },
+      { path: '/faq', label: 'FAQ' },
+    ],
+  },
+  {
     title: 'Shop',
     items: [
       { path: '/shop', label: 'All products' },
-      { path: '/modules', label: 'Modules & pricing' },
-      { path: '/tetrobot', label: 'Tetrobot software' },
+      { path: '/modules', label: 'Pre-order (R&D line)' },
+      { path: '/software', label: 'Tetrobot software' },
       { path: '/download', label: 'Download — free' },
     ],
   },
@@ -349,13 +361,16 @@ const MOBILE_GROUPS = [
       { path: '/', label: 'Home' },
       { path: '/shapes', label: 'Shapes' },
       { path: '/prototypes', label: 'Prototypes' },
+      { path: '/blog', label: 'Blog' },
     ],
   },
   {
     title: 'About & contact',
     items: [
-      { path: '/company', label: 'Company' },
-      { path: '/community', label: 'Community & contact' },
+      { path: '/about', label: 'About' },
+      { path: '/company', label: 'Company & partnerships' },
+      { path: '/contact', label: 'Book a demo / Rent kits' },
+      { path: '/community', label: 'Community' },
     ],
   },
 ]
@@ -392,7 +407,6 @@ export function Nav() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const { path } = useLocation()
-  const join = useWaitlist()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -442,9 +456,10 @@ export function Nav() {
           {/* Desktop links */}
           <ul className="relative z-10 hidden items-center gap-0.5 lg:flex xl:gap-1">
             <NavLink path="/" label="Home" on={path === '/'} />
+            <NavLink path="/tetrobot" label="TETROBOT" on={path === '/tetrobot' || path === '/how-it-works'} />
             <ProductsDropdown active={isShopPath(path)} />
             {AFTER_SHOP.map((item) => (
-              <NavLink key={item.path} {...item} on={path === item.path} />
+              <NavLink key={item.path} {...item} on={path === item.path || path.startsWith(`${item.path}/`)} />
             ))}
           </ul>
 
@@ -468,12 +483,15 @@ export function Nav() {
 
             <ThemeToggle />
 
-            <Button onClick={() => join()} variant="primary" className="!px-4 !py-2 !text-[13px] whitespace-nowrap">
-              {/* The full label wraps to two lines once the theme toggle and
-                  hamburger are also in the bar on a 390px screen. */}
-              <span className="sm:hidden">Waitlist</span>
-              <span className="hidden sm:inline">Join waitlist</span>
-            </Button>
+            {/* The call to action on every page: demos and workshop rentals.
+                The waitlist stays in the Shop panel. */}
+            <Link
+              to="/contact"
+              className="from-sun via-gold to-ember text-onbrand rounded-full bg-gradient-to-br px-4 py-2 text-[13px] font-semibold whitespace-nowrap shadow-[0_10px_36px_-10px_rgba(255,201,60,0.75)] transition-transform hover:-translate-y-0.5"
+            >
+              <span className="sm:hidden">Demo</span>
+              <span className="hidden sm:inline">Book a demo</span>
+            </Link>
 
             {/* Mobile menu toggle */}
             <button

@@ -44,7 +44,7 @@ export function ShopPage() {
   usePageMeta({ title: 'Shop — Nischay Robotics', description: SHOP_DESCRIPTION, path: '/shop' })
   const summaries = useReviewSummaries()
 
-  const initial = window.location.hash.slice(1)
+  const initial = typeof window === 'undefined' ? '' : window.location.hash.slice(1)
   const [category, setCategory] = useState<CategoryId | 'all'>(initial in categories ? (initial as CategoryId) : 'all')
   const [sort, setSort] = useState<Sort>('featured')
   const [query, setQuery] = useState('')

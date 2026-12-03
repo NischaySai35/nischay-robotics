@@ -54,12 +54,15 @@ async function send(templateId: string, params: Record<string, string>): Promise
 export type EmailOutcome = { adminSent: boolean; confirmationSent: boolean }
 
 /** Sends both emails in parallel. Resolves even if either fails. */
-export async function sendWaitlistEmails(params: Record<string, string>): Promise<EmailOutcome> {
+export async function sendWaitlistEmails(
+  params: Record<string, string>,
+  { confirm = true }: { confirm?: boolean } = {},
+): Promise<EmailOutcome> {
   if (!isEmailConfigured) return { adminSent: false, confirmationSent: false }
 
   const [adminSent, confirmationSent] = await Promise.all([
     send(cfg.adminTemplate!, params),
-    isConfirmationConfigured ? send(cfg.confirmTemplate!, params) : Promise.resolve(false),
+    confirm && isConfirmationConfigured ? send(cfg.confirmTemplate!, params) : Promise.resolve(false),
   ])
   return { adminSent, confirmationSent }
 }

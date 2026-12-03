@@ -119,7 +119,11 @@ async function storeInFirestore(entry: WaitlistEntry): Promise<boolean> {
  * Clients can only ever CREATE documents in this collection; reading the list
  * back requires the admin account (see firestore.rules).
  */
-export async function submitWaitlist(raw: WaitlistEntry): Promise<SubmitResult> {
+export async function submitWaitlist(
+  raw: WaitlistEntry,
+  /** confirm: false skips the "you're on the list" email — used for demo / rental requests. */
+  { confirm = true }: { confirm?: boolean } = {},
+): Promise<SubmitResult> {
   const entry = clean(raw)
 
   if (!isFirebaseConfigured && !isEmailConfigured) {
@@ -143,7 +147,7 @@ export async function submitWaitlist(raw: WaitlistEntry): Promise<SubmitResult> 
         message: entry.message || '(no message)',
         admin_url:
           typeof window !== 'undefined' ? `${window.location.origin}/#/admin` : '',
-      })
+      }, { confirm })
     : { adminSent: false, confirmationSent: false }
 
   if (stored || adminSent) return { status: 'stored', confirmationSent }

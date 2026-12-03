@@ -1,0 +1,792 @@
+// REUSE-CHECKED: faq|llms|blog|howto|FAQPage|use-cases|how-it-works -> nothing existed (only blog URLs in CSS comments); site.ts holds section copy for the original pages, this adds the new content pages + canonical facts.
+
+/* ============================================================================
+   CONTENT PAGES — the TETROBOT product page, how it works, build guides, use
+   cases, FAQ, about, blog and contact. One source of truth for:
+
+     - the pages themselves (components/ContentPage.tsx renders these),
+     - their <head> and JSON-LD (scripts/prerender.ts bakes them in),
+     - /llms.txt and /llms-full.txt (generated from the same text),
+
+   so what Google, AI assistants and visitors read can never drift apart.
+
+   HARD RULES for anything written here:
+     1. PATENT — never describe HOW the connector joins, locks or releases
+        (no springs, latches, fins, buttons, contact layout). Only what it
+        does: modules join by hand; power and data flow through.
+     2. TETROBOT V1 is joined BY HAND. Never call it self-reconfiguring or
+        automatic. Self-reconfiguration is the R&D line / long-term vision.
+     3. No invented facts, reviews, customers or numbers. Unsure → a
+        `TODO(verify)` comment here, never on the page.
+     4. Product company: no services or hourly work.
+
+   Inline formatting in any string: [text](/path) for a link, **bold**.
+   Relative imports only — the build imports this file too.
+   ========================================================================= */
+
+import { findProduct } from './catalog.ts'
+import { contact, links, videos } from './site.ts'
+
+/* -- Canonical facts --------------------------------------------------------
+   Repeated WORD FOR WORD wherever the site states them (pages, FAQ, schema,
+   llms.txt). Change a fact here and it changes everywhere.                 */
+
+const kitV1 = findProduct('tetrobot-kit-v1')
+const kitPrice = kitV1?.price ? `₹${kitV1.price.toLocaleString('en-IN')}` : null
+
+export const social = {
+  linkedinCompany: 'https://www.linkedin.com/company/145547922',
+  youtube: 'https://www.youtube.com/@nischaysai35',
+  github: links.github,
+  linktree: 'https://linktr.ee/nischay35',
+  discord: links.discord,
+  linkedinFounder: links.linkedin,
+  instagram: links.instagram,
+  x: links.x,
+} as const
+
+export const facts = {
+  oneLiner: 'TETROBOT is modular robot building blocks: Lego for real robots.',
+  what:
+    'TETROBOT is a modular robot building kit made by Nischay Robotics in Bengaluru, India. Identical motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box — so the same parts rebuild into a robot arm, a rover, a desk lamp or a shape of your own.',
+  module:
+    'Every TETROBOT module carries two ST3215 serial bus servos — one twists, one bends — so each module adds two degrees of freedom.',
+  master:
+    'The master box is the brain and the battery: an ESP32-C3 controller and a rechargeable battery that power and control every module and tool tip joined to it.',
+  connector:
+    'Modules join by hand, and power and data flow through the connectors automatically — there are no cables to plug in.',
+  tips: 'Tool tips give a build its job: a gripper, a coaxial wheel, and a camera + light tip (an ESP32-CAM camera and an LED light, which also works as a desk light).',
+  dashboard:
+    'You control TETROBOT from a browser dashboard at master.local, with a slider for every servo (0–360°) and an animation timeline.',
+  manual:
+    'TETROBOT V1 is not self-reconfiguring and does not rebuild itself: you join and separate the modules by hand. Self-reconfiguring robots are a long-term research direction at Nischay Robotics, not a feature of V1.',
+  maker:
+    'TETROBOT is designed and built by Nischay Robotics, a robotics product company in Bengaluru, India, founded by Nischay Sai D R, robotics engineer.',
+  founder: 'Nischay Sai D R, robotics engineer and founder of Nischay Robotics, Bengaluru.',
+  founderStudy:
+    'Nischay Sai D R is also a final-year Information Science and Engineering (ISE) student at RNS Institute of Technology (RNSIT), Bengaluru.',
+  audience:
+    'TETROBOT is for robotics workshops and labs in schools and colleges, students, makers, R&D teams, and demos and exhibitions.',
+  builds:
+    'Demo builds include a pick-and-place arm, a two-wheeled rover, a wheeled rover with a gripper arm, and an adjustable desk lamp.',
+  milestones: [
+    '2nd place at TechGium by L&T Technology Services, with a solo-built modular robotic arm.',
+    'Exhibited TETROBOT at Bengaluru Tech Summit, November 2026.',
+  ],
+  offer: `Robotics workshop companies, schools and colleges can rent TETROBOT kits per workshop or buy them. To book a demo or rent kits, email ${contact.email} or use the form at nischayrobotics.in/contact.`,
+  kit: kitPrice
+    ? `Tetrobot Kit V1.0 — the master box, two modules and a gripper — is ${kitPrice} including taxes, shipped from Bengaluru anywhere in India.`
+    : 'Tetrobot Kit V1.0 — the master box, two modules and a gripper — ships from Bengaluru anywhere in India.',
+  vision: 'The long-term vision is a palm-sized shape-changing robot for everyday tasks.',
+  rd: 'Separately from TETROBOT V1, Nischay Robotics is researching a self-reconfiguring generation of modules. It is an R&D line, open only for pre-order on a waitlist, and is not shipping.',
+} as const
+
+/** The call to action shown on every page. */
+export const cta = {
+  title: 'Book a demo / Rent a kit for your workshop',
+  body: 'TETROBOT kits for robotics workshops, school and college labs, and exhibitions — rent per workshop or buy. Tell us what you are planning and we will get back to you.',
+  button: 'Book a demo',
+  secondary: 'Rent a kit',
+  to: '/contact',
+} as const
+
+/* -- Types ----------------------------------------------------------------- */
+
+export type Block =
+  | { p: string }
+  | { ul: readonly string[] }
+  | { steps: readonly { title: string; body: string }[] }
+  | { cards: readonly { title: string; body: string; to?: string; src?: string; alt?: string }[] }
+  | { image: { src: string; alt: string; caption?: string } }
+  | { video: { id: string; title: string; caption: string } }
+  | { qa: readonly { q: string; a: string }[] }
+  | { facts: readonly (readonly [string, string])[] }
+  | { form: 'contact' }
+
+export type DocSection = { id: string; label: string; blocks: readonly Block[] }
+
+export type Doc = {
+  path: string
+  /** Short name for menus and breadcrumbs. */
+  label: string
+  kicker: string
+  /** <title> — keep under ~60 characters. */
+  title: string
+  /** Meta description — keep to ~150–160 characters. */
+  description: string
+  h1: string
+  lead: string
+  image: string
+  imageAlt: string
+  /** Breadcrumb parent, when the page sits below another (blog post, guide). */
+  parent?: { label: string; path: string }
+  kind: 'page' | 'product' | 'faq' | 'about' | 'howto' | 'article' | 'index' | 'contact'
+  /** ISO date, for blog posts. */
+  date?: string
+  /** Unpublished: not routed, not in the sitemap, not in llms.txt. */
+  draft?: boolean
+  sections: readonly DocSection[]
+}
+
+/* -- Shared bits ----------------------------------------------------------- */
+
+const IMG = {
+  kit: { src: '/products/tetrobot-lock/kit-parts.jpg', alt: 'Tetrobot Kit V1.0 parts laid out on the floor: the master box, two white-and-teal 2-DOF modules and the gripper tip' },
+  arm: { src: '/products/tetrobot-lock/arm-gripper.jpg', alt: 'TETROBOT modules joined into a robot arm, bending forward with the gripper tip on the end' },
+  armReach: { src: '/products/tetrobot-lock/arm-reach.jpg', alt: 'TETROBOT robot arm reaching forward with its gripper open, ready to pick something up' },
+  walker: { src: '/products/tetrobot-lock/walker.jpg', alt: 'TETROBOT walker: the master box raised on two bent modules like legs' },
+  line: { src: '/products/tetrobot-lock/line.jpg', alt: 'TETROBOT master box with a module straightened out on each side, all in one line' },
+  bend: { src: '/products/tetrobot-lock/bend.jpg', alt: 'TETROBOT master box with a module bent down on each side' },
+  crawler: { src: '/products/tetrobot-lock/crawler.jpg', alt: 'TETROBOT crawler: the master box lying flat with a module joined to each side' },
+  modules: { src: '/products/tetrobot-lock/modules.jpg', alt: 'TETROBOT modules and the gripper tip standing separately, ready to be joined' },
+  tower: { src: '/products/tetrobot-lock/tower.jpg', alt: 'TETROBOT modules stacked straight up into a tall tower' },
+  towerHead: { src: '/products/tetrobot-lock/tower-head.jpg', alt: 'TETROBOT modules stacked into a column with a tool tip on top, the shape of a desk lamp' },
+  towerStart: { src: '/products/tetrobot-lock/tower-start.jpg', alt: 'A TETROBOT tower being built by hand, with a spare module and the gripper waiting beside it' },
+} as const
+
+// TODO: replace with real steps per guide when the founder sends them.
+const STEPS_COMING_SOON =
+  '**Steps coming soon.** The full parts list and step-by-step instructions for this build are being written. Want to see it built now? [Book a demo](/contact).'
+
+const v1Video = videos.find((v) => v.id === 'uAA7hWnqpAw')
+const techgiumVideo = videos.find((v) => v.id === '7i2y1PvKCtw')
+const rdVideo = videos.find((v) => v.featured)
+
+/** Setup every build guide starts with. */
+const SETUP_STEPS = [
+  { title: 'Charge the master box', body: 'The master box holds the battery and the ESP32-C3 controller. Charge it before you start building.' },
+  { title: 'Switch on and connect', body: 'Switch the master box on and connect your phone or laptop to it over Wi-Fi (or put both on the same hotspot), as the kit manual describes.' },
+  { title: 'Open the dashboard', body: 'Open a browser and go to **master.local**. You get a slider for every servo (0–360°) and an animation timeline. No app to install.' },
+] as const
+
+/** A build guide. Real steps are not written yet, so it says so instead of guessing. */
+function guide(g: {
+  path: string
+  label: string
+  title: string
+  description: string
+  h1: string
+  lead: string
+  img: { src: string; alt: string }
+  about: string
+}): Doc {
+  return {
+    path: g.path,
+    label: g.label,
+    kicker: 'Build guide',
+    kind: 'page',
+    parent: { label: 'Build guides', path: '/build' },
+    title: g.title,
+    description: g.description,
+    h1: g.h1,
+    lead: g.lead,
+    image: g.img.src,
+    imageAlt: g.img.alt,
+    sections: [
+      { id: 'what', label: 'What you build', blocks: [{ p: g.about }, { image: g.img }] },
+      { id: 'setup', label: 'Before you start', blocks: [{ steps: SETUP_STEPS }] },
+      { id: 'steps', label: 'Build steps', blocks: [{ p: STEPS_COMING_SOON }] },
+    ],
+  }
+}
+
+/* -- FAQ ------------------------------------------------------------------- */
+
+export const faq: readonly { q: string; a: string }[] = [
+  { q: 'What is TETROBOT?', a: `${facts.oneLiner} ${facts.what}` },
+  { q: 'Who makes TETROBOT?', a: `${facts.maker} ${facts.founder}` },
+  { q: 'Is TETROBOT self-reconfiguring?', a: `No. ${facts.manual}` },
+  { q: 'How do TETROBOT modules connect?', a: `${facts.connector} Every module has identical universal connector faces, so any module joins any other module, the master box or a tool tip. We don't publish the connector's internal design.` },
+  { q: 'What is inside a TETROBOT module?', a: facts.module },
+  { q: 'What is the TETROBOT master box?', a: `${facts.master} It is the one central box every build connects back to.` },
+  { q: 'What tool tips are available?', a: `${facts.tips} See prices in the [shop](/shop).` },
+  { q: 'What can I build with TETROBOT?', a: `${facts.builds} Step-by-step guides are on the [build page](/build).` },
+  { q: 'How do I control TETROBOT?', a: facts.dashboard },
+  { q: 'Do I need to know how to code?', a: 'No. The browser dashboard at master.local lets you move every servo with a slider and put movements together on an animation timeline, without writing code.' },
+  { q: 'Who is TETROBOT for?', a: facts.audience },
+  { q: 'How do I buy or rent TETROBOT?', a: `${facts.offer} You can also buy Tetrobot Kit V1.0 directly in the [shop](/shop/tetrobot-kit-v1).` },
+  { q: 'How much does TETROBOT cost?', a: `${facts.kit} Extra modules and tool tips are sold separately. Rental per workshop and bulk kit pricing are quoted on request — [contact us](/contact).` },
+  { q: 'Can I book a TETROBOT demo for my school, college or workshop?', a: `Yes. Tell us about your workshop, lab or event on the [contact page](/contact) or email ${contact.email}.` },
+  { q: 'Do you ship outside India?', a: 'Not yet. Orders ship from Bengaluru to every state and union territory in India.' },
+  { q: 'Where is Nischay Robotics based?', a: 'Bengaluru, Karnataka, India.' },
+  { q: 'Has TETROBOT won any awards?', a: `${facts.milestones[0]} ${facts.milestones[1]}` },
+  { q: 'What is the long-term vision for TETROBOT?', a: `${facts.vision} ${facts.rd}` },
+  { q: 'Who founded Nischay Robotics?', a: facts.founder },
+]
+
+/* -- Pages ----------------------------------------------------------------- */
+
+export const docs: readonly Doc[] = [
+  /* ---------------------------------------------------------------- product */
+  {
+    path: '/tetrobot',
+    label: 'TETROBOT',
+    kicker: 'The product',
+    kind: 'product',
+    title: 'TETROBOT — Modular Robot Building Blocks | Nischay Robotics',
+    description:
+      'TETROBOT is Lego for real robots: motorised modules join by hand, power and data flow to one master box. Build arms, rovers and lamps. Made in Bengaluru.',
+    h1: 'TETROBOT: modular robot building blocks',
+    lead: facts.what,
+    image: IMG.arm.src,
+    imageAlt: IMG.arm.alt,
+    sections: [
+      {
+        id: 'what',
+        label: 'What it is',
+        blocks: [
+          { image: { ...IMG.kit, caption: 'Tetrobot Kit V1.0: the master box, two modules and the gripper.' } },
+          { p: `${facts.oneLiner} It has four kinds of part, and every build uses the same ones:` },
+          {
+            ul: [
+              `**Modules.** ${facts.module}`,
+              `**The master box.** ${facts.master}`,
+              `**Tool tips.** ${facts.tips}`,
+              `**The dashboard.** ${facts.dashboard}`,
+            ],
+          },
+          { p: `${facts.connector} [How it works](/how-it-works) explains the whole system at a high level.` },
+        ],
+      },
+      {
+        id: 'unique',
+        label: 'What makes it different',
+        blocks: [
+          {
+            ul: [
+              '**One part, many robots.** Every module is identical, so any module joins any other module, the master box or a tool tip. Rebuilding an arm into a rover means rearranging the same parts, not buying new ones.',
+              '**No wiring.** Power and data flow through the connectors to the master box, so there are no cables to plug, route or lose.',
+              '**Real actuators.** Each module moves on two ST3215 serial bus servos, the kind used in real robot arms, not hobby toys.',
+              '**Control from a browser.** Nothing to install: open master.local, move each joint with a slider and put moves together on a timeline.',
+              '**Built to be rebuilt.** Join by hand, take apart by hand — made for a workshop where every group builds something different.',
+            ],
+          },
+          { p: `Honest about version 1: ${facts.manual}` },
+        ],
+      },
+      {
+        id: 'tool-tips',
+        label: 'Tool tips',
+        blocks: [
+          { p: facts.tips },
+          {
+            cards: [
+              { title: 'Gripper', body: 'Turns the end of a chain into a hand that picks things up. Included in Tetrobot Kit V1.0.', to: '/shop/tetrobot-kit-v1', ...IMG.armReach },
+              { title: 'Coaxial wheel', body: 'A driven wheel tip, so a build can roll: rovers, carts and wheeled arms.', to: '/shop/tetrobot-v1-wheel-tip', ...IMG.crawler },
+              { title: 'Camera + light', body: 'An ESP32-CAM camera and an LED light on the end of a build. It also works as a desk light.', to: '/shop/tetrobot-v1-camera-light-tip', ...IMG.towerHead },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'builds',
+        label: 'Demo builds',
+        blocks: [
+          { p: facts.builds },
+          {
+            cards: [
+              { title: 'Pick-and-place arm', body: 'Modules joined into an arm, gripper on the end.', to: '/build/pick-and-place-arm', ...IMG.arm },
+              { title: 'Two-wheeled rover', body: 'A rover on coaxial wheel tips.', to: '/build/two-wheel-rover', ...IMG.crawler },
+              { title: 'Wheeled rover with a gripper arm', body: 'The rover with a gripper arm.', to: '/build/two-wheel-rover', ...IMG.line },
+              { title: 'Adjustable desk lamp', body: 'A tall build with the camera + light tip on top.', to: '/build/desk-lamp', ...IMG.towerHead },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'videos',
+        label: 'Videos',
+        blocks: [
+          // V1 demo first; the two after it are earlier prototypes. Add more V1 build videos here as they go up.
+          ...(v1Video?.id
+            ? [{ video: { id: v1Video.id, title: v1Video.title, caption: 'The TETROBOT V1 demo: one modular robot kit, joined by hand into different shapes.' } }]
+            : []),
+          ...(techgiumVideo?.id
+            ? [{ video: { id: techgiumVideo.id, title: techgiumVideo.title, caption: 'Earlier prototype: the solo-built modular robotic arm that took 2nd place at TechGium by L&T Technology Services.' } }]
+            : []),
+          ...(rdVideo?.id
+            ? [{ video: { id: rdVideo.id, title: rdVideo.title, caption: 'R&D prototype, not TETROBOT V1: the self-reconfiguring research line behind the long-term vision.' } }]
+            : []),
+          { p: `More on the [YouTube channel](${social.youtube}) and the [build videos page](/prototypes).` },
+        ],
+      },
+      {
+        id: 'buy',
+        label: 'Buy or rent',
+        blocks: [
+          { p: facts.offer },
+          { p: `${facts.kit} [See Tetrobot Kit V1.0 in the shop](/shop/tetrobot-kit-v1).` },
+          {
+            facts: [
+              ['In the box', 'Master box, 2 modules (2-DOF each), gripper tip, manual'],
+              ['Controller', 'ESP32-C3 in the master box'],
+              ['Actuators', '2 × ST3215 serial bus servos per module (twist + bend)'],
+              ['Joining', 'By hand; power and data pass through the connectors'],
+              ['Control', 'Browser dashboard at master.local'],
+              ['Ships from', 'Bengaluru, to anywhere in India'],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  /* ----------------------------------------------------------- how it works */
+  {
+    path: '/how-it-works',
+    label: 'How it works',
+    kicker: 'How it works',
+    kind: 'page',
+    title: 'How TETROBOT Works — Modules, Master Box, Dashboard',
+    description:
+      'How TETROBOT works: identical 2-DOF modules join by hand, power and data flow to an ESP32-C3 master box, and you control it all from a browser at master.local.',
+    h1: 'How TETROBOT works',
+    lead: 'Four parts, one idea: build a robot out of identical blocks, then rebuild it into a different robot with the same blocks.',
+    image: IMG.line.src,
+    imageAlt: IMG.line.alt,
+    sections: [
+      {
+        id: 'modules',
+        label: 'Modules',
+        blocks: [
+          { p: `${facts.module} Chain two modules and you have four degrees of freedom; add more for longer arms, more legs or taller towers.` },
+          { image: { ...IMG.bend, caption: 'Each module twists and bends.' } },
+        ],
+      },
+      {
+        id: 'connecting',
+        label: 'Joining parts',
+        blocks: [
+          { p: facts.connector },
+          { p: 'Every module has the same universal connector faces, so any part can join any other part: module to module, module to master box, module to tool tip. There is no "right" module for a position — they are interchangeable.' },
+          { p: 'We describe what the connector does, not how it is built: its internal design is not published.' },
+        ],
+      },
+      {
+        id: 'master-box',
+        label: 'The master box',
+        blocks: [
+          { p: `${facts.master} Every build connects back to this one box, so there is one thing to charge and one thing to switch on.` },
+        ],
+      },
+      {
+        id: 'tool-tips',
+        label: 'Tool tips',
+        blocks: [{ p: `${facts.tips} A tip joins the end of a chain the same way a module does.` }],
+      },
+      {
+        id: 'dashboard',
+        label: 'The dashboard',
+        blocks: [
+          { p: facts.dashboard },
+          { ul: ['**Sliders** move one servo at a time, from 0 to 360°, so you can pose a build joint by joint.', '**The animation timeline** strings poses together into a movement you can play back.', '**Nothing to install:** it runs in the browser of the phone or laptop connected to the master box.'] },
+        ],
+      },
+      {
+        id: 'workflow',
+        label: 'From parts to robot',
+        blocks: [
+          {
+            steps: [
+              { title: 'Pick a shape', body: 'An arm, a rover, a lamp — or something new. The [build guides](/build) are a good start.' },
+              { title: 'Join the parts by hand', body: 'Modules and tool tips join onto the master box and each other. No wiring.' },
+              ...SETUP_STEPS.slice(1),
+              { title: 'Pose and animate', body: 'Move each joint with its slider, then put poses together on the animation timeline.' },
+              { title: 'Rebuild', body: 'Take it apart by hand and build the next shape from the same parts.' },
+            ],
+          },
+          { p: `One thing TETROBOT V1 does not do: ${facts.manual}` },
+        ],
+      },
+    ],
+  },
+
+  /* ----------------------------------------------------------------- build */
+  {
+    path: '/build',
+    label: 'Build guides',
+    kicker: 'Build',
+    kind: 'index',
+    title: 'TETROBOT Build Guides — Rover, Desk Lamp, Robot Arm',
+    description:
+      'Step-by-step TETROBOT build guides: a two-wheeled rover, an adjustable desk lamp and a pick-and-place robot arm, all from the same modular robot parts.',
+    h1: 'TETROBOT build guides',
+    lead: 'Three builds from the same parts. Each one starts the same way — charge, connect, open master.local. Full step-by-step instructions are coming soon.',
+    image: IMG.armReach.src,
+    imageAlt: IMG.armReach.alt,
+    sections: [
+      {
+        id: 'guides',
+        label: 'Guides',
+        blocks: [
+          {
+            cards: [
+              { title: 'Build a 2-wheel rover', body: 'A rover on coaxial wheel tips, and the same rover with a gripper arm.', to: '/build/two-wheel-rover', ...IMG.crawler },
+              { title: 'Make a desk lamp', body: 'An adjustable desk lamp with the camera + light tip, aimed from your browser.', to: '/build/desk-lamp', ...IMG.towerHead },
+              { title: 'Pick-and-place arm', body: 'A robot arm with the gripper tip that picks something up and puts it down.', to: '/build/pick-and-place-arm', ...IMG.arm },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'setup',
+        label: 'Before every build',
+        blocks: [{ steps: SETUP_STEPS }],
+      },
+    ],
+  },
+  guide({
+    path: '/build/pick-and-place-arm',
+    label: 'Pick-and-place arm',
+    title: 'Build a Pick-and-Place Robot Arm with TETROBOT',
+    description:
+      'Build guide: a TETROBOT pick-and-place robot arm with the gripper tip, controlled from your browser at master.local. Full steps coming soon.',
+    h1: 'Build a pick-and-place robot arm',
+    lead: 'TETROBOT modules joined into a robot arm with the gripper tip, to pick an object up and put it somewhere else.',
+    img: IMG.arm,
+    about: 'A pick-and-place arm is one of the TETROBOT demo builds: modules joined by hand into an arm, with the gripper tip on the end. You pose it with the servo sliders and turn the poses into a movement on the animation timeline.',
+  }),
+  guide({
+    path: '/build/two-wheel-rover',
+    label: '2-wheel rover',
+    title: 'Build a Two-Wheeled Rover with TETROBOT',
+    description:
+      'Build guide: a two-wheeled TETROBOT rover with coaxial wheel tips, plus the wheeled rover with a gripper arm. Full steps coming soon.',
+    h1: 'Build a 2-wheel rover',
+    lead: 'A TETROBOT that rolls on coaxial wheel tips — and the same rover with a gripper arm on top.',
+    img: IMG.crawler,
+    about: 'The two-wheeled rover and the wheeled rover with a gripper arm are TETROBOT demo builds. Both use the coaxial wheel tip; the second adds the gripper.',
+  }),
+  guide({
+    path: '/build/desk-lamp',
+    label: 'Desk lamp',
+    title: 'Make an Adjustable Robotic Desk Lamp with TETROBOT',
+    description:
+      'Build guide: an adjustable TETROBOT desk lamp with the ESP32-CAM camera + LED light tip, aimed from your browser. Full steps coming soon.',
+    h1: 'Make a desk lamp',
+    lead: 'TETROBOT modules built into a tall shape with the camera + light tip on top: an adjustable desk lamp you aim from your browser.',
+    img: IMG.towerHead,
+    about: 'The adjustable desk lamp is a TETROBOT demo build. The camera + light tip carries an ESP32-CAM camera and an LED light, and also works as a desk light.',
+  }),
+
+  /* ------------------------------------------------------------- use cases */
+  {
+    path: '/use-cases',
+    label: 'Use cases',
+    kicker: 'Who it’s for',
+    kind: 'page',
+    title: 'TETROBOT Use Cases — Robotics Workshops, Schools, Labs',
+    description:
+      'Where TETROBOT fits: robotics workshops, school and college labs, students and makers, R&D teams, and demos and exhibitions. Rent per workshop or buy kits.',
+    h1: 'Where TETROBOT fits',
+    lead: facts.audience,
+    image: IMG.walker.src,
+    imageAlt: IMG.walker.alt,
+    sections: [
+      {
+        id: 'workshops',
+        label: 'Robotics workshops',
+        blocks: [
+          { p: 'For companies that run robotics workshops in schools and colleges, one set of TETROBOT parts covers many sessions: an arm in one, a rover in the next, a lamp after that. Groups build different robots from the same kit, and the kit goes back in the box at the end — no wiring to undo.' },
+          { p: 'Kits can be rented per workshop or bought. [Book a demo](/contact) to see one.' },
+        ],
+      },
+      {
+        id: 'schools-colleges',
+        label: 'School & college labs',
+        blocks: [
+          { p: 'A robotics lab gets real actuators (ST3215 serial bus servos), a real controller (ESP32-C3) and a browser dashboard students can use on day one. The same kit teaches joints and degrees of freedom, kinematics, and planning a movement as a sequence of poses — then gets rebuilt for the next batch.' },
+        ],
+      },
+      {
+        id: 'students-makers',
+        label: 'Students & makers',
+        blocks: [
+          { p: 'Build a robot without designing a chassis, printing brackets or wiring a harness. Start from the [build guides](/build), then make a shape nobody has tried. Extra modules and tool tips are in the [shop](/shop).' },
+        ],
+      },
+      {
+        id: 'rnd',
+        label: 'R&D teams',
+        blocks: [
+          { p: 'Try a robot shape before you commit to custom hardware: an arm with more reach, a different wheel layout, a camera on a moving head. Change the shape by rearranging the same modules instead of redesigning parts.' },
+        ],
+      },
+      {
+        id: 'exhibitions',
+        label: 'Demos & exhibitions',
+        blocks: [
+          { p: `A robot that turns into a different robot in front of a crowd makes a good demo. ${facts.milestones[1]}` },
+        ],
+      },
+    ],
+  },
+
+  /* ------------------------------------------------------------------- FAQ */
+  {
+    path: '/faq',
+    label: 'FAQ',
+    kicker: 'FAQ',
+    kind: 'faq',
+    title: 'TETROBOT FAQ — Modular Robot Kit Questions Answered',
+    description:
+      'Answers about TETROBOT: what it is, who makes it, whether it is self-reconfiguring, how modules connect, what it costs, and how to buy or rent kits.',
+    h1: 'TETROBOT: frequently asked questions',
+    lead: 'Straight answers about TETROBOT and Nischay Robotics. Something missing? Ask on the contact page.',
+    image: IMG.modules.src,
+    imageAlt: IMG.modules.alt,
+    sections: [{ id: 'questions', label: 'Questions', blocks: [{ qa: faq }] }],
+  },
+
+  /* ----------------------------------------------------------------- about */
+  {
+    path: '/about',
+    label: 'About',
+    kicker: 'About',
+    kind: 'about',
+    title: 'About Nischay Robotics — Founder Nischay Sai D R',
+    description:
+      'Nischay Robotics is a Bengaluru robotics product company making TETROBOT, founded by Nischay Sai D R. The story, the milestones and the long-term vision.',
+    h1: 'About Nischay Robotics',
+    lead: facts.maker,
+    image: IMG.towerStart.src,
+    imageAlt: IMG.towerStart.alt,
+    sections: [
+      {
+        id: 'company',
+        label: 'The company',
+        blocks: [
+          { p: `Nischay Robotics makes [TETROBOT](/tetrobot). ${facts.oneLiner} Everything is designed, printed, assembled and tested in Bengaluru.` },
+        ],
+      },
+      {
+        id: 'founder',
+        label: 'The founder',
+        blocks: [
+          { p: `${facts.founder} ${facts.founderStudy}` },
+          { p: 'TETROBOT came out of more than a year of building, breaking and fixing robots at home, on a desk in Bengaluru, with printed parts and off-the-shelf servos.' },
+          { p: 'The full story is on the blog: [the TETROBOT origin story](/blog/tetrobot-origin-story).' },
+        ],
+      },
+      {
+        id: 'milestones',
+        label: 'Milestones',
+        blocks: [{ ul: facts.milestones }],
+      },
+      {
+        id: 'vision',
+        label: 'Vision',
+        blocks: [{ p: facts.vision }, { p: facts.rd }],
+      },
+      {
+        id: 'find-us',
+        label: 'Find us',
+        blocks: [
+          {
+            ul: [
+              `Email: ${contact.email}`,
+              `[LinkedIn company page](${social.linkedinCompany})`,
+              `[YouTube](${social.youtube})`,
+              `[GitHub](${social.github})`,
+              ...(social.discord ? [`[Discord](${social.discord})`] : []),
+              `[Linktree](${social.linktree})`,
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ blog */
+  {
+    path: '/blog',
+    label: 'Blog',
+    kicker: 'Blog',
+    kind: 'index',
+    title: 'Blog — Nischay Robotics',
+    description:
+      'Notes from building TETROBOT at Nischay Robotics, starting with the TETROBOT origin story.',
+    h1: 'The Nischay Robotics blog',
+    lead: 'Notes from building TETROBOT.',
+    image: IMG.towerStart.src,
+    imageAlt: IMG.towerStart.alt,
+    sections: [{ id: 'posts', label: 'Posts', blocks: [] /* ContentPage lists `posts` here */ }],
+  },
+  {
+    path: '/blog/tetrobot-origin-story',
+    label: 'The TETROBOT origin story',
+    kicker: 'Blog',
+    kind: 'article',
+    date: '2026-12-03',
+    parent: { label: 'Blog', path: '/blog' },
+    title: 'The TETROBOT Origin Story — Nischay Robotics',
+    description:
+      'How TETROBOT started: more than a year of building, breaking and fixing robots at home in Bengaluru, a 2nd place at TechGium, and Lego for real robots.',
+    h1: 'The TETROBOT origin story',
+    lead: 'How TETROBOT came out of more than a year of building, breaking and fixing robots at home in Bengaluru.',
+    image: IMG.kit.src,
+    imageAlt: IMG.kit.alt,
+    sections: [
+      {
+        id: 'start',
+        label: 'A desk in Bengaluru',
+        blocks: [
+          { p: 'I am Nischay Sai D R, robotics engineer and founder of Nischay Robotics, Bengaluru, and a final-year Information Science and Engineering student at RNS Institute of Technology. I build robots at home — on a desk, with printed parts and off-the-shelf servos, not in a lab.' },
+        ],
+      },
+      {
+        id: 'arm',
+        label: 'A modular arm',
+        blocks: [
+          { p: 'I built a modular robotic arm — designed, printed and wired alone — that took 2nd place at TechGium by L&T Technology Services.' },
+        ],
+      },
+      {
+        id: 'year',
+        label: 'Building, breaking, fixing',
+        blocks: [{ p: 'For more than a year after that, I kept building, breaking and fixing.' }],
+      },
+      {
+        id: 'tetrobot',
+        label: 'TETROBOT',
+        blocks: [
+          { p: `What came out of it is TETROBOT. ${facts.oneLiner} ${facts.what}` },
+          { p: `${facts.module} ${facts.master} ${facts.dashboard}` },
+          { p: facts.manual },
+          { p: facts.milestones[1] },
+        ],
+      },
+      {
+        id: 'next',
+        label: 'What is next',
+        blocks: [{ p: facts.offer }, { p: facts.vision }],
+      },
+    ],
+  },
+  {
+    path: '/blog/lessons-from-a-year-of-failed-robot-locks',
+    label: 'What I learned from 1 year of failed robot locks',
+    kicker: 'Blog',
+    kind: 'article',
+    date: '2026-12-03',
+    // DRAFT: the founder's own lessons are needed before this can be published.
+    // Everything below is fact only; add the lessons, then remove `draft: true`.
+    draft: true,
+    parent: { label: 'Blog', path: '/blog' },
+    title: 'What I Learned from 1 Year of Failed Robot Locks',
+    description: 'A year of building, breaking and fixing the connector that joins TETROBOT modules, and where it ended up.',
+    h1: 'What I learned from 1 year of failed robot locks',
+    lead: 'The connector between modules took more than a year of building, breaking and fixing.',
+    image: IMG.modules.src,
+    imageAlt: IMG.modules.alt,
+    sections: [
+      {
+        id: 'what',
+        label: 'What the connector does',
+        blocks: [
+          { p: `${facts.connector} Every module has identical universal connector faces, so any module joins any other module, the master box or a tool tip.` },
+          { p: 'This post is about what I learned, not how the TETROBOT connector is built. That design stays private.' },
+        ],
+      },
+      { id: 'lessons', label: 'Lessons', blocks: [{ p: 'TODO: the founder’s lessons, in their own words.' }] },
+      {
+        id: 'result',
+        label: 'Where it ended up',
+        blocks: [{ p: 'See [how TETROBOT works](/how-it-works).' }],
+      },
+    ],
+  },
+  {
+    path: '/blog/bengaluru-tech-summit-2026-recap',
+    label: 'Bengaluru Tech Summit 2026 recap',
+    kicker: 'Blog',
+    kind: 'article',
+    date: '2026-12-03',
+    // TODO(verify): DRAFT — not routed or listed until the founder adds what
+    // happened (what was shown, who visited, what was learned). Remove
+    // `draft: true` to publish.
+    draft: true,
+    parent: { label: 'Blog', path: '/blog' },
+    title: 'Bengaluru Tech Summit 2026 Recap — TETROBOT',
+    description: 'TETROBOT at Bengaluru Tech Summit, November 2026: what we showed, who we met and what we learned.',
+    h1: 'Bengaluru Tech Summit 2026 recap',
+    lead: 'In November 2026 we exhibited TETROBOT at Bengaluru Tech Summit.',
+    image: IMG.walker.src,
+    imageAlt: IMG.walker.alt,
+    sections: [
+      { id: 'showed', label: 'What we showed', blocks: [{ p: 'TODO: which builds were on the table.' }] },
+      { id: 'met', label: 'Who we met', blocks: [{ p: 'TODO: the kinds of visitors and conversations (no names without permission).' }] },
+      { id: 'learned', label: 'What we learned', blocks: [{ p: 'TODO: questions people asked most, what changes next.' }] },
+    ],
+  },
+
+  /* --------------------------------------------------------------- contact */
+  {
+    path: '/contact',
+    label: 'Contact',
+    kicker: 'Contact',
+    kind: 'contact',
+    title: 'Book a TETROBOT Demo or Rent Kits — Nischay Robotics',
+    description:
+      'Book a TETROBOT demo or rent modular robot kits for your workshop, school or college lab. Email hello@nischayrobotics.in or send the form.',
+    h1: 'Book a demo / Rent a kit for your workshop',
+    lead: cta.body,
+    image: IMG.arm.src,
+    imageAlt: IMG.arm.alt,
+    sections: [
+      { id: 'form', label: 'Send a request', blocks: [{ form: 'contact' }] },
+      {
+        id: 'email',
+        label: 'Email & other ways',
+        blocks: [
+          { p: `Email **${contact.email}** — it reaches the founder directly.` },
+          { p: `Orders and deliveries: ${contact.support}. Quick questions: [WhatsApp](${links.whatsapp}). Everything else: the [community page](/community).` },
+        ],
+      },
+    ],
+  },
+]
+
+/* -- Lookups --------------------------------------------------------------- */
+
+export const publishedDocs = docs.filter((d) => !d.draft)
+export const findDoc = (path: string) => publishedDocs.find((d) => d.path === path)
+export const posts = publishedDocs
+  .filter((d) => d.kind === 'article')
+  .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
+
+/** Breadcrumb trail for a doc, Home first. */
+export const trailFor = (d: Doc) => [
+  { name: 'Home', path: '/' },
+  ...(d.parent ? [{ name: d.parent.label, path: d.parent.path }] : []),
+  { name: d.label, path: d.path },
+]
+
+/* -- Plain text (llms-full.txt) -------------------------------------------- */
+
+/** Strips the inline markup: [text](/path) → text (url), **x** → x. */
+export function plain(s: string, siteUrl: string) {
+  return s
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text: string, href: string) =>
+      `${text} (${href.startsWith('/') ? siteUrl + href : href})`,
+    )
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+}
+
+export function docToText(d: Doc, siteUrl: string): string {
+  const out: string[] = [`## ${d.h1}`, `URL: ${siteUrl}${d.path}`, '', plain(d.lead, siteUrl)]
+  for (const s of d.sections) {
+    const lines: string[] = []
+    for (const b of s.blocks) {
+      if ('p' in b) lines.push(plain(b.p, siteUrl))
+      else if ('ul' in b) lines.push(b.ul.map((x) => `- ${plain(x, siteUrl)}`).join('\n'))
+      else if ('steps' in b) lines.push(b.steps.map((x, i) => `${i + 1}. ${x.title}: ${plain(x.body, siteUrl)}`).join('\n'))
+      else if ('cards' in b) lines.push(b.cards.map((x) => `- ${x.title}: ${plain(x.body, siteUrl)}`).join('\n'))
+      else if ('facts' in b) lines.push(b.facts.map(([k, v]) => `- ${k}: ${v}`).join('\n'))
+      else if ('qa' in b) lines.push(b.qa.map((x) => `Q: ${x.q}\nA: ${plain(x.a, siteUrl)}`).join('\n\n'))
+      else if ('video' in b) lines.push(`Video: ${b.video.title} — https://www.youtube.com/watch?v=${b.video.id} (${b.video.caption})`)
+    }
+    if (lines.length) out.push('', `### ${s.label}`, '', lines.join('\n\n'))
+  }
+  return out.join('\n')
+}

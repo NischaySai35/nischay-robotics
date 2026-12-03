@@ -1,5 +1,54 @@
-# Everything is public except the admin view.
+# Nischay Robotics: nischayrobotics.in
+# Everything is public except the private admin view.
+# AI assistants are welcome: plain-text summaries live at /llms.txt and
+# /llms-full.txt.
+
 User-agent: *
+Allow: /
+Disallow: /admin
+
+# OpenAI (ChatGPT search and training)
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+
+# Anthropic (Claude)
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+
+# Perplexity
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin
+
+# Google Gemini / AI training (separate from Googlebot search indexing)
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+
+# Apple Intelligence
+User-agent: Applebot-Extended
 Allow: /
 Disallow: /admin
 

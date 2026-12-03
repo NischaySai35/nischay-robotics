@@ -5,7 +5,6 @@ import type { ReactNode } from 'react'
 import { ArrowIcon, Reveal } from '@/components/ui/primitives'
 import { Link } from '@/components/ui/Link'
 import { pages } from '@/content/site'
-import type { PageInfo } from '@/content/site'
 import { usePageMeta } from '@/lib/head'
 import { useLocation } from '@/lib/router'
 import { scrollToId } from '@/lib/scroll'
@@ -103,6 +102,10 @@ export function Block({
  * On narrow screens the side menu becomes a sticky row of chips under the
  * nav, and the CTA box moves below the content.
  */
+/** What PageShell needs to know about a page. Content pages (docs.ts) pass their own. */
+type ShellPage = { path: string; label: string; kicker: string; blurb: string }
+type PagerLink = { path: string; label: string } | null
+
 export function PageShell({
   page,
   title,
@@ -110,17 +113,34 @@ export function PageShell({
   sections,
   aside,
   children,
+  meta,
+  crumbs,
+  pager,
+  hero,
 }: {
-  page: PageInfo
+  page: ShellPage
   title: ReactNode
   lead?: string
   sections: readonly PageSection[]
   aside?: ReactNode
   children: ReactNode
+  /** Overrides the <title>/description built from the page's label and blurb. */
+  meta?: { title: string; description: string; image?: string }
+  /** Extra breadcrumb levels between Home and this page. */
+  crumbs?: readonly { label: string; path: string }[]
+  /** Overrides the previous/next links taken from `pages`. */
+  pager?: { prev: PagerLink; next: PagerLink }
+  /** Rendered under the lead, above the side menu and content. */
+  hero?: ReactNode
 }) {
   const [active, setActive] = useActiveSection(sections.map((s) => s.id))
 
-  usePageMeta({ title: `${page.label} — Nischay Robotics`, description: page.blurb, path: page.path })
+  usePageMeta({
+    title: meta?.title ?? `${page.label} — Nischay Robotics`,
+    description: meta?.description ?? page.blurb,
+    path: page.path,
+    image: meta?.image,
+  })
 
   // Deep link (/tetrobot#capabilities) — on arrival, and again whenever a
   // link elsewhere (top menu, search) changes the hash while this page is
@@ -153,8 +173,8 @@ export function PageShell({
   }
 
   const index = pages.findIndex((p) => p.path === page.path)
-  const prev = index > 0 ? pages[index - 1] : null
-  const next = index < pages.length - 1 ? pages[index + 1] : null
+  const prev: PagerLink = pager ? pager.prev : index > 0 ? pages[index - 1] : null
+  const next: PagerLink = pager ? pager.next : index < pages.length - 1 ? pages[index + 1] : null
 
   return (
     <main className="grain relative z-10 px-5 pt-28 pb-10 sm:px-8 sm:pt-36">
@@ -165,6 +185,14 @@ export function PageShell({
             <Link to="/" className="hover:text-accent transition-colors">
               Home
             </Link>
+            {crumbs?.map((c) => (
+              <span key={c.path} className="flex items-center gap-2">
+                <span aria-hidden="true">/</span>
+                <Link to={c.path} className="hover:text-accent transition-colors">
+                  {c.label}
+                </Link>
+              </span>
+            ))}
             <span aria-hidden="true">/</span>
             <span className="text-chalk/70" aria-current="page">
               {page.label}
@@ -185,6 +213,7 @@ export function PageShell({
             <p className="text-chalk/62 mt-6 max-w-3xl text-base leading-relaxed text-pretty sm:text-lg">{lead}</p>
           </Reveal>
         )}
+        {hero}
 
         {/* Wrapper = the sticky chip row's containing block, so the row stops
             with the content instead of riding over the page links below. */}

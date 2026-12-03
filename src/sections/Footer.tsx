@@ -86,12 +86,12 @@ export function Footer() {
                 <li key={p.slug}>
                   <Link to={productPath(p)} className={linkCls}>
                     {p.name}
-                    <span className="text-chalk/35"> · {p.price ? inr(p.price) : 'soon'}</span>
+                    <span className="text-chalk/35"> · {p.price ? inr(p.price) : p.availability === 'preorder' ? 'pre-order' : 'on request'}</span>
                   </Link>
                 </li>
               ))}
               <li>
-                <Link to="/tetrobot" className={linkCls}>
+                <Link to="/software" className={linkCls}>
                   Tetrobot software
                 </Link>
               </li>
@@ -102,12 +102,22 @@ export function Footer() {
               </li>
             </Column>
 
-            <Column title="Explore">
-              <li>
-                <Link to="/" className={linkCls}>
-                  Home
-                </Link>
-              </li>
+            <Column title="TETROBOT">
+              {[
+                ['/tetrobot', 'What is TETROBOT'],
+                ['/how-it-works', 'How it works'],
+                ['/build', 'Build guides'],
+                ['/use-cases', 'Use cases'],
+                ['/faq', 'FAQ'],
+                ['/about', 'About & founder'],
+                ['/blog', 'Blog'],
+              ].map(([to, label]) => (
+                <li key={to}>
+                  <Link to={to} className={linkCls}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <Link to="/shapes" className={linkCls}>
                   Shapes gallery
@@ -119,11 +129,6 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/company" className={linkCls}>
-                  About the company
-                </Link>
-              </li>
-              <li>
                 <Link to="/company#partnerships" className={linkCls}>
                   Partnerships
                 </Link>
@@ -131,6 +136,11 @@ export function Footer() {
             </Column>
 
             <Column title="Help & contact">
+              <li>
+                <Link to="/contact" className="text-accent hover:text-sun text-sm font-semibold transition-colors">
+                  Book a demo / Rent a kit
+                </Link>
+              </li>
               <li>
                 <button type="button" onClick={() => join()} className={linkCls}>
                   Join the waitlist
@@ -172,7 +182,7 @@ export function Footer() {
             <p className="text-chalk/30">
               © {new Date().getFullYear()} {company.name}. Built at home in Bengaluru.
             </p>
-            <p className="text-chalk/25">SO-101 arms in stock · Tetrobot modules releasing soon · Shipping across India.</p>
+            <p className="text-chalk/25">TETROBOT Kit V1.0 and SO-101 arms in stock · Shipping across India.</p>
           </div>
         </div>
       </div>

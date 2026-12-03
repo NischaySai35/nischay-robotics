@@ -4,6 +4,16 @@ import { Link } from '@/components/ui/Link'
 import { ArrowIcon, Reveal, Section, SectionHeading } from '@/components/ui/primitives'
 import { DiscordIcon } from '@/components/ui/SocialIcons'
 import { pages } from '@/content/site'
+import { findDoc } from '@/content/docs'
+
+/** TETROBOT content pages first, then the original pages. */
+const CARDS = [
+  ...['/tetrobot', '/how-it-works', '/build', '/use-cases', '/faq']
+    .map((p) => findDoc(p))
+    .filter((d) => d !== undefined)
+    .map((d) => ({ path: d.path, label: d.label, kicker: d.kicker, blurb: d.description, image: d.image as string | null })),
+  ...pages,
+]
 
 /**
  * The home page's table of contents: one card per page. Everything that used
@@ -16,14 +26,14 @@ export function Explore() {
         kicker="Explore"
         title={
           <>
-            Explore our <span className="text-gold-grad">products & services</span>.
+            Explore <span className="text-gold-grad">TETROBOT</span>.
           </>
         }
-        lead="Modules and pricing, the Tetrobot software, every shape the hardware makes, build videos, the company and the community — all in one place."
+        lead="What TETROBOT is and how it works, build guides, who it is for, the shop, the software, every shape the hardware makes, the company and the community — all in one place."
       />
 
       <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {pages.map((p, i) => (
+        {CARDS.map((p, i) => (
           <Reveal key={p.path} delay={(i % 3) * 0.07} className="h-full">
             <Link
               to={p.path}
@@ -33,7 +43,7 @@ export function Explore() {
                 {p.image ? (
                   <img
                     src={p.image}
-                    alt=""
+                    alt={`${p.label}: ${p.kicker}`}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />

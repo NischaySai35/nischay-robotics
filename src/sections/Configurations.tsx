@@ -173,7 +173,7 @@ export function ShapesPage() {
             See modules & pricing
           </Link>
           <Link
-            to="/tetrobot"
+            to="/software"
             className="glass-soft text-chalk flex w-full items-center justify-center !rounded-full px-4 py-2.5 text-center text-[13px] font-semibold"
           >
             <span className="relative z-10">Explore the software</span>

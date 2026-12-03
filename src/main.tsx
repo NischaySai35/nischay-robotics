@@ -10,6 +10,11 @@ import 'lenis/dist/lenis.css'
 import './index.css'
 import App from './App.tsx'
 
+// #root already holds this page's server-rendered HTML (scripts/prerender.ts)
+// so crawlers that don't run JavaScript see the full text. createRoot (not
+// hydrateRoot) replaces it with the live app on first render: the theme and
+// reduced-motion state are only known in the browser, so a strict hydration
+// match isn't guaranteed — and a fresh render can never fail on a mismatch.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

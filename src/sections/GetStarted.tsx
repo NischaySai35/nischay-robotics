@@ -43,7 +43,7 @@ export function GetStarted() {
                 <DownloadCompact />
               </div>
               <Link
-                to="/tetrobot#download"
+                to="/software#download"
                 className="text-chalk/60 hover:text-accent group mt-auto inline-flex items-center gap-2 pt-6 text-[13px] font-semibold transition-colors"
               >
                 All platforms & install help <ArrowIcon />
@@ -59,7 +59,7 @@ export function GetStarted() {
               <p className="text-accent text-[11px] font-semibold tracking-[0.24em] uppercase">Buy the hardware</p>
               <h2 className="mt-3 text-2xl sm:text-3xl">Modules & kits</h2>
               <p className="text-chalk/58 mt-2 text-sm leading-relaxed">
-                Tetrobot Kit V1.0 ships now. Self-reconfiguring modules are releasing soon — join the waitlist to be first.
+                Tetrobot Kit V1.0 ships now, joined by hand. Self-reconfiguring modules are a separate R&D line — pre-order on the waitlist.
               </p>
 
               <ul className="mt-5 divide-y divide-chalk/10">

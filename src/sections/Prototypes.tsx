@@ -40,6 +40,7 @@ function VideoTile({ video, featured = false }: { video: Video; featured?: boole
     >
       <YouTubeThumb
         id={video.id}
+        title={video.title}
         eager={featured}
         // Slight base scale: YouTube pads stills from non-16:9 source footage
         // with black bars baked into the JPEG, and object-cover alone can't

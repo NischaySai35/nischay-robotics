@@ -64,7 +64,7 @@ export const policies: readonly Policy[] = [
       {
         heading: 'Pre-orders',
         body: [
-          'Products marked "Releasing soon" are not charged or shipped yet. Joining the waitlist only reserves your place; you are asked to pay when your unit is ready.',
+          'Products marked "Pre-order · waitlist" (the self-reconfiguring R&D line) are not charged or shipped yet. Joining the waitlist only reserves your place; you are asked to pay when your unit is ready.',
         ],
       },
       {

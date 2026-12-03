@@ -156,17 +156,16 @@ const SO101_SPECS = [
 ] as const
 
 export const catalog: readonly CatalogItem[] = [
-  /* -- Tetrobot Kit V1.0 — manual shape-changing range, shipping now -------
-     The hub holds the PCB, ESP32-C3 controller and rechargeable LiPo, with a
-     charging port, power button and connectors on all four sides. Every module
-     is 2-DOF (bend + twist). Any module locks to any module, hub or tool tip:
-     align and push — it only locks when aligned — and press the 4 release
-     buttons (2 per lock) to take it apart. Each face carries 3 contacts:
-     V+, V− and signal. The hub is sold only inside the kit.
+  /* -- Tetrobot Kit V1.0 — TETROBOT V1, joined by hand, shipping now --------
+     The hub (the "master box") holds the ESP32-C3 controller and battery.
+     Every module is 2-DOF (twist + bend, 2 × ST3215). Any module joins any
+     module, the hub or a tool tip, by hand; power and data pass through.
+     PATENT: never describe HOW the connector locks or releases, or its
+     contact layout — only what it does. The hub is sold only inside the kit.
      TODO: module price. `null` shows "Price on request".          */
   {
     slug: 'tetrobot-kit-v1',
-    name: 'Tetrobot Kit V1.0 — Hub + 2 Modules + Gripper',
+    name: 'Tetrobot Kit V1.0 — Master Box + 2 Modules + Gripper',
     brand: 'Nischay Robotics',
     category: 'kits',
     sku: 'NR-TB-V1-KIT',
@@ -180,35 +179,37 @@ export const catalog: readonly CatalogItem[] = [
       '/products/tetrobot-lock/line.jpg',
       '/products/tetrobot-lock/arm-reach.jpg',
     ],
-    short: 'A wireless hub, two 2-DOF modules and a gripper that push-lock together into any shape — an arm, a walker, a crawler, whatever you build — and you program it however you want.',
+    short: 'TETROBOT, Lego for real robots: a master box, two 2-DOF modules and a gripper that join by hand into any shape — an arm, a walker, a crawler — controlled from your browser.',
     description: [
-      'Tetrobot Kit V1.0 is a modular robot you rebuild by hand. The hub is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable LiPo. Lock modules and tool tips onto any of its four sides, or onto each other, and the same parts become a robot arm, a walker, a crawler or a shape nobody has tried yet.',
-      'Joining is one push: line the parts up and press them together. A connector only locks when it is aligned correctly, so it cannot go on the wrong way. To take a module off, press its four release buttons — two on each lock — and pull. Each face carries power and signal through three contacts, so there are no wires to plug.',
-      'Every hub has its own ID. Switch it on, connect from your phone or laptop over Wi-Fi or a hotspot, and follow the manual. Every module adds two degrees of freedom — bend and twist — so each module you add makes the robot more capable. What it does is up to your program.',
+      'Tetrobot Kit V1.0 is a modular robot you rebuild by hand. The master box (the hub) is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable battery. Join modules and tool tips onto any of its four sides, or onto each other, and the same parts become a robot arm, a walker, a crawler or a shape nobody has tried yet.',
+      'Every module has identical universal connector faces, so any part joins any other part by hand. Power and data pass through the connectors to the master box automatically, so there are no wires to plug. Taking a build apart is just as quick.',
+      'Every master box has its own ID. Switch it on, connect from your phone or laptop over Wi-Fi or a hotspot, and open the browser dashboard at master.local: a slider for every servo (0–360°) and an animation timeline. Every module carries two ST3215 serial bus servos — twist and bend — so each module you add makes the robot more capable.',
       'Want a bigger robot? Add extra V1.0 modules and tool tips at any time. More module designs are on the way.',
     ],
     highlights: [
       'Build any shape — arm, walker, crawler, tower and more',
-      'Push to lock, press to release: rebuild in seconds',
-      'Connectors only lock when aligned, and carry power and signal',
-      'Wireless hub: ESP32-C3, rechargeable LiPo, connect from phone or laptop',
+      'Join by hand, take apart by hand: rebuild in minutes',
+      'Power and data flow through the connectors: no wiring',
+      'Wireless master box: ESP32-C3 and battery, connect from phone or laptop',
+      'Browser dashboard at master.local: servo sliders and an animation timeline',
       'Every module is 2-DOF — bend and twist',
       'Gripper included, so the robot can pick things up',
       'Program it however you want',
     ],
     specs: [
       ['Version', 'Tetrobot V1.0 (manual shape-changing)'],
-      ['In the kit', 'Hub, 2 modules, gripper'],
-      ['Controller', 'ESP32-C3 on the hub’s own PCB'],
+      ['In the kit', 'Master box (hub), 2 modules, gripper'],
+      ['Controller', 'ESP32-C3 on the master box’s own PCB'],
       ['Connection', 'Wi-Fi — connect from your phone or laptop, or over a hotspot'],
-      ['Power', 'Rechargeable LiPo in the hub, charging port, power button'],
-      ['Hub faces', '4 connectors, one on each side'],
-      ['Modules', '2 degrees of freedom each — bend and twist'],
-      ['Connector', 'Push to lock (aligned only), 4 release buttons; 3 contacts: V+, V−, signal'],
+      ['Power', 'Rechargeable battery in the master box'],
+      ['Master box faces', '4 connectors, one on each side'],
+      ['Modules', '2 degrees of freedom each — twist and bend (2 × ST3215 serial bus servos)'],
+      ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
+      ['Dashboard', 'Browser, at master.local: servo sliders (0–360°) and an animation timeline'],
       ['Programming', 'Open — program any shape the way you want'],
     ],
     inBox: [
-      '1 × Tetrobot V1.0 hub (controller, battery, unique hub ID)',
+      '1 × Tetrobot V1.0 master box (controller, battery, unique ID)',
       '2 × Tetrobot V1.0 modules (2-DOF)',
       '1 × Tetrobot V1.0 gripper',
       'Manual — connecting parts, Wi-Fi setup and first steps',
@@ -230,17 +231,18 @@ export const catalog: readonly CatalogItem[] = [
       '/products/tetrobot-lock/tower.jpg',
       '/products/tetrobot-lock/bend.jpg',
     ],
-    short: 'An extra 2-DOF module (bend + twist) for your Tetrobot Kit V1.0 — more reach, more legs, bigger shapes.',
+    short: 'An extra 2-DOF module (twist + bend, two ST3215 servos) for your Tetrobot Kit V1.0 — more reach, more legs, bigger shapes.',
     description: [
-      'Each module adds two degrees of freedom — bend and twist — to your robot. Push it onto the hub, another module or a tool tip to make a longer arm, more legs or a taller tower; press its release buttons to take it off again.',
+      'Each module adds two degrees of freedom — twist and bend, from two ST3215 serial bus servos — to your robot. Join it by hand onto the master box, another module or a tool tip to make a longer arm, more legs or a taller tower, and take it off again just as easily.',
       'Buy as many as your build needs. Every V1.0 module fits every other V1.0 part.',
     ],
-    highlights: ['2 degrees of freedom — bend and twist', 'Locks onto the hub, other modules and tool tips', 'Power and signal pass through the connector', 'Add as many as you like'],
+    highlights: ['2 degrees of freedom — twist and bend', 'Joins the master box, other modules and tool tips by hand', 'Power and signal pass through the connector', 'Add as many as you like'],
     specs: [
       ['Version', 'Tetrobot V1.0'],
-      ['Degrees of freedom', '2 — bend and twist'],
-      ['Connector', 'Push to lock (aligned only), release buttons; 3 contacts: V+, V−, signal'],
-      ['Needs', 'Tetrobot Kit V1.0 (the hub powers and controls it)'],
+      ['Degrees of freedom', '2 — twist and bend'],
+      ['Servos', '2 × ST3215 serial bus servos'],
+      ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
+      ['Needs', 'Tetrobot Kit V1.0 (the master box powers and controls it)'],
     ],
     inBox: ['1 × Tetrobot V1.0 module (2-DOF)'],
     countryOfOrigin: 'India',
@@ -258,16 +260,16 @@ export const catalog: readonly CatalogItem[] = [
     images: ['/products/tetrobot-lock/crawler.jpg', '/products/tetrobot-lock/line.jpg'],
     short: 'A motor-driven wheel that locks onto your robot so it can drive — make a car, a rover, or anything that rolls.',
     description: [
-      'The wheel tip has its own motor and locks onto a module or the hub like any other part, taking power and signal through the connector. Add wheels and your robot drives: build a car, a rover or a rolling shape of your own, and program how it moves.',
+      'The wheel tip has its own motor and joins a module or the master box like any other part, taking power and signal through the connector. Add wheels and your robot drives: build a car, a rover or a rolling shape of your own, and program how it moves.',
     ],
-    highlights: ['Motor-driven wheel', 'Push-locks on like a module — no wiring', 'Make cars, rovers and rolling robots'],
-    specs: [['Version', 'Tetrobot V1.0'], ['Drive', 'Built-in motor'], ['Fits', 'Tetrobot Kit V1.0 hub and modules']],
+    highlights: ['Motor-driven wheel', 'Joins by hand like a module — no wiring', 'Make cars, rovers and rolling robots'],
+    specs: [['Version', 'Tetrobot V1.0'], ['Drive', 'Built-in motor'], ['Fits', 'Tetrobot Kit V1.0 master box and modules']],
     inBox: ['1 × wheel tip'],
     countryOfOrigin: 'India',
   },
   {
     slug: 'tetrobot-v1-camera-light-tip',
-    name: 'Tetrobot V1.0 Camera & Light Tip',
+    name: 'Tetrobot V1.0 Camera & Light Tip — ESP32-CAM + LED',
     brand: 'Nischay Robotics',
     category: 'accessories',
     sku: 'NR-TB-V1-CAMLIGHT',
@@ -275,21 +277,21 @@ export const catalog: readonly CatalogItem[] = [
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/tetrobot-lock/tower-head.jpg', '/products/tetrobot-lock/arm-reach.jpg'],
-    short: 'A light with a camera clip: build a robotic desk lamp, a camera gimbal, or anything that needs to look or shine.',
+    short: 'An ESP32-CAM camera and an LED light in one tip: your robot can see, and it also works as a desk light.',
     description: [
-      'The camera & light tip locks onto the end of your robot. Build a tall shape and it becomes a desk lamp that points where you want; clip a camera on and the same robot works as a gimbal or a moving camera rig.',
-      'How it moves is up to your program — that is the point of Tetrobot.',
+      'The camera & light tip joins the end of your robot like any other part. It carries an ESP32-CAM camera and an LED light, so the robot can see where it points and light it up.',
+      'Build a tall shape and it becomes an adjustable desk light that points where you want.',
     ],
-    highlights: ['Built-in light', 'Clip for a camera', 'Make a robotic desk lamp, a gimbal or a camera rig'],
-    specs: [['Version', 'Tetrobot V1.0'], ['Fits', 'Tetrobot Kit V1.0 hub and modules']],
-    inBox: ['1 × camera & light tip'],
+    highlights: ['ESP32-CAM camera', 'LED light', 'Also works as an adjustable desk light'],
+    specs: [['Version', 'Tetrobot V1.0'], ['Camera', 'ESP32-CAM'], ['Light', 'LED'], ['Fits', 'Tetrobot Kit V1.0 master box and modules']],
+    inBox: ['1 × camera & light tip (ESP32-CAM + LED)'],
     countryOfOrigin: 'India',
   },
 
-  /* -- Tetrobot self-reconfiguring range — releasing soon (prices in site.ts `products`) */
+  /* -- Self-reconfiguring R&D line — PRE-ORDER / waitlist only, not TETROBOT V1 (prices in site.ts `products`) */
   {
     slug: 'tetrobot-module',
-    name: 'Tetrobot Self-Reconfiguring Module',
+    name: 'Tetrobot Self-Reconfiguring Module — Pre-order (R&D)',
     brand: 'Nischay Robotics',
     category: 'modules',
     sku: 'NR-MODULE',
@@ -306,7 +308,7 @@ export const catalog: readonly CatalogItem[] = [
   },
   {
     slug: 'tetrobot-kit',
-    name: 'Tetrobot Self-Reconfiguring Kit — 3 Modules',
+    name: 'Tetrobot Self-Reconfiguring Kit, 3 Modules — Pre-order (R&D)',
     brand: 'Nischay Robotics',
     category: 'kits',
     sku: 'NR-KIT3',
@@ -323,7 +325,7 @@ export const catalog: readonly CatalogItem[] = [
   },
   {
     slug: 'tetrobot-gripper-tip',
-    name: 'Tetrobot Gripper Tip — Self-Reconfiguring Series',
+    name: 'Self-Reconfiguring Gripper Tip — Pre-order (R&D)',
     brand: 'Nischay Robotics',
     category: 'accessories',
     sku: 'NR-TIP-GRIP',
@@ -331,18 +333,18 @@ export const catalog: readonly CatalogItem[] = [
     availability: 'preorder',
     checkout: { type: 'waitlist', product: 'tool-tips' },
     images: ['/visuals/cfg-01.jpg', '/visuals/cfg-02.jpg'],
-    short: 'A gripper that latches onto the end of a Tetrobot chain so it can pick things up.',
+    short: 'Pre-order (waitlist): a gripper for the self-reconfiguring R&D line, so a chain can pick things up.',
     description: [
-      'The gripper tip latches onto the free end of a chain like any other module and turns it into a manipulator that can grip and carry objects.',
+      'Pre-order only: part of the future-generation self-reconfiguring R&D line, separate from TETROBOT V1 and not shipping yet. The gripper tip latches onto the free end of a chain like any other module and turns it into a manipulator that can grip and carry objects.',
     ],
     highlights: ['Latches on like a module — no tools', 'Turns any chain into a gripping arm'],
-    specs: [['Fits', 'Tetrobot modules and kits'], ['Status', 'Releasing soon']],
+    specs: [['Fits', 'Self-reconfiguring R&D modules and kits'], ['Status', 'Pre-order · waitlist']],
     inBox: ['1 × gripper tip'],
     countryOfOrigin: 'India',
   },
   {
     slug: 'tetrobot-wheel-tip',
-    name: 'Tetrobot Wheel Tip — Self-Reconfiguring Series',
+    name: 'Self-Reconfiguring Wheel Tip — Pre-order (R&D)',
     brand: 'Nischay Robotics',
     category: 'accessories',
     sku: 'NR-TIP-WHEEL',
@@ -350,12 +352,12 @@ export const catalog: readonly CatalogItem[] = [
     availability: 'preorder',
     checkout: { type: 'waitlist', product: 'tool-tips' },
     images: ['/visuals/cfg-06.jpg', '/visuals/cfg-16.jpg'],
-    short: 'A driven wheel that latches onto a Tetrobot chain so it can roll.',
+    short: 'Pre-order (waitlist): a driven wheel for the self-reconfiguring R&D line, so a chain can roll.',
     description: [
-      'The wheel tip latches onto the end of a chain and lets it drive — the building block of the rolling configurations shown on this site.',
+      'Pre-order only: part of the future-generation self-reconfiguring R&D line, separate from TETROBOT V1 and not shipping yet. The wheel tip latches onto the end of a chain and lets it drive — the building block of the rolling R&D configurations shown on this site.',
     ],
     highlights: ['Latches on like a module — no tools', 'Combine several for wheeled bodies'],
-    specs: [['Fits', 'Tetrobot modules and kits'], ['Status', 'Releasing soon']],
+    specs: [['Fits', 'Self-reconfiguring R&D modules and kits'], ['Status', 'Pre-order · waitlist']],
     inBox: ['1 × wheel tip'],
     countryOfOrigin: 'India',
   },
@@ -653,7 +655,7 @@ export const discountPct = (p: CatalogItem) =>
 export const availabilityLabel: Record<Availability, string> = {
   in_stock: 'In stock',
   out_of_stock: 'Out of stock',
-  preorder: 'Releasing soon',
+  preorder: 'Pre-order · waitlist',
   made_to_order: 'Made to order',
 }
 

@@ -320,7 +320,7 @@ export function ConfigGallery() {
             >
               <img
                 src={thumb(c.slug)}
-                alt=""
+                alt={`Thumbnail: ${c.title}`}
                 loading="lazy"
                 className="absolute inset-0 h-full w-full object-cover"
               />

@@ -192,12 +192,12 @@ export function Hero() {
    headline's promise, shown with the real kit — with the buy button under it. */
 
 const KIT_SHAPES = [
-  { src: '/products/tetrobot-lock/hero-kit-parts.jpg', label: 'In the box' },
-  { src: '/products/tetrobot-lock/hero-arm-gripper.jpg', label: 'Robot arm' },
-  { src: '/products/tetrobot-lock/hero-walker.jpg', label: 'Walker' },
-  { src: '/products/tetrobot-lock/hero-crawler.jpg', label: 'Crawler' },
-  { src: '/products/tetrobot-lock/hero-tower.jpg', label: 'Tower' },
-  { src: '/products/tetrobot-lock/hero-arm-reach.jpg', label: 'Reaching arm' },
+  { src: '/products/tetrobot-lock/hero-kit-parts.jpg', label: 'In the box', alt: 'Tetrobot Kit V1.0 parts laid out: the master box, two white-and-teal 2-DOF modules and the gripper tip' },
+  { src: '/products/tetrobot-lock/hero-arm-gripper.jpg', label: 'Robot arm', alt: 'TETROBOT modules joined into a robot arm, bending forward with the gripper tip on the end' },
+  { src: '/products/tetrobot-lock/hero-walker.jpg', label: 'Walker', alt: 'TETROBOT walker: the master box raised on two bent modules like legs' },
+  { src: '/products/tetrobot-lock/hero-crawler.jpg', label: 'Crawler', alt: 'TETROBOT crawler: the master box lying flat with a module on each side' },
+  { src: '/products/tetrobot-lock/hero-tower.jpg', label: 'Tower', alt: 'TETROBOT modules stacked straight up into a tower' },
+  { src: '/products/tetrobot-lock/hero-arm-reach.jpg', label: 'Reaching arm', alt: 'TETROBOT robot arm reaching forward with its gripper open' },
 ] as const
 
 const ADD_ONS = [
@@ -236,7 +236,7 @@ function HeroKit() {
           <motion.img
             key={shape.src}
             src={shape.src}
-            alt={`Tetrobot Kit V1.0 built as: ${shape.label}`}
+            alt={shape.alt}
             className="absolute inset-0 h-full w-full object-cover"
             initial={{ opacity: 0, scale: 1.06 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -247,7 +247,7 @@ function HeroKit() {
         {/* Preload the rest so each step is instant. */}
         <span className="hidden">
           {KIT_SHAPES.map((s) => (
-            <img key={s.src} src={s.src} alt="" />
+            <img key={s.src} src={s.src} alt={s.alt} />
           ))}
         </span>
 
@@ -287,7 +287,7 @@ function HeroKit() {
         <p className="text-accent text-[10px] font-semibold tracking-[0.22em] uppercase">Ships now · one kit, any shape</p>
         <h2 className="font-display mt-1.5 text-xl leading-tight font-bold">Tetrobot Kit V1.0</h2>
         <p className="text-chalk/60 mt-1 text-[13px] leading-snug [@media(max-height:700px)]:hidden">
-          Wireless hub + two 2-DOF modules + gripper. Push to lock, build any shape, program it from your phone or laptop.
+          Wireless master box + two 2-DOF modules + gripper. Join by hand, build any shape, control it from your phone or laptop.
         </p>
 
         <div className="mt-4 flex items-center justify-between gap-3">

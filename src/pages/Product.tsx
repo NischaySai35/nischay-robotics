@@ -56,7 +56,7 @@ function Gallery({ item }: { item: CatalogItem }) {
                 n === i ? 'border-gold' : 'border-transparent opacity-70 hover:opacity-100'
               }`}
             >
-              <img src={img} alt="" loading="lazy" className="h-full w-full object-cover" />
+              <img src={img} alt={`${item.name}, photo ${n + 1}`} loading="lazy" className="h-full w-full object-cover" />
             </button>
           ))}
         </div>

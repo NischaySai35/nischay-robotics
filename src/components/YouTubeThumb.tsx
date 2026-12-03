@@ -33,8 +33,11 @@ export function YouTubeThumb({
   id,
   className = '',
   eager = false,
+  title,
 }: {
   id: string
+  /** The video's title, used for the thumbnail's alt text. */
+  title?: string
   className?: string
   eager?: boolean
 }) {
@@ -47,7 +50,7 @@ export function YouTubeThumb({
         if (img?.complete) checkThumb(img, id)
       }}
       src={thumbUrl(id)}
-      alt=""
+      alt={title ? `Video thumbnail: ${title}` : ''}
       loading={eager ? 'eager' : 'lazy'}
       className={className}
       onLoad={(e) => checkThumb(e.currentTarget, id)}
