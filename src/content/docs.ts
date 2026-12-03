@@ -605,7 +605,7 @@ export const docs: readonly Doc[] = [
     kind: 'index',
     title: 'Blog — Nischay Robotics',
     description:
-      'Notes from building TETROBOT at Nischay Robotics, starting with the TETROBOT origin story.',
+      'Notes from building TETROBOT at Nischay Robotics: the origin story and lessons from a year of failed robot locks.',
     h1: 'The Nischay Robotics blog',
     lead: 'Notes from building TETROBOT.',
     image: IMG.towerStart.src,
@@ -644,7 +644,7 @@ export const docs: readonly Doc[] = [
       {
         id: 'year',
         label: 'Building, breaking, fixing',
-        blocks: [{ p: 'For more than a year after that, I kept building, breaking and fixing.' }],
+        blocks: [{ p: 'For more than a year after that, I kept building, breaking and fixing. The lessons are in [what I learned from 1 year of failed robot locks](/blog/lessons-from-a-year-of-failed-robot-locks).' }],
       },
       {
         id: 'tetrobot',
@@ -669,30 +669,42 @@ export const docs: readonly Doc[] = [
     kicker: 'Blog',
     kind: 'article',
     date: '2026-12-03',
-    // DRAFT: the founder's own lessons are needed before this can be published.
-    // Everything below is fact only; add the lessons, then remove `draft: true`.
-    draft: true,
     parent: { label: 'Blog', path: '/blog' },
     title: 'What I Learned from 1 Year of Failed Robot Locks',
-    description: 'A year of building, breaking and fixing the connector that joins TETROBOT modules, and where it ended up.',
+    description:
+      'Lessons from a year of failed modular robot locks: precision, PLA flex, torque vs weight, magnets, electromagnets, flyback spikes, and why TETROBOT V1 is joined by hand.',
     h1: 'What I learned from 1 year of failed robot locks',
-    lead: 'The connector between modules took more than a year of building, breaking and fixing.',
+    lead: 'The connector between modules took more than a year of building, breaking and fixing. These are the lessons, in my own words.',
     image: IMG.modules.src,
     imageAlt: IMG.modules.alt,
     sections: [
       {
-        id: 'what',
-        label: 'What the connector does',
+        id: 'lessons',
+        label: 'Lessons',
         blocks: [
-          { p: `${facts.connector} Every module has identical universal connector faces, so any module joins any other module, the master box or a tool tip.` },
-          { p: 'This post is about what I learned, not how the TETROBOT connector is built. That design stays private.' },
+          // The founder's own words (sent 2026-12-03). Publish as written.
+          {
+            steps: [
+              { title: 'Precision is the whole game.', body: 'A shape-changing joint needs roughly 0.01 mm and 0.1° accuracy, at low weight. Affordable motors and home-printed PLA can’t easily give that.' },
+              { title: '1 mm of bend is a huge error.', body: 'PLA parts have layer lines, crack along them and flex under load. In a chain of modules, small flex adds up.' },
+              { title: 'Torque vs weight is a loop.', body: 'Stronger motors are heavier, and heavier modules need stronger motors.' },
+              { title: 'Alignment magnets snap hard on approach and need a hard pull to separate.', body: 'That jerk shakes the whole robot.' },
+              { title: 'My electromagnet lock looked perfect on paper.', body: 'In real life, a tiny bend in the joint pulled it off its face, because electromagnets are only strong straight-on.' },
+              { title: 'A lock that only grips at the centre lets the joint bend and one edge open up.', body: 'A good lock has to hold the outer edge too, like a space-station docking ring.' },
+              { title: 'One electromagnet’s flyback spike kept crashing my ESP32’s Wi-Fi.', body: 'A diode and a capacitor fixed what looked like a software bug.' },
+              { title: 'Split big parts into small screwed pieces.', body: 'When something breaks, I reprint one small piece, not the whole module.' },
+              { title: 'That’s why V1 is joined by hand:', body: 'get a reliable product into people’s hands now, and keep the automatic version as research.' },
+            ],
+          },
         ],
       },
-      { id: 'lessons', label: 'Lessons', blocks: [{ p: 'TODO: the founder’s lessons, in their own words.' }] },
       {
         id: 'result',
         label: 'Where it ended up',
-        blocks: [{ p: 'See [how TETROBOT works](/how-it-works).' }],
+        blocks: [
+          { p: `${facts.connector} ${facts.manual}` },
+          { p: 'See [how TETROBOT works](/how-it-works), or read [the TETROBOT origin story](/blog/tetrobot-origin-story).' },
+        ],
       },
     ],
   },
