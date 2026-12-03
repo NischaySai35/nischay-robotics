@@ -78,7 +78,7 @@ function buildIndex(): Entry[] {
       title: 'Download Tetrobot — free',
       group: 'Software',
       keywords: 'windows mac macos linux install app desktop demo exe dmg appimage',
-      to: '/download',
+      to: '/software#download',
     },
     { title: 'Join the waitlist', group: 'Action', keywords: 'buy order preorder notify email', waitlist: '' },
   )

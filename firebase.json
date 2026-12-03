@@ -15,8 +15,12 @@
       }
     ],
     "redirects": [
-      { "source": "/download", "destination": "/software#download", "type": 301 },
-      { "source": "/downloads", "destination": "/software#download", "type": 301 }
+      {
+        "//": "nischayrobotics.in (Netlify) is the main site. Every path here 301s to the same path there, so Google indexes one copy.",
+        "source": "/:path*",
+        "destination": "https://nischayrobotics.in/:path*",
+        "type": 301
+      }
     ],
     "headers": [
       {

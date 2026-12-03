@@ -13,6 +13,35 @@
   # a VITE_ variable.
   SECRETS_SCAN_OMIT_KEYS = "VITE_FIREBASE_API_KEY,VITE_FIREBASE_AUTH_DOMAIN,VITE_FIREBASE_PROJECT_ID,VITE_FIREBASE_STORAGE_BUCKET,VITE_FIREBASE_MESSAGING_SENDER_ID,VITE_FIREBASE_APP_ID,VITE_EMAILJS_SERVICE_ID,VITE_EMAILJS_PUBLIC_KEY,VITE_EMAILJS_TEMPLATE_ADMIN,VITE_EMAILJS_TEMPLATE_CONFIRM"
 
+# One URL per page: https://nischayrobotics.in, no www, no trailing slash
+# (Netlify already 301s /x/ to /x because pages are x.html files). These
+# send every other host to the same path on the main domain in one hop.
+# dist/_redirects (written by scripts/prerender.ts) also 301s /x.html and
+# /index.html to the clean URL.
+[[redirects]]
+  from = "http://www.nischayrobotics.in/*"
+  to = "https://nischayrobotics.in/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.nischayrobotics.in/*"
+  to = "https://nischayrobotics.in/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://nischayrobotics.in/*"
+  to = "https://nischayrobotics.in/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://nischayrobotics.netlify.app/*"
+  to = "https://nischayrobotics.in/:splat"
+  status = 301
+  force = true
+
 # Product pages that were renamed. Permanent, so Google moves them over.
 [[redirects]]
   from = "/shop/tetrobot-developer-kit"

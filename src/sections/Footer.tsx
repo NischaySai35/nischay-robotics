@@ -3,6 +3,7 @@ import { Link } from '@/components/ui/Link'
 import { LogoMark } from '@/components/ui/Logo'
 import { ChannelIconView, DiscordIcon } from '@/components/ui/SocialIcons'
 import { inr, listed, productPath } from '@/content/catalog'
+import { publishedDocs } from '@/content/docs'
 import { policies } from '@/content/policies'
 import { channels, company, contact, links } from '@/content/site'
 import { useWaitlist } from '@/lib/waitlistContext'
@@ -18,6 +19,12 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
     </div>
   )
 }
+
+/** Deep pages (guides, articles, the rest of the shop), so every sitemap URL is linked from every page. */
+const DEEP_LINKS: readonly (readonly [string, string])[] = [
+  ...publishedDocs.filter((d) => /^\/(build|blog)\/./.test(d.path)).map((d) => [d.path, d.label] as const),
+  ...listed.filter((p) => !p.featured).map((p) => [productPath(p), p.name] as const),
+]
 
 const linkCls = 'text-chalk/60 hover:text-accent text-sm transition-colors'
 
@@ -96,7 +103,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/download" className="text-accent hover:text-sun text-sm font-semibold transition-colors">
+                <Link to="/software#download" className="text-accent hover:text-sun text-sm font-semibold transition-colors">
                   Download — free
                 </Link>
               </li>
@@ -178,7 +185,20 @@ export function Footer() {
             </Column>
           </div>
 
-          <div className="border-chalk/10 mt-10 flex flex-col gap-3 border-t pt-6 text-[12px] sm:flex-row sm:items-center sm:justify-between">
+          <nav aria-label="More pages" className="border-chalk/10 mt-10 border-t pt-6">
+            <h4 className="text-chalk/35 text-[10px] font-semibold tracking-[0.2em] uppercase">More pages</h4>
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+              {DEEP_LINKS.map(([to, label]) => (
+                <li key={to} className="max-w-full truncate">
+                  <Link to={to} className="text-chalk/45 hover:text-accent text-[13px] transition-colors">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="border-chalk/10 mt-6 flex flex-col gap-3 border-t pt-6 text-[12px] sm:flex-row sm:items-center sm:justify-between">
             <p className="text-chalk/30">
               © {new Date().getFullYear()} {company.name}. Built at home in Bengaluru.
             </p>

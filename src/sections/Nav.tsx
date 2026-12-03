@@ -222,7 +222,7 @@ function ProductsMenu({ onPick }: { onPick: () => void }) {
               </Link>
             </li>
             <li>
-              <Link to="/download" onClick={onPick} className="hover:bg-chalk/[0.05] block rounded-xl px-3 py-2.5">
+              <Link to="/software#download" onClick={onPick} className="hover:bg-chalk/[0.05] block rounded-xl px-3 py-2.5">
                 <span className="text-accent block text-[14px] font-semibold">Download — free</span>
                 <span className="text-chalk/50 mt-0.5 block text-[12px]">Windows · macOS · Linux</span>
               </Link>
@@ -352,7 +352,7 @@ const MOBILE_GROUPS = [
       { path: '/shop', label: 'All products' },
       { path: '/modules', label: 'Pre-order (R&D line)' },
       { path: '/software', label: 'Tetrobot software' },
-      { path: '/download', label: 'Download — free' },
+      { path: '/software#download', label: 'Download — free' },
     ],
   },
   {

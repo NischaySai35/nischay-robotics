@@ -193,7 +193,7 @@ export function HeroDownloadButton() {
 
   if (!mine) {
     return (
-      <a href="/download" className={cls}>
+      <a href="/software#download" className={cls}>
         {label}
       </a>
     )
