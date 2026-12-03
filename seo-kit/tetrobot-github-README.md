@@ -83,7 +83,6 @@ TETROBOT is for robotics workshops and labs in schools and colleges, students, m
 TETROBOT is designed and built by [Nischay Robotics](https://nischayrobotics.in/about), a robotics product company in Bengaluru, India. Founder: Nischay Sai D R, robotics engineer and founder of Nischay Robotics, Bengaluru.
 
 - 2nd place at TechGium by L&T Technology Services, with a solo-built modular robotic arm.
-- Exhibited TETROBOT at Bengaluru Tech Summit, November 2026.
 
 [LinkedIn](https://www.linkedin.com/company/145547922) · [YouTube](https://www.youtube.com/@nischaysai35) · [Discord](https://discord.gg/XuX7EaHkw2) · [Linktree](https://linktr.ee/nischay35)
 

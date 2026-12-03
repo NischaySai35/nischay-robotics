@@ -20,7 +20,7 @@
 
 TETROBOT is **modular robot building blocks, Lego for real robots.** Identical motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box. The same parts rebuild into a robot arm, a rover, a desk lamp or a shape of your own.
 
-It took more than a year of building, breaking and fixing, at home in Bengaluru. An earlier modular arm took 2nd place at TechGium by L&T Technology Services, and I exhibited TETROBOT at Bengaluru Tech Summit in November 2026.
+It took more than a year of building, breaking and fixing, at home in Bengaluru. An earlier modular arm took 2nd place at TechGium by L&T Technology Services.
 
 **One honest note:** TETROBOT V1 is not self-reconfiguring and does not rebuild itself. You join and separate the modules by hand. Self-reconfiguring robots are a long-term research direction, not a feature of V1.
 

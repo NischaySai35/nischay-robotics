@@ -27,8 +27,6 @@ Demo builds include a pick-and-place arm, a two-wheeled rover, a wheeled rover w
 
 TETROBOT V1 is not self-reconfiguring and does not rebuild itself: you join and separate the modules by hand. Self-reconfiguring robots are a long-term research direction. The long-term vision is a palm-sized shape-changing robot for everyday tasks.
 
-In November 2026 I exhibited TETROBOT at Bengaluru Tech Summit.
-
 **What's next.**
 
 Robotics workshop companies, schools and colleges can rent TETROBOT kits per workshop or buy them.
@@ -44,7 +42,7 @@ Robotics workshop companies, schools and colleges can rent TETROBOT kits per wor
 
 After more than a year of building, breaking and fixing: TETROBOT: modular robot building blocks, Lego for real robots. Identical 2-DOF modules join by hand, power and data flow to one master box, and you control it from your browser.
 
-The full story, from a TechGium podium to Bengaluru Tech Summit: {link to article}
+The full story, from a TechGium podium to a modular robot kit: {link to article}
 
 Running robotics workshops? Rent or buy kits → nischayrobotics.in/contact
 

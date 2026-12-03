@@ -37,7 +37,7 @@ LINKS
 💬 Discord: https://discord.gg/XuX7EaHkw2
 🔗 Everything else: https://linktr.ee/nischay35
 
-Made by Nischay Robotics, Bengaluru · 2nd place at TechGium by L&T Technology Services · Exhibited at Bengaluru Tech Summit 2026
+Made by Nischay Robotics, Bengaluru · 2nd place at TechGium by L&T Technology Services
 
 #TETROBOT #ModularRobot #RoboticsKit #RobotKit #STEM #RoboticsWorkshop #ESP32 #Robotics #MadeInIndia #Bengaluru
 

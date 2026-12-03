@@ -71,7 +71,6 @@ export const facts = {
     'Demo builds include a pick-and-place arm, a two-wheeled rover, a wheeled rover with a gripper arm, and an adjustable desk lamp.',
   milestones: [
     '2nd place at TechGium by L&T Technology Services, with a solo-built modular robotic arm.',
-    'Exhibited TETROBOT at Bengaluru Tech Summit, November 2026.',
   ],
   offer: `Robotics workshop companies, schools and colleges can rent TETROBOT kits per workshop or buy them. To book a demo or rent kits, email ${contact.email} or use the form at nischayrobotics.in/contact.`,
   kit: kitPrice
@@ -209,7 +208,7 @@ export const faq: readonly { q: string; a: string }[] = [
   { q: 'Can I book a TETROBOT demo for my school, college or workshop?', a: `Yes. Tell us about your workshop, lab or event on the [contact page](/contact) or email ${contact.email}.` },
   { q: 'Do you ship outside India?', a: 'Not yet. Orders ship from Bengaluru to every state and union territory in India.' },
   { q: 'Where is Nischay Robotics based?', a: 'Bengaluru, Karnataka, India.' },
-  { q: 'Has TETROBOT won any awards?', a: `${facts.milestones[0]} ${facts.milestones[1]}` },
+  { q: 'Has TETROBOT won any awards?', a: facts.milestones[0] },
   { q: 'What is the long-term vision for TETROBOT?', a: `${facts.vision} ${facts.rd}` },
   { q: 'Who founded Nischay Robotics?', a: facts.founder },
 ]
@@ -516,7 +515,7 @@ export const docs: readonly Doc[] = [
         id: 'exhibitions',
         label: 'Demos & exhibitions',
         blocks: [
-          { p: `A robot that turns into a different robot in front of a crowd makes a good demo. ${facts.milestones[1]}` },
+          { p: `A robot that turns into a different robot in front of a crowd makes a good demo.` },
         ],
       },
     ],
@@ -653,7 +652,6 @@ export const docs: readonly Doc[] = [
           { p: `What came out of it is TETROBOT. ${facts.oneLiner} ${facts.what}` },
           { p: `${facts.module} ${facts.master} ${facts.dashboard}` },
           { p: facts.manual },
-          { p: facts.milestones[1] },
         ],
       },
       {
@@ -706,29 +704,6 @@ export const docs: readonly Doc[] = [
           { p: 'See [how TETROBOT works](/how-it-works), or read [the TETROBOT origin story](/blog/tetrobot-origin-story).' },
         ],
       },
-    ],
-  },
-  {
-    path: '/blog/bengaluru-tech-summit-2026-recap',
-    label: 'Bengaluru Tech Summit 2026 recap',
-    kicker: 'Blog',
-    kind: 'article',
-    date: '2026-12-03',
-    // TODO(verify): DRAFT — not routed or listed until the founder adds what
-    // happened (what was shown, who visited, what was learned). Remove
-    // `draft: true` to publish.
-    draft: true,
-    parent: { label: 'Blog', path: '/blog' },
-    title: 'Bengaluru Tech Summit 2026 Recap — TETROBOT',
-    description: 'TETROBOT at Bengaluru Tech Summit, November 2026: what we showed, who we met and what we learned.',
-    h1: 'Bengaluru Tech Summit 2026 recap',
-    lead: 'In November 2026 we exhibited TETROBOT at Bengaluru Tech Summit.',
-    image: IMG.walker.src,
-    imageAlt: IMG.walker.alt,
-    sections: [
-      { id: 'showed', label: 'What we showed', blocks: [{ p: 'TODO: which builds were on the table.' }] },
-      { id: 'met', label: 'Who we met', blocks: [{ p: 'TODO: the kinds of visitors and conversations (no names without permission).' }] },
-      { id: 'learned', label: 'What we learned', blocks: [{ p: 'TODO: questions people asked most, what changes next.' }] },
     ],
   },
 
