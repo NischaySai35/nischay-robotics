@@ -78,7 +78,7 @@ export function GetStarted() {
                         {lockKit.price ? (
                           <span className="text-gold-grad font-display text-lg font-bold">₹{inr(lockKit.price)}</span>
                         ) : (
-                          'Hub + 2 modules + gripper · build any shape'
+                          'Hub + 3 modules + wheels, gripper & camera-light · build any shape'
                         )}
                       </p>
                     </div>

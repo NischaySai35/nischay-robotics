@@ -74,8 +74,8 @@ export const facts = {
   ],
   offer: `Robotics workshop companies, schools and colleges can rent TETROBOT kits per workshop or buy them. To book a demo or rent kits, email ${contact.email} or use the form at nischayrobotics.in/contact.`,
   kit: kitPrice
-    ? `Tetrobot Kit V1.0 — the master box, two modules and a gripper — is ${kitPrice} including taxes, shipped from Bengaluru anywhere in India.`
-    : 'Tetrobot Kit V1.0 — the master box, two modules and a gripper — ships from Bengaluru anywhere in India.',
+    ? `Tetrobot Kit V1.0 — the master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip — is ${kitPrice} including taxes, shipped from Bengaluru anywhere in India.`
+    : 'Tetrobot Kit V1.0 — the master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip — ships from Bengaluru anywhere in India.',
   vision: 'The long-term vision is a palm-sized shape-changing robot for everyday tasks.',
   rd: 'Separately from TETROBOT V1, Nischay Robotics is researching a self-reconfiguring generation of modules. It is an R&D line, open only for pre-order on a waitlist, and is not shipping.',
 } as const
@@ -234,7 +234,7 @@ export const docs: readonly Doc[] = [
         id: 'what',
         label: 'What it is',
         blocks: [
-          { image: { ...IMG.kit, caption: 'Tetrobot Kit V1.0: the master box, two modules and the gripper.' } },
+          { image: { ...IMG.kit, caption: 'Tetrobot Kit V1.0 parts: the master box, modules and the gripper.' } },
           { p: `${facts.oneLiner} It has four kinds of part, and every build uses the same ones:` },
           {
             ul: [
@@ -317,7 +317,7 @@ export const docs: readonly Doc[] = [
           { p: `${facts.kit} [See Tetrobot Kit V1.0 in the shop](/shop/tetrobot-kit-v1).` },
           {
             facts: [
-              ['In the box', 'Master box, 2 modules (2-DOF each), gripper tip, manual'],
+              ['In the box', 'Master box, 2 cylinder modules, 1 cuboid module, 2 wheel tips, gripper, camera & light tip, manual'],
               ['Controller', 'ESP32-C3 in the master box'],
               ['Actuators', '2 × ST3215 serial bus servos per module (twist + bend)'],
               ['Joining', 'By hand; power and data pass through the connectors'],

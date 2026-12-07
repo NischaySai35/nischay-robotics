@@ -165,11 +165,11 @@ export const catalog: readonly CatalogItem[] = [
      TODO: module price. `null` shows "Price on request".          */
   {
     slug: 'tetrobot-kit-v1',
-    name: 'Tetrobot Kit V1.0 — Master Box + 2 Modules + Gripper',
+    name: 'Tetrobot Kit V1.0 — Master Box + 3 Modules + Wheels, Gripper & Camera-Light Tip',
     brand: 'Nischay Robotics',
     category: 'kits',
     sku: 'NR-TB-V1-KIT',
-    price: 17999,
+    price: 59999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: [
@@ -179,11 +179,12 @@ export const catalog: readonly CatalogItem[] = [
       '/products/tetrobot-lock/line.jpg',
       '/products/tetrobot-lock/arm-reach.jpg',
     ],
-    short: 'TETROBOT, Lego for real robots: a master box, two 2-DOF modules and a gripper that join by hand into any shape — an arm, a walker, a crawler — controlled from your browser.',
+    short: 'TETROBOT, Lego for real robots, all in one box: a master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip that join by hand into any shape — an arm, a rover, a walker, a desk lamp — controlled from your browser.',
     description: [
       'Tetrobot Kit V1.0 is a modular robot you rebuild by hand. The master box (the hub) is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable battery. Join modules and tool tips onto any of its four sides, or onto each other, and the same parts become a robot arm, a walker, a crawler or a shape nobody has tried yet.',
       'Every module has identical universal connector faces, so any part joins any other part by hand. Power and data pass through the connectors to the master box automatically, so there are no wires to plug. Taking a build apart is just as quick.',
       'Every master box has its own ID. Switch it on, connect from your phone or laptop over Wi-Fi or a hotspot, and open the browser dashboard at master.local: a slider for every servo (0–360°) and an animation timeline. Every module carries two ST3215 serial bus servos — twist and bend — so each module you add makes the robot more capable.',
+      'Everything comes in one box: two cylinder modules, a cuboid module, two motor-driven wheel tips, a gripper and a camera & light tip (ESP32-CAM + LED), so you can build an arm that picks things up, a rover that drives, or a lamp that sees, straight away.',
       'Want a bigger robot? Add extra V1.0 modules and tool tips at any time. More module designs are on the way.',
     ],
     highlights: [
@@ -193,12 +194,14 @@ export const catalog: readonly CatalogItem[] = [
       'Wireless master box: ESP32-C3 and battery, connect from phone or laptop',
       'Browser dashboard at master.local: servo sliders and an animation timeline',
       'Every module is 2-DOF — bend and twist',
+      'Two motor-driven wheel tips included, so the robot can drive',
       'Gripper included, so the robot can pick things up',
+      'Camera & light tip included (ESP32-CAM + LED): the robot can see, or be a desk lamp',
       'Program it however you want',
     ],
     specs: [
       ['Version', 'Tetrobot V1.0 (manual shape-changing)'],
-      ['In the kit', 'Master box (hub), 2 modules, gripper'],
+      ['In the kit', 'Master box (hub), 2 cylinder modules, 1 cuboid module, 2 wheel tips, gripper, camera & light tip'],
       ['Controller', 'ESP32-C3 on the master box’s own PCB'],
       ['Connection', 'Wi-Fi — connect from your phone or laptop, or over a hotspot'],
       ['Power', 'Rechargeable battery in the master box'],
@@ -210,8 +213,11 @@ export const catalog: readonly CatalogItem[] = [
     ],
     inBox: [
       '1 × Tetrobot V1.0 master box (controller, battery, unique ID)',
-      '2 × Tetrobot V1.0 modules (2-DOF)',
+      '2 × Tetrobot V1.0 cylinder modules',
+      '1 × Tetrobot V1.0 cuboid module',
+      '2 × Tetrobot V1.0 wheel tips (motor driven)',
       '1 × Tetrobot V1.0 gripper',
+      '1 × Tetrobot V1.0 camera & light tip (ESP32-CAM + LED)',
       'Manual — connecting parts, Wi-Fi setup and first steps',
     ],
     countryOfOrigin: 'India',
