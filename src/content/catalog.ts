@@ -162,8 +162,7 @@ export const catalog: readonly CatalogItem[] = [
      module, the hub or a tool tip, by hand; power and data pass through.
      PATENT: never describe HOW the connector locks or releases, or its
      contact layout — only what it does. The hub is sold only inside a kit.
-     Two kits: Large (the main one, slug tetrobot-kit-v1) and Small.
-     TODO: module price. `null` shows "Price on request".          */
+     Two kits: Large (the main one, slug tetrobot-kit-v1) and Small.          */
   {
     slug: 'tetrobot-kit-v1',
     name: 'Tetrobot Kit V1.0 Large — Master Box + 3 Modules + Wheels, Gripper & Camera-Light Tip',
@@ -174,8 +173,8 @@ export const catalog: readonly CatalogItem[] = [
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: [
-      '/products/tetrobot-lock/kit-parts.jpg',
       '/products/tetrobot-lock/arm-gripper.jpg',
+      '/products/tetrobot-lock/kit-parts.jpg',
       '/products/tetrobot-lock/walker.jpg',
       '/products/tetrobot-lock/line.jpg',
       '/products/tetrobot-lock/arm-reach.jpg',
@@ -208,6 +207,7 @@ export const catalog: readonly CatalogItem[] = [
       ['Power', 'Rechargeable battery in the master box'],
       ['Master box faces', '4 connectors, one on each side'],
       ['Modules', '2 degrees of freedom each — twist and bend (2 × ST3215 serial bus servos)'],
+      ['Module types', 'Cylinder: 2 connector faces · Cuboid: 4 connector faces, so parts join on any of its 4 sides'],
       ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
       ['Dashboard', 'Browser, at master.local: servo sliders (0–360°) and an animation timeline'],
       ['Programming', 'Open — program any shape the way you want'],
@@ -262,6 +262,7 @@ export const catalog: readonly CatalogItem[] = [
       ['Connection', 'Wi-Fi — connect from your phone or laptop, or over a hotspot'],
       ['Power', 'Rechargeable battery in the master box'],
       ['Master box faces', '4 connectors, one on each side'],
+      ['Modules', '2 cylinder modules, 2 degrees of freedom each — twist and bend (2 × ST3215 serial bus servos), 2 connector faces each'],
       ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
       ['Dashboard', 'Browser, at master.local: servo sliders (0–360°) and an animation timeline'],
       ['Programming', 'Open — program any shape the way you want'],
@@ -280,14 +281,10 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'modules',
     sku: 'NR-TB-V1-MOD',
-    price: null,
+    price: 7999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
-    images: [
-      '/products/tetrobot-lock/modules.jpg',
-      '/products/tetrobot-lock/tower.jpg',
-      '/products/tetrobot-lock/bend.jpg',
-    ],
+    images: ['/products/tetrobot-lock/module-single.jpg'],
     short: 'An extra 2-DOF module (twist + bend, two ST3215 servos) for your Tetrobot Kit V1.0 — more reach, more legs, bigger shapes.',
     description: [
       'Each module adds two degrees of freedom — twist and bend, from two ST3215 serial bus servos — to your robot. Join it by hand onto the master box, another module or a tool tip to make a longer arm, more legs or a taller tower, and take it off again just as easily.',
