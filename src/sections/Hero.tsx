@@ -285,7 +285,7 @@ function HeroKit() {
 
       <div className="relative z-10 px-2 pt-4 pb-2">
         <p className="text-accent text-[10px] font-semibold tracking-[0.22em] uppercase">Ships now · one kit, any shape</p>
-        <h2 className="font-display mt-1.5 text-xl leading-tight font-bold">Tetrobot Kit V1.0</h2>
+        <h2 className="font-display mt-1.5 text-xl leading-tight font-bold">Tetrobot Kit V1.0 Large</h2>
         <p className="text-chalk/60 mt-1 text-[13px] leading-snug [@media(max-height:700px)]:hidden">
           Wireless master box + 3 modules + 2 wheels, gripper & camera-light tip. Join by hand, build any shape, control it from your phone or laptop.
         </p>

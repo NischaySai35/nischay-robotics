@@ -33,6 +33,8 @@ import { contact, links, videos } from './site.ts'
 
 const kitV1 = findProduct('tetrobot-kit-v1')
 const kitPrice = kitV1?.price ? `₹${kitV1.price.toLocaleString('en-IN')}` : null
+const kitSmall = findProduct('tetrobot-kit-v1-small')
+const kitSmallPrice = kitSmall?.price ? `₹${kitSmall.price.toLocaleString('en-IN')}` : null
 
 export const social = {
   linkedinCompany: 'https://www.linkedin.com/company/145547922',
@@ -74,8 +76,8 @@ export const facts = {
   ],
   offer: `Robotics workshop companies, schools and colleges can rent TETROBOT kits per workshop or buy them. To book a demo or rent kits, email ${contact.email} or use the form at nischayrobotics.in/contact.`,
   kit: kitPrice
-    ? `Tetrobot Kit V1.0 — the master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip — is ${kitPrice} including taxes, shipped from Bengaluru anywhere in India.`
-    : 'Tetrobot Kit V1.0 — the master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip — ships from Bengaluru anywhere in India.',
+    ? `Tetrobot Kit V1.0 Large — the master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip — is ${kitPrice}${kitSmallPrice ? `; Tetrobot Kit V1.0 Small — the master box, two cylinder modules and a gripper — is ${kitSmallPrice}` : ''}. Prices include taxes; shipped from Bengaluru anywhere in India.`
+    : 'Tetrobot Kit V1.0 comes in two sizes: Large (the master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip) and Small (the master box, two cylinder modules and a gripper). Both ship from Bengaluru anywhere in India.',
   vision: 'The long-term vision is a palm-sized shape-changing robot for everyday tasks.',
   rd: 'Separately from TETROBOT V1, Nischay Robotics is researching a self-reconfiguring generation of modules. It is an R&D line, open only for pre-order on a waitlist, and is not shipping.',
 } as const
@@ -314,10 +316,11 @@ export const docs: readonly Doc[] = [
         label: 'Buy or rent',
         blocks: [
           { p: facts.offer },
-          { p: `${facts.kit} [See Tetrobot Kit V1.0 in the shop](/shop/tetrobot-kit-v1).` },
+          { p: `${facts.kit} [See the Large kit](/shop/tetrobot-kit-v1) or [the Small kit](/shop/tetrobot-kit-v1-small) in the shop.` },
           {
             facts: [
-              ['In the box', 'Master box, 2 cylinder modules, 1 cuboid module, 2 wheel tips, gripper, camera & light tip, manual'],
+              ['Large kit', 'Master box, 2 cylinder modules, 1 cuboid module, 2 wheel tips, gripper, camera & light tip, manual'],
+              ['Small kit', 'Master box, 2 cylinder modules, gripper, manual'],
               ['Controller', 'ESP32-C3 in the master box'],
               ['Actuators', '2 × ST3215 serial bus servos per module (twist + bend)'],
               ['Joining', 'By hand; power and data pass through the connectors'],

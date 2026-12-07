@@ -56,7 +56,7 @@ export const store = {
 const rupees = (n: number) => '₹' + n.toLocaleString('en-IN')
 
 export const SHOP_DESCRIPTION =
-  'Buy Tetrobot Kit V1.0 — a modular robot that locks into any shape — plus extra 2-DOF modules and tool tips, plus assembled SO-101 robot arms for LeRobot from Nischay Robotics, Bengaluru. Prices include all taxes; delivered across India.'
+  'Buy Tetrobot Kit V1.0, Small or Large — a modular robot that locks into any shape — plus extra 2-DOF modules and tool tips, plus assembled SO-101 robot arms for LeRobot from Nischay Robotics, Bengaluru. Prices include all taxes; delivered across India.'
 
 export const freeShippingLine = `Free shipping on orders over ${rupees(store.shipping.freeAbove)}`
 export const deliveryLine = `Dispatched from Bengaluru in ${store.shipping.handlingDays.join('–')} days · delivered anywhere in India in ${store.shipping.transitDays.join('–')} business days`
@@ -161,11 +161,12 @@ export const catalog: readonly CatalogItem[] = [
      Every module is 2-DOF (twist + bend, 2 × ST3215). Any module joins any
      module, the hub or a tool tip, by hand; power and data pass through.
      PATENT: never describe HOW the connector locks or releases, or its
-     contact layout — only what it does. The hub is sold only inside the kit.
+     contact layout — only what it does. The hub is sold only inside a kit.
+     Two kits: Large (the main one, slug tetrobot-kit-v1) and Small.
      TODO: module price. `null` shows "Price on request".          */
   {
     slug: 'tetrobot-kit-v1',
-    name: 'Tetrobot Kit V1.0 — Master Box + 3 Modules + Wheels, Gripper & Camera-Light Tip',
+    name: 'Tetrobot Kit V1.0 Large — Master Box + 3 Modules + Wheels, Gripper & Camera-Light Tip',
     brand: 'Nischay Robotics',
     category: 'kits',
     sku: 'NR-TB-V1-KIT',
@@ -181,7 +182,7 @@ export const catalog: readonly CatalogItem[] = [
     ],
     short: 'TETROBOT, Lego for real robots, all in one box: a master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip that join by hand into any shape — an arm, a rover, a walker, a desk lamp — controlled from your browser.',
     description: [
-      'Tetrobot Kit V1.0 is a modular robot you rebuild by hand. The master box (the hub) is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable battery. Join modules and tool tips onto any of its four sides, or onto each other, and the same parts become a robot arm, a walker, a crawler or a shape nobody has tried yet.',
+      'Tetrobot Kit V1.0 Large is the full TETROBOT kit, a modular robot you rebuild by hand. The master box (the hub) is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable battery. Join modules and tool tips onto any of its four sides, or onto each other, and the same parts become a robot arm, a walker, a crawler or a shape nobody has tried yet.',
       'Every module has identical universal connector faces, so any part joins any other part by hand. Power and data pass through the connectors to the master box automatically, so there are no wires to plug. Taking a build apart is just as quick.',
       'Every master box has its own ID. Switch it on, connect from your phone or laptop over Wi-Fi or a hotspot, and open the browser dashboard at master.local: a slider for every servo (0–360°) and an animation timeline. Every module carries two ST3215 serial bus servos — twist and bend — so each module you add makes the robot more capable.',
       'Everything comes in one box: two cylinder modules, a cuboid module, two motor-driven wheel tips, a gripper and a camera & light tip (ESP32-CAM + LED), so you can build an arm that picks things up, a rover that drives, or a lamp that sees, straight away.',
@@ -222,6 +223,56 @@ export const catalog: readonly CatalogItem[] = [
     ],
     countryOfOrigin: 'India',
     featured: true,
+  },
+  {
+    slug: 'tetrobot-kit-v1-small',
+    name: 'Tetrobot Kit V1.0 Small — Master Box + 2 Cylinder Modules + Gripper',
+    brand: 'Nischay Robotics',
+    category: 'kits',
+    sku: 'NR-TB-V1-KIT-S',
+    price: 19999,
+    availability: 'in_stock',
+    checkout: { type: 'whatsapp' },
+    images: [
+      '/products/tetrobot-lock/kit-parts.jpg',
+      '/products/tetrobot-lock/arm-gripper.jpg',
+      '/products/tetrobot-lock/walker.jpg',
+      '/products/tetrobot-lock/arm-reach.jpg',
+    ],
+    short: 'The starter TETROBOT: a master box, two cylinder modules and a gripper that join by hand into an arm, a walker or a shape of your own — controlled from your browser.',
+    description: [
+      'Tetrobot Kit V1.0 Small is the starter version of TETROBOT, the modular robot you rebuild by hand. The master box (the hub) is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable battery. Join the two cylinder modules and the gripper onto its sides, or onto each other, and build a robot arm that picks things up, a walker, or a shape nobody has tried yet.',
+      'Every part has identical universal connector faces, so any part joins any other part by hand. Power and data pass through the connectors to the master box automatically, so there are no wires to plug.',
+      'Every master box has its own ID. Switch it on, connect from your phone or laptop over Wi-Fi or a hotspot, and open the browser dashboard at master.local: a slider for every servo (0–360°) and an animation timeline.',
+      'Want more? Add extra V1.0 modules, wheel tips and the camera & light tip at any time, or start with Tetrobot Kit V1.0 Large, which has them all in one box.',
+    ],
+    highlights: [
+      'Build an arm, a walker and more',
+      'Join by hand, take apart by hand: rebuild in minutes',
+      'Power and data flow through the connectors: no wiring',
+      'Wireless master box: ESP32-C3 and battery, connect from phone or laptop',
+      'Browser dashboard at master.local: servo sliders and an animation timeline',
+      'Gripper included, so the robot can pick things up',
+      'Grows with you: add modules and tool tips any time',
+    ],
+    specs: [
+      ['Version', 'Tetrobot V1.0 (manual shape-changing)'],
+      ['In the kit', 'Master box (hub), 2 cylinder modules, gripper'],
+      ['Controller', 'ESP32-C3 on the master box’s own PCB'],
+      ['Connection', 'Wi-Fi — connect from your phone or laptop, or over a hotspot'],
+      ['Power', 'Rechargeable battery in the master box'],
+      ['Master box faces', '4 connectors, one on each side'],
+      ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
+      ['Dashboard', 'Browser, at master.local: servo sliders (0–360°) and an animation timeline'],
+      ['Programming', 'Open — program any shape the way you want'],
+    ],
+    inBox: [
+      '1 × Tetrobot V1.0 master box (controller, battery, unique ID)',
+      '2 × Tetrobot V1.0 cylinder modules',
+      '1 × Tetrobot V1.0 gripper',
+      'Manual — connecting parts, Wi-Fi setup and first steps',
+    ],
+    countryOfOrigin: 'India',
   },
   {
     slug: 'tetrobot-v1-module',

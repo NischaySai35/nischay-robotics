@@ -68,7 +68,7 @@ export function GetStarted() {
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
                         <Link to={productPath(lockKit)} className="hover:text-accent transition-colors">
-                          Tetrobot Kit V1.0
+                          Tetrobot Kit V1.0 Large
                         </Link>
                         <span className="bg-gold text-onbrand rounded-full px-2 py-0.5 text-[9px] font-bold tracking-[0.14em] uppercase">
                           In stock
