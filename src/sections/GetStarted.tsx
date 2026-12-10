@@ -9,11 +9,10 @@ import { useWaitlist } from '@/lib/waitlistContext'
 
 const inr = (n: number) => n.toLocaleString('en-IN')
 
-/** Where each name in the list goes in the shop. Tool tips are several products, so they open that category. */
+/** Where each name in the list goes in the shop. */
 const SHOP_LINK: Record<string, string> = {
   module: '/shop/tetrobot-module',
   kit: '/shop/tetrobot-kit',
-  'tool-tips': '/shop#accessories',
 }
 
 /** The kit that ships today, shown above the releasing-soon range. */

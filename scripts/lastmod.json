@@ -1,7 +1,7 @@
 {
   "/": {
-    "hash": "b8d1300794d3de2a",
-    "date": "2026-12-03"
+    "hash": "a53f9e6e594487b1",
+    "date": "2026-12-10"
   },
   "/about": {
     "hash": "0d8d40dafbb7f317",
@@ -48,16 +48,16 @@
     "date": "2026-12-03"
   },
   "/faq": {
-    "hash": "b9d166c95a4de30a",
-    "date": "2026-12-03"
+    "hash": "2bd41bd0ce578895",
+    "date": "2026-12-10"
   },
   "/how-it-works": {
     "hash": "e1c5835d66f4323e",
     "date": "2026-12-03"
   },
   "/modules": {
-    "hash": "8b3ed229018a89c3",
-    "date": "2026-12-03"
+    "hash": "5e3ea35558fd1c6c",
+    "date": "2026-12-10"
   },
   "/policies/privacy": {
     "hash": "6e4566ff48f726a1",
@@ -88,80 +88,76 @@
     "date": "2026-12-03"
   },
   "/shop": {
-    "hash": "1286de5301877cc7",
-    "date": "2026-12-03"
+    "hash": "9b1ae9154f02b087",
+    "date": "2026-12-10"
   },
   "/shop/custom-tool-tips": {
-    "hash": "bd3f9424be9e6444",
-    "date": "2026-12-03"
+    "hash": "591b0ac6b405589a",
+    "date": "2026-12-10"
   },
   "/shop/feetech-st3215-servo-12v-30kg": {
-    "hash": "da2e4da77736ff19",
-    "date": "2026-12-03"
+    "hash": "431a7b798ccb6185",
+    "date": "2026-12-10"
   },
   "/shop/so101-diy-kit-follower": {
-    "hash": "d4be93fa0bd94aaf",
-    "date": "2026-12-03"
+    "hash": "1873e10d737acc0a",
+    "date": "2026-12-07"
   },
   "/shop/so101-diy-kit-leader-follower": {
-    "hash": "6dd70a9f6344cc6c",
-    "date": "2026-12-03"
+    "hash": "fb52e14802221a67",
+    "date": "2026-12-07"
   },
   "/shop/so101-follower-arm": {
-    "hash": "1d80f0d07fcea453",
-    "date": "2026-12-03"
+    "hash": "eb08db75fccbafa5",
+    "date": "2026-12-07"
   },
   "/shop/so101-leader-follower-kit": {
-    "hash": "17cfde7db5121546",
-    "date": "2026-12-03"
+    "hash": "9244136d4d2f7418",
+    "date": "2026-12-07"
   },
   "/shop/so101-printed-parts-leader-follower": {
-    "hash": "00319073a5641b7a",
-    "date": "2026-12-03"
+    "hash": "47efdceb2f4e291f",
+    "date": "2026-12-10"
   },
   "/shop/so101-printed-parts-single-arm": {
-    "hash": "3803adbe88c1d297",
-    "date": "2026-12-03"
-  },
-  "/shop/tetrobot-gripper-tip": {
-    "hash": "a187c9702458e39c",
-    "date": "2026-12-03"
+    "hash": "cc2578b8897cc489",
+    "date": "2026-12-10"
   },
   "/shop/tetrobot-kit": {
-    "hash": "8d26a73621b4813a",
-    "date": "2026-12-03"
+    "hash": "2f534fbb1900348e",
+    "date": "2026-12-10"
   },
   "/shop/tetrobot-kit-v1": {
-    "hash": "3ce3300bb87bbc95",
-    "date": "2026-12-03"
+    "hash": "bb0bd3b6cf66cb88",
+    "date": "2026-12-10"
+  },
+  "/shop/tetrobot-kit-v1-small": {
+    "hash": "438fe285eae32701",
+    "date": "2026-12-10"
   },
   "/shop/tetrobot-module": {
-    "hash": "56e5143f9b18ca8d",
-    "date": "2026-12-03"
+    "hash": "40bde03d58ea5c2f",
+    "date": "2026-12-10"
   },
   "/shop/tetrobot-v1-camera-light-tip": {
-    "hash": "21eed516ec704f37",
-    "date": "2026-12-03"
+    "hash": "08f0ed5eb3856ad4",
+    "date": "2026-12-10"
   },
   "/shop/tetrobot-v1-module": {
-    "hash": "663484cd9ea8708f",
-    "date": "2026-12-03"
+    "hash": "1ff95fbd3bab1412",
+    "date": "2026-12-10"
   },
   "/shop/tetrobot-v1-wheel-tip": {
-    "hash": "4390a971518277a8",
-    "date": "2026-12-03"
-  },
-  "/shop/tetrobot-wheel-tip": {
-    "hash": "e9033898b24924ef",
-    "date": "2026-12-03"
+    "hash": "f3c95001386de36c",
+    "date": "2026-12-10"
   },
   "/software": {
     "hash": "0c9b1f5a5be4fefc",
     "date": "2026-12-03"
   },
   "/tetrobot": {
-    "hash": "e2ad29a4183467e3",
-    "date": "2026-12-03"
+    "hash": "dfbf067e4fe76c24",
+    "date": "2026-12-10"
   },
   "/use-cases": {
     "hash": "3b6a879bbec9417b",

@@ -162,7 +162,7 @@ export function ModulesPage() {
       }
     >
       <Block id="pricing" title="Pricing">
-        <div className="grid items-stretch gap-5 xl:grid-cols-3">
+        <div className="grid items-stretch gap-5 md:grid-cols-2">
           {products.map((p, i) => (
             <Reveal key={p.slug} delay={i * 0.08} className="h-full">
               <PriceCard product={p} />

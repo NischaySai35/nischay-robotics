@@ -27,7 +27,9 @@ const REDIRECTS: Record<string, string> = {
   '/downloads': '/software#download',
   // Renamed product pages (Netlify also 301s these — see netlify.toml).
   '/shop/tetrobot-developer-kit': '/shop/tetrobot-kit',
-  '/shop/tetrobot-tool-tips': '/shop/tetrobot-gripper-tip',
+  '/shop/tetrobot-tool-tips': '/shop/custom-tool-tips',
+  '/shop/tetrobot-gripper-tip': '/shop/custom-tool-tips',
+  '/shop/tetrobot-wheel-tip': '/shop/custom-tool-tips',
 }
 
 const resolveAlias = (to: string) => REDIRECTS[to.split('#')[0].replace(/\/+$/, '') || '/'] ?? to

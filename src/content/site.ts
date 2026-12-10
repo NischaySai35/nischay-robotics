@@ -384,8 +384,8 @@ export const products: readonly Product[] = [
     slug: 'module',
     name: 'Tetrobot Self-Reconfiguring Module (Pre-order)',
     tagline: 'R&D line, pre-order waitlist. One unit, the smallest thing that changes shape.',
-    inr: 29999,
-    usd: 315,
+    inr: 55999,
+    usd: 588,
     status: 'waitlist',
     statusLabel: 'Pre-order · waitlist',
     summary:
@@ -407,9 +407,9 @@ export const products: readonly Product[] = [
     slug: 'kit',
     name: 'Tetrobot Self-Reconfiguring Kit (Pre-order)',
     tagline: 'R&D line, pre-order waitlist. Three modules, the point where it stops being a demo.',
-    inr: 84999,
-    usd: 892,
-    compareInr: 29999 * 3,
+    inr: 149999,
+    usd: 1575,
+    compareInr: 55999 * 3,
     status: 'waitlist',
     statusLabel: 'Pre-order · waitlist',
     summary:
@@ -428,27 +428,6 @@ export const products: readonly Product[] = [
     ],
     accent: 'gold',
     featured: true,
-  },
-  {
-    slug: 'tool-tips',
-    name: 'Self-Reconfiguring Tool Tips (Pre-order)',
-    tagline: 'R&D line, pre-order waitlist. Gripper and wheel tips, ₹3,000 each.',
-    inr: 3000,
-    usd: 32,
-    status: 'waitlist',
-    statusLabel: 'Pre-order · waitlist',
-    summary:
-      'Pre-order only: part of the future-generation R&D line, separate from TETROBOT V1 and not shipping yet. Tips that latch onto the end of a chain and give it a job. The gripper tip picks things up; the wheel tip lets a chain drive. Custom tips — longer fingers, prismatic fingers, dual crab-style opening, candy fingers — are made to order.',
-    includes: [
-      'Gripper tip or wheel tip, ₹3,000 each',
-      'Same latching interface as the modules',
-      'Custom tips made to order — ask on WhatsApp',
-    ],
-    bestFor: [
-      'Anyone whose application needs the arm to actually hold something',
-      'Telling us which tool matters most to you',
-    ],
-    accent: 'iris',
   },
 ] as const
 

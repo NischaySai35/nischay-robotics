@@ -50,7 +50,17 @@
 
 [[redirects]]
   from = "/shop/tetrobot-tool-tips"
-  to = "/shop/tetrobot-gripper-tip"
+  to = "/shop/custom-tool-tips"
+  status = 301
+
+[[redirects]]
+  from = "/shop/tetrobot-gripper-tip"
+  to = "/shop/custom-tool-tips"
+  status = 301
+
+[[redirects]]
+  from = "/shop/tetrobot-wheel-tip"
+  to = "/shop/custom-tool-tips"
   status = 301
 
 [[redirects]]

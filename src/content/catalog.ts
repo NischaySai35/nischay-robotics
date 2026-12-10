@@ -1,4 +1,4 @@
-// REUSE-CHECKED: catalog|shop|sku|review|rating|merchant -> only `products` in site.ts (3 module price cards); this wraps them and adds everything else the shop sells.
+// REUSE-CHECKED: catalog|shop|sku|review|rating|merchant -> only `products` in site.ts (2 R&D price cards); this wraps them and adds everything else the shop sells.
 
 /* ============================================================================
    SHOP CATALOG — every product the site sells, and the store's policies.
@@ -140,7 +140,6 @@ const tetrobotSpecs = [
 
 const module_ = mod('module')
 const kit = mod('kit')
-const tips = mod('tool-tips')
 
 const SO101_CREDIT =
   'SO-101 is an open-source design by TheRobotStudio and Hugging Face (Apache-2.0); product photos are from that project. Built, calibrated and sold by Nischay Robotics.'
@@ -149,6 +148,7 @@ const SO101_SPECS = [
   ['Degrees of freedom', '6 per arm — 5 joints plus the gripper'],
   ['Servos', 'Feetech STS3215 serial bus servos, 6 per arm'],
   ['Connection', 'USB to your computer through a bus servo driver board'],
+  ['Table clamps', 'Not included'],
   ['Software', 'Hugging Face LeRobot (Python, open source)'],
   ['Condition', 'Assembled, calibrated and tested before dispatch'],
   ['Colour', 'Any colour — tell us when you order'],
@@ -170,6 +170,7 @@ export const catalog: readonly CatalogItem[] = [
     category: 'kits',
     sku: 'NR-TB-V1-KIT',
     price: 59999,
+    mrp: 64999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: [
@@ -230,7 +231,7 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'kits',
     sku: 'NR-TB-V1-KIT-S',
-    price: 19999,
+    price: 33999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: [
@@ -281,7 +282,7 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'modules',
     sku: 'NR-TB-V1-MOD',
-    price: 7999,
+    price: 12999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/tetrobot-lock/module-single.jpg'],
@@ -308,7 +309,7 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'accessories',
     sku: 'NR-TB-V1-WHEEL',
-    price: 3699,
+    price: 7499,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/tetrobot-lock/crawler.jpg', '/products/tetrobot-lock/line.jpg'],
@@ -378,44 +379,6 @@ export const catalog: readonly CatalogItem[] = [
     countryOfOrigin: 'India',
   },
   {
-    slug: 'tetrobot-gripper-tip',
-    name: 'Self-Reconfiguring Gripper Tip — Pre-order (R&D)',
-    brand: 'Nischay Robotics',
-    category: 'accessories',
-    sku: 'NR-TIP-GRIP',
-    price: tips.inr,
-    availability: 'preorder',
-    checkout: { type: 'waitlist', product: 'tool-tips' },
-    images: ['/visuals/cfg-01.jpg', '/visuals/cfg-02.jpg'],
-    short: 'Pre-order (waitlist): a gripper for the self-reconfiguring R&D line, so a chain can pick things up.',
-    description: [
-      'Pre-order only: part of the future-generation self-reconfiguring R&D line, separate from TETROBOT V1 and not shipping yet. The gripper tip latches onto the free end of a chain like any other module and turns it into a manipulator that can grip and carry objects.',
-    ],
-    highlights: ['Latches on like a module — no tools', 'Turns any chain into a gripping arm'],
-    specs: [['Fits', 'Self-reconfiguring R&D modules and kits'], ['Status', 'Pre-order · waitlist']],
-    inBox: ['1 × gripper tip'],
-    countryOfOrigin: 'India',
-  },
-  {
-    slug: 'tetrobot-wheel-tip',
-    name: 'Self-Reconfiguring Wheel Tip — Pre-order (R&D)',
-    brand: 'Nischay Robotics',
-    category: 'accessories',
-    sku: 'NR-TIP-WHEEL',
-    price: tips.inr,
-    availability: 'preorder',
-    checkout: { type: 'waitlist', product: 'tool-tips' },
-    images: ['/visuals/cfg-06.jpg', '/visuals/cfg-16.jpg'],
-    short: 'Pre-order (waitlist): a driven wheel for the self-reconfiguring R&D line, so a chain can roll.',
-    description: [
-      'Pre-order only: part of the future-generation self-reconfiguring R&D line, separate from TETROBOT V1 and not shipping yet. The wheel tip latches onto the end of a chain and lets it drive — the building block of the rolling R&D configurations shown on this site.',
-    ],
-    highlights: ['Latches on like a module — no tools', 'Combine several for wheeled bodies'],
-    specs: [['Fits', 'Self-reconfiguring R&D modules and kits'], ['Status', 'Pre-order · waitlist']],
-    inBox: ['1 × wheel tip'],
-    countryOfOrigin: 'India',
-  },
-  {
     slug: 'custom-tool-tips',
     name: 'Custom Tool Tips',
     brand: 'Nischay Robotics',
@@ -424,7 +387,7 @@ export const catalog: readonly CatalogItem[] = [
     price: null,
     availability: 'made_to_order',
     checkout: { type: 'whatsapp' },
-    images: ['/visuals/cfg-02.jpg', '/visuals/cfg-13.jpg'],
+    images: [],
     short: 'End effectors designed for your task — longer fingers, prismatic fingers, crab-style opening and more.',
     description: [
       'Tell us what the robot has to hold or do, and we design, print and test a tip for it. Send a photo or the size of the object on WhatsApp and you get a quote, usually within a day.',
@@ -644,7 +607,7 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Waveshare',
     category: 'components',
     sku: 'NR-ST3215-12V',
-    price: 2599,
+    price: 2699,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/st3215/st3215-front.jpg', '/products/st3215/st3215-back.jpg', '/products/st3215/st3215-horn.jpg', '/products/st3215/st3215-inside.jpg'],
