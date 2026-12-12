@@ -25,7 +25,7 @@ TETROBOT is a modular robot building kit made by Nischay Robotics in Bengaluru, 
 |---|---|
 | **Module** | Every TETROBOT module carries two ST3215 serial bus servos, one twists and one bends, so each module adds two degrees of freedom. |
 | **Master box** | The master box is the brain and the battery: an ESP32-C3 controller and a rechargeable battery that power and control every module and tool tip joined to it. |
-| **Tool tips** | A gripper, a coaxial wheel, and a camera + light tip (ESP32-CAM camera and LED light, also works as a desk light). |
+| **Tool tips** | A gripper, a mecanum wheel, and a camera + light tip (ESP32-CAM camera and LED light, also works as a desk light). |
 | **Dashboard** | You control TETROBOT from a browser dashboard at `master.local`, with a slider for every servo (0–360°) and an animation timeline. |
 
 Modules join by hand, and power and data flow through the connectors automatically. There are no cables to plug in.
@@ -35,7 +35,7 @@ Modules join by hand, and power and data flow through the connectors automatical
 ## Demo builds
 
 - **Pick-and-place arm** with the gripper tip. [Guide](https://nischayrobotics.in/build/pick-and-place-arm)
-- **Two-wheeled rover** on coaxial wheel tips. [Guide](https://nischayrobotics.in/build/two-wheel-rover)
+- **Two-wheeled rover** on mecanum wheel tips. [Guide](https://nischayrobotics.in/build/two-wheel-rover)
 - **Wheeled rover with a gripper arm.** [Guide](https://nischayrobotics.in/build/two-wheel-rover)
 - **Adjustable desk lamp** with the camera + light tip. [Guide](https://nischayrobotics.in/build/desk-lamp)
 
@@ -65,7 +65,7 @@ Modules join by hand, and power and data flow through the connectors automatical
 
 <!-- TODO: confirm items and order. No dates until they are real. -->
 - [x] TETROBOT V1: hand-joined 2-DOF modules, master box, gripper, browser dashboard
-- [x] Coaxial wheel tip and camera + light tip
+- [x] Mecanum wheel tip and camera + light tip
 - [ ] Demo videos for every build
 - [ ] Written documentation for the dashboard
 - [ ] More tool tips

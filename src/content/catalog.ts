@@ -153,15 +153,16 @@ export const imageAlt: Readonly<Record<string, string>> = {
   [R + 'mecanum-rover-front.jpg']: 'TETROBOT rover on four wheel tips, with a gripper on the end of a module at the front',
   [R + 'mecanum-rover-top.jpg']: 'TETROBOT four-wheeled rover with a gripper, seen from above',
   [R + 'mecanum-omni-cross.jpg']: 'TETROBOT master box with a wheel tip on each of its four sides, making a cross-shaped rover',
-  [R + 'mecanum-rover-side.jpg']: 'TETROBOT four-wheeled rover with the camera & light tip at the front, its LEDs lit',
+  [R + 'mecanum-rover-side.jpg']: 'TETROBOT four-wheeled rover with the camera & light tip at the front, its light on',
   [R + 'parts/wheel-tip-mecanum-front.jpg']: 'Tetrobot V1.0 wheel tip on its own: a white body with a black mecanum wheel, seen from the wheel side',
   [R + 'parts/wheel-tip-mecanum-side.jpg']: 'Tetrobot V1.0 wheel tip on its own, from the side, showing the angled rollers of the mecanum wheel and the teal connector ring',
-  [R + 'parts/camera-light-tip-front.jpg']: 'Tetrobot V1.0 camera & light tip on its own: a round white tip with six LEDs lit around the camera',
-  [R + 'parts/camera-light-tip-top.jpg']: 'Tetrobot V1.0 camera & light tip seen from above: the camera lens in the middle with six LEDs around it',
+  [R + 'parts/camera-light-tip-front.jpg']: 'Tetrobot V1.0 camera & light tip on its own: a round white tip with the camera and a square LED light panel on top',
+  [R + 'parts/camera-light-tip-top.jpg']: 'Tetrobot V1.0 camera & light tip seen from above: the camera lens beside a square LED light panel',
   [R + 'parts/gripper-tip-front.jpg']: 'Tetrobot V1.0 gripper tip on its own: a white cylinder with two gripper fingers on top',
   [R + 'parts/gripper-tip-side.jpg']: 'Tetrobot V1.0 gripper tip on its own, from the side, with the teal connector ring at its base',
   [R + 'parts/cylinder-module.jpg']: 'Tetrobot V1.0 cylinder module on its own: a white 2-DOF module with a teal connector face on top',
   [R + 'parts/cuboid-module.jpg']: 'Tetrobot V1.0 cuboid module on its own, with teal connector faces on its sides',
+  [R + 'parts/master-box.jpg']: 'Tetrobot V1.0 master box on its own: a white cube with teal connector faces and its status lights',
   [R + 'dual-arm-cell.jpg']: 'Two TETROBOT robot arms with grippers working side by side over a tray of parts',
 }
 
@@ -198,7 +199,12 @@ export const catalog: readonly CatalogItem[] = [
      module, the hub or a tool tip, by hand; power and data pass through.
      PATENT: never describe HOW the connector locks or releases, or its
      contact layout — only what it does. The hub is sold only inside a kit.
-     Two kits: Large (the main one, slug tetrobot-kit-v1) and Small.          */
+     Two kits: Large (the main one, slug tetrobot-kit-v1) and Small.
+     PRICING RULE: parts bought one by one cost ~10% more than the kit they
+     come in (the master box isn't sold alone, so it isn't even counted):
+       Small: 2 modules + gripper            = 37,497 vs 33,999 (+10%)
+       Large: 3 modules + 2 wheels + gripper + camera = 65,993 vs 59,999 (+10%)
+     Prices end in 999 or 499. Re-check both sums when any price changes.     */
   {
     slug: 'tetrobot-kit-v1',
     name: 'Tetrobot Kit V1.0 Large — Master Box + 3 Modules + Wheels, Gripper & Camera-Light Tip',
@@ -219,13 +225,14 @@ export const catalog: readonly CatalogItem[] = [
       '/products/tetrobot-lock/arm-reach.jpg',
       R + 'kit-large-box-top.jpg',
       R + 'kit-layout-top.jpg',
+      R + 'parts/master-box.jpg',
     ],
     short: 'TETROBOT, Lego for real robots, all in one box: a master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip that join by hand into any shape — an arm, a rover, a walker, a desk lamp — controlled from your browser.',
     description: [
       'Tetrobot Kit V1.0 Large is the full TETROBOT kit, a modular robot you rebuild by hand. The master box (the hub) is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable battery. Join modules and tool tips onto any of its four sides, or onto each other, and the same parts become a robot arm, a walker, a crawler or a shape nobody has tried yet.',
       'Every module has identical universal connector faces, so any part joins any other part by hand. Power and data pass through the connectors to the master box automatically, so there are no wires to plug. Taking a build apart is just as quick.',
       'Every master box has its own ID. Switch it on, connect from your phone or laptop over Wi-Fi or a hotspot, and open the browser dashboard at master.local: a slider for every servo (0–360°) and an animation timeline. Every module carries two ST3215 serial bus servos — twist and bend — so each module you add makes the robot more capable.',
-      'Everything comes in one box: two cylinder modules, a cuboid module, two motor-driven wheel tips, a gripper and a camera & light tip (ESP32-CAM + LED), so you can build an arm that picks things up, a rover that drives, or a lamp that sees, straight away.',
+      'Everything comes in one box: two cylinder modules, a cuboid module, two motor-driven mecanum wheel tips, a gripper and a camera & light tip (ESP32-CAM + LED), so you can build an arm that picks things up, a rover that drives, or a lamp that sees, straight away.',
       'Want a bigger robot? Add extra V1.0 modules and tool tips at any time. More module designs are on the way.',
     ],
     highlights: [
@@ -235,14 +242,14 @@ export const catalog: readonly CatalogItem[] = [
       'Wireless master box: ESP32-C3 and battery, connect from phone or laptop',
       'Browser dashboard at master.local: servo sliders and an animation timeline',
       'Every module is 2-DOF — bend and twist',
-      'Two motor-driven wheel tips included, so the robot can drive',
+      'Two motor-driven mecanum wheel tips included, so the robot can drive',
       'Gripper included, so the robot can pick things up',
       'Camera & light tip included (ESP32-CAM + LED): the robot can see, or be a desk lamp',
       'Program it however you want',
     ],
     specs: [
       ['Version', 'Tetrobot V1.0 (manual shape-changing)'],
-      ['In the kit', 'Master box (hub), 2 cylinder modules, 1 cuboid module, 2 wheel tips, gripper, camera & light tip'],
+      ['In the kit', 'Master box (hub), 2 cylinder modules, 1 cuboid module, 2 mecanum wheel tips, gripper, camera & light tip'],
       ['Controller', 'ESP32-C3 on the master box’s own PCB'],
       ['Connection', 'Wi-Fi — connect from your phone or laptop, or over a hotspot'],
       ['Power', 'Rechargeable battery in the master box'],
@@ -257,7 +264,7 @@ export const catalog: readonly CatalogItem[] = [
       '1 × Tetrobot V1.0 master box (controller, battery, unique ID)',
       '2 × Tetrobot V1.0 cylinder modules',
       '1 × Tetrobot V1.0 cuboid module',
-      '2 × Tetrobot V1.0 wheel tips (motor driven)',
+      '2 × Tetrobot V1.0 mecanum wheel tips (motor driven)',
       '1 × Tetrobot V1.0 gripper',
       '1 × Tetrobot V1.0 camera & light tip (ESP32-CAM + LED)',
       'Manual — connecting parts, Wi-Fi setup and first steps',
@@ -281,6 +288,7 @@ export const catalog: readonly CatalogItem[] = [
       '/products/tetrobot-lock/arm-gripper.jpg',
       '/products/tetrobot-lock/walker.jpg',
       '/products/tetrobot-lock/arm-reach.jpg',
+      R + 'parts/master-box.jpg',
     ],
     short: 'The starter TETROBOT: a master box, two cylinder modules and a gripper that join by hand into an arm, a walker or a shape of your own — controlled from your browser.',
     description: [
@@ -324,7 +332,7 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'modules',
     sku: 'NR-TB-V1-MOD',
-    price: 12999,
+    price: 16999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/tetrobot-lock/module-single.jpg', R + 'parts/cylinder-module.jpg', R + 'parts/cuboid-module.jpg'],
@@ -347,11 +355,11 @@ export const catalog: readonly CatalogItem[] = [
   },
   {
     slug: 'tetrobot-v1-wheel-tip',
-    name: 'Tetrobot V1.0 Wheel Tip — Motor Driven',
+    name: 'Tetrobot V1.0 Mecanum Wheel Tip — Motor Driven',
     brand: 'Nischay Robotics',
     category: 'accessories',
     sku: 'NR-TB-V1-WHEEL',
-    price: 3499,
+    price: 4499,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     // No real photo of the tip on its own yet: renders of the tip first, then builds that use it.
@@ -362,13 +370,13 @@ export const catalog: readonly CatalogItem[] = [
       R + 'mecanum-omni-cross.jpg',
       R + 'mecanum-rover-top.jpg',
     ],
-    short: 'A motor-driven wheel that locks onto your robot so it can drive — make a car, a rover, or anything that rolls.',
+    short: 'A motor-driven mecanum wheel that joins your robot so it can drive — make a car, a rover, or anything that rolls.',
     description: [
-      'The wheel tip has its own motor and joins a module or the master box like any other part, taking power and signal through the connector. Add wheels and your robot drives: build a car, a rover or a rolling shape of your own, and program how it moves.',
+      'The wheel tip is a mecanum wheel with its own motor. It joins a module or the master box like any other part, taking power and signal through the connector. Add wheels and your robot drives: build a car, a rover or a rolling shape of your own, and program how it moves.',
     ],
-    highlights: ['Motor-driven wheel', 'Joins by hand like a module — no wiring', 'Make cars, rovers and rolling robots'],
-    specs: [['Version', 'Tetrobot V1.0'], ['Drive', 'Built-in motor'], ['Fits', 'Tetrobot Kit V1.0 master box and modules']],
-    inBox: ['1 × wheel tip'],
+    highlights: ['Motor-driven mecanum wheel', 'Joins by hand like a module — no wiring', 'Make cars, rovers and rolling robots'],
+    specs: [['Version', 'Tetrobot V1.0'], ['Wheel', 'Mecanum'], ['Drive', 'Built-in motor'], ['Fits', 'Tetrobot Kit V1.0 master box and modules']],
+    inBox: ['1 × mecanum wheel tip'],
     countryOfOrigin: 'India',
   },
   {
@@ -377,7 +385,7 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'accessories',
     sku: 'NR-TB-V1-CAMLIGHT',
-    price: 1999,
+    price: 2499,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     // No real photo of the tip on its own yet: renders of the tip first, then a build that uses it.

@@ -15,7 +15,7 @@ TETROBOT {build name}: {one sentence on what happens in this video}. TETROBOT is
 WHAT IS TETROBOT?
 Identical motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box. Every module carries two ST3215 serial bus servos (twist + bend). The master box holds an ESP32-C3 controller and a battery. You control everything from a browser dashboard at master.local, with a slider for every servo (0–360°) and an animation timeline.
 
-Tool tips: gripper, coaxial wheel, camera + light (ESP32-CAM camera + LED light, also a desk light).
+Tool tips: gripper, mecanum wheel, camera + light (ESP32-CAM camera + LED light, also a desk light).
 Demo builds: pick-and-place arm, two-wheeled rover, wheeled rover with gripper arm, adjustable desk lamp.
 
 Note: TETROBOT V1 is joined by hand. It is not self-reconfiguring.

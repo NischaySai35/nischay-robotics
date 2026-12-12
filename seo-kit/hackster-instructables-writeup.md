@@ -31,7 +31,7 @@ It took more than a year of building, breaking and fixing, at home in Bengaluru.
 - **Modules:** each one carries two ST3215 serial bus servos, one to twist and one to bend, so each module adds two degrees of freedom.
 - **Master box:** an ESP32-C3 controller and a rechargeable battery that power and control every module and tool tip joined to it.
 - **Connectors:** modules join by hand, and power and data flow through the connectors automatically, with no cables to plug in. (The connector's internal design isn't published.)
-- **Tool tips:** a gripper, a coaxial wheel, and a camera + light tip (ESP32-CAM camera and LED light, also works as a desk light).
+- **Tool tips:** a gripper, a mecanum wheel, and a camera + light tip (ESP32-CAM camera and LED light, also works as a desk light).
 - **Dashboard:** a browser dashboard at `master.local`, with a slider for every servo (0–360°) and an animation timeline. Nothing to install.
 
 [PHOTO: the dashboard on a phone]
@@ -43,7 +43,7 @@ It took more than a year of building, breaking and fixing, at home in Bengaluru.
 | TETROBOT master box (ESP32-C3 + battery) | 1 |
 | TETROBOT 2-DOF module (2 × ST3215 serial bus servos) | 2 in the kit |
 | Gripper tip | 1 |
-| Coaxial wheel tip | for the rover |
+| Mecanum wheel tip | for the rover |
 | Camera + light tip (ESP32-CAM camera + LED light) | for the lamp |
 | Phone or laptop with a browser | 1 |
 

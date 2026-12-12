@@ -57,7 +57,7 @@ export const facts = {
     'The master box is the brain and the battery: an ESP32-C3 controller and a rechargeable battery that power and control every module and tool tip joined to it.',
   connector:
     'Modules join by hand, and power and data flow through the connectors automatically — there are no cables to plug in.',
-  tips: 'Tool tips give a build its job: a gripper, a coaxial wheel, and a camera + light tip (an ESP32-CAM camera and an LED light, which also works as a desk light).',
+  tips: 'Tool tips give a build its job: a gripper, a mecanum wheel, and a camera + light tip (an ESP32-CAM camera and an LED light, which also works as a desk light).',
   dashboard:
     'You control TETROBOT from a browser dashboard at master.local, with a slider for every servo (0–360°) and an animation timeline.',
   manual:
@@ -278,9 +278,9 @@ export const docs: readonly Doc[] = [
           { p: facts.tips },
           {
             cards: [
-              { title: 'Gripper', body: 'Turns the end of a chain into a hand that picks things up. Included in both Tetrobot Kit V1.0 sizes, or sold on its own.', to: '/shop/tetrobot-v1-gripper-tip', ...IMG.armReach },
-              { title: 'Coaxial wheel', body: 'A driven wheel tip, so a build can roll: rovers, carts and wheeled arms.', to: '/shop/tetrobot-v1-wheel-tip', ...IMG.crawler },
-              { title: 'Camera + light', body: 'An ESP32-CAM camera and an LED light on the end of a build. It also works as a desk light.', to: '/shop/tetrobot-v1-camera-light-tip', ...IMG.towerHead },
+              { title: 'Gripper', body: 'Turns the end of a chain into a hand that picks things up. Included in both Tetrobot Kit V1.0 sizes, or sold on its own.', to: '/shop/tetrobot-v1-gripper-tip', ...shape('parts/gripper-tip-front') },
+              { title: 'Mecanum wheel', body: 'A driven wheel tip, so a build can roll: rovers, carts and wheeled arms.', to: '/shop/tetrobot-v1-wheel-tip', ...shape('parts/wheel-tip-mecanum-front') },
+              { title: 'Camera + light', body: 'An ESP32-CAM camera and an LED light on the end of a build. It also works as a desk light.', to: '/shop/tetrobot-v1-camera-light-tip', ...shape('parts/camera-light-tip-front') },
             ],
           },
         ],
@@ -293,7 +293,7 @@ export const docs: readonly Doc[] = [
           {
             cards: [
               { title: 'Pick-and-place arm', body: 'Modules joined into an arm, gripper on the end.', to: '/build/pick-and-place-arm', ...IMG.arm },
-              { title: 'Two-wheeled rover', body: 'A rover on coaxial wheel tips.', to: '/build/two-wheel-rover', ...IMG.crawler },
+              { title: 'Two-wheeled rover', body: 'A rover on mecanum wheel tips.', to: '/build/two-wheel-rover', ...IMG.crawler },
               { title: 'Wheeled rover with a gripper arm', body: 'The rover with a gripper arm.', to: '/build/two-wheel-rover', ...IMG.line },
               { title: 'Adjustable desk lamp', body: 'A tall build with the camera + light tip on top.', to: '/build/desk-lamp', ...IMG.towerHead },
             ],
@@ -443,7 +443,7 @@ export const docs: readonly Doc[] = [
         blocks: [
           {
             cards: [
-              { title: 'Build a 2-wheel rover', body: 'A rover on coaxial wheel tips, and the same rover with a gripper arm.', to: '/build/two-wheel-rover', ...IMG.crawler },
+              { title: 'Build a 2-wheel rover', body: 'A rover on mecanum wheel tips, and the same rover with a gripper arm.', to: '/build/two-wheel-rover', ...IMG.crawler },
               { title: 'Make a desk lamp', body: 'An adjustable desk lamp with the camera + light tip, aimed from your browser.', to: '/build/desk-lamp', ...IMG.towerHead },
               { title: 'Pick-and-place arm', body: 'A robot arm with the gripper tip that picks something up and puts it down.', to: '/build/pick-and-place-arm', ...IMG.arm },
             ],
@@ -473,11 +473,11 @@ export const docs: readonly Doc[] = [
     label: '2-wheel rover',
     title: 'Build a Two-Wheeled Rover with TETROBOT',
     description:
-      'Build guide: a two-wheeled TETROBOT rover with coaxial wheel tips, plus the wheeled rover with a gripper arm. Full steps coming soon.',
+      'Build guide: a two-wheeled TETROBOT rover with mecanum wheel tips, plus the wheeled rover with a gripper arm. Full steps coming soon.',
     h1: 'Build a 2-wheel rover',
-    lead: 'A TETROBOT that rolls on coaxial wheel tips — and the same rover with a gripper arm on top.',
+    lead: 'A TETROBOT that rolls on mecanum wheel tips — and the same rover with a gripper arm on top.',
     img: IMG.crawler,
-    about: 'The two-wheeled rover and the wheeled rover with a gripper arm are TETROBOT demo builds. Both use the coaxial wheel tip; the second adds the gripper.',
+    about: 'The two-wheeled rover and the wheeled rover with a gripper arm are TETROBOT demo builds. Both use the mecanum wheel tip; the second adds the gripper.',
   }),
   guide({
     path: '/build/desk-lamp',
