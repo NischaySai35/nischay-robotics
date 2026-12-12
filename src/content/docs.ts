@@ -278,7 +278,7 @@ export const docs: readonly Doc[] = [
           { p: facts.tips },
           {
             cards: [
-              { title: 'Gripper', body: 'Turns the end of a chain into a hand that picks things up. Included in Tetrobot Kit V1.0.', to: '/shop/tetrobot-kit-v1', ...IMG.armReach },
+              { title: 'Gripper', body: 'Turns the end of a chain into a hand that picks things up. Included in both Tetrobot Kit V1.0 sizes, or sold on its own.', to: '/shop/tetrobot-v1-gripper-tip', ...IMG.armReach },
               { title: 'Coaxial wheel', body: 'A driven wheel tip, so a build can roll: rovers, carts and wheeled arms.', to: '/shop/tetrobot-v1-wheel-tip', ...IMG.crawler },
               { title: 'Camera + light', body: 'An ESP32-CAM camera and an LED light on the end of a build. It also works as a desk light.', to: '/shop/tetrobot-v1-camera-light-tip', ...IMG.towerHead },
             ],
