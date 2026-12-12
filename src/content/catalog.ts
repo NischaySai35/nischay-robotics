@@ -132,6 +132,30 @@ export type CatalogItem = {
 
 /* -- The catalog ----------------------------------------------------------- */
 
+/* -- Rendered product images ------------------------------------------------
+   3D renders, shown after the real photos in a product's gallery (the real
+   photo stays first, so it is the card image and the one Google uses).
+   Each render has its own alt text here; any image not listed falls back to
+   "<product name>, photo N".                                                */
+
+const R = '/products/tetrobot-renders/'
+export const imageAlt: Readonly<Record<string, string>> = {
+  [R + 'kit-large-box.jpg']: 'Tetrobot Kit V1.0 Large box, open: the master box, modules, two wheel tips, the gripper and the camera & light tip, each in its own foam slot',
+  [R + 'kit-large-box-top.jpg']: 'Tetrobot Kit V1.0 Large box seen from above, with every part in its foam slot',
+  [R + 'kit-layout.jpg']: 'Tetrobot Kit V1.0 Large parts standing on their own: two cylinder modules, the cuboid module, a wheel tip, the gripper and the camera & light tip',
+  [R + 'kit-layout-top.jpg']: 'Tetrobot Kit V1.0 Large parts laid out, seen from above',
+  [R + 'kit-small-box.jpg']: 'Tetrobot Kit V1.0 Small box, open: the master box, two cylinder modules and the gripper in foam slots',
+  [R + 'kit-small-box-top.jpg']: 'Tetrobot Kit V1.0 Small box seen from above, with its four parts in foam slots',
+  [R + 'mecanum-rover-front.jpg']: 'TETROBOT rover on four wheel tips, with a gripper on the end of a module at the front',
+  [R + 'mecanum-rover-top.jpg']: 'TETROBOT four-wheeled rover with a gripper, seen from above',
+  [R + 'mecanum-omni-cross.jpg']: 'TETROBOT master box with a wheel tip on each of its four sides, making a cross-shaped rover',
+  [R + 'mecanum-rover-side.jpg']: 'TETROBOT four-wheeled rover with the camera & light tip at the front, its LEDs lit',
+  [R + 'dual-arm-cell.jpg']: 'Two TETROBOT robot arms with grippers working side by side over a tray of parts',
+}
+
+export const imageAltFor = (item: Pick<CatalogItem, 'name'>, src: string, n: number) =>
+  imageAlt[src] ?? (n === 0 ? item.name : `${item.name}, photo ${n + 1}`)
+
 const mod = (slug: string) => moduleProducts.find((p) => p.slug === slug)!
 const tetrobotSpecs = [
   ['Control', 'Wireless, from the Tetrobot runtime'],
@@ -179,6 +203,10 @@ export const catalog: readonly CatalogItem[] = [
       '/products/tetrobot-lock/walker.jpg',
       '/products/tetrobot-lock/line.jpg',
       '/products/tetrobot-lock/arm-reach.jpg',
+      R + 'kit-large-box.jpg',
+      R + 'kit-large-box-top.jpg',
+      R + 'kit-layout.jpg',
+      R + 'kit-layout-top.jpg',
     ],
     short: 'TETROBOT, Lego for real robots, all in one box: a master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip that join by hand into any shape — an arm, a rover, a walker, a desk lamp — controlled from your browser.',
     description: [
@@ -239,6 +267,8 @@ export const catalog: readonly CatalogItem[] = [
       '/products/tetrobot-lock/arm-gripper.jpg',
       '/products/tetrobot-lock/walker.jpg',
       '/products/tetrobot-lock/arm-reach.jpg',
+      R + 'kit-small-box.jpg',
+      R + 'kit-small-box-top.jpg',
     ],
     short: 'The starter TETROBOT: a master box, two cylinder modules and a gripper that join by hand into an arm, a walker or a shape of your own — controlled from your browser.',
     description: [
@@ -312,7 +342,13 @@ export const catalog: readonly CatalogItem[] = [
     price: 7499,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
-    images: ['/products/tetrobot-lock/crawler.jpg', '/products/tetrobot-lock/line.jpg'],
+    images: [
+      '/products/tetrobot-lock/crawler.jpg',
+      '/products/tetrobot-lock/line.jpg',
+      R + 'mecanum-rover-front.jpg',
+      R + 'mecanum-rover-top.jpg',
+      R + 'mecanum-omni-cross.jpg',
+    ],
     short: 'A motor-driven wheel that locks onto your robot so it can drive — make a car, a rover, or anything that rolls.',
     description: [
       'The wheel tip has its own motor and joins a module or the master box like any other part, taking power and signal through the connector. Add wheels and your robot drives: build a car, a rover or a rolling shape of your own, and program how it moves.',
@@ -331,7 +367,7 @@ export const catalog: readonly CatalogItem[] = [
     price: 1999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
-    images: ['/products/tetrobot-lock/tower-head.jpg', '/products/tetrobot-lock/arm-reach.jpg'],
+    images: ['/products/tetrobot-lock/tower-head.jpg', '/products/tetrobot-lock/arm-reach.jpg', R + 'mecanum-rover-side.jpg'],
     short: 'An ESP32-CAM camera and an LED light in one tip: your robot can see, and it also works as a desk light.',
     description: [
       'The camera & light tip joins the end of your robot like any other part. It carries an ESP32-CAM camera and an LED light, so the robot can see where it points and light it up.',

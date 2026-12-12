@@ -24,7 +24,7 @@
    Relative imports only — the build imports this file too.
    ========================================================================= */
 
-import { findProduct } from './catalog.ts'
+import { findProduct, imageAlt } from './catalog.ts'
 import { contact, links, videos } from './site.ts'
 
 /* -- Canonical facts --------------------------------------------------------
@@ -130,6 +130,12 @@ export type Doc = {
 }
 
 /* -- Shared bits ----------------------------------------------------------- */
+
+/** A 3D render from public/products/tetrobot-renders/, with its alt text from the shop catalog. */
+const shape = (name: string) => {
+  const src = `/products/tetrobot-renders/${name}.jpg`
+  return { src, alt: imageAlt[src] }
+}
 
 const IMG = {
   kit: { src: '/products/tetrobot-lock/kit-parts.jpg', alt: 'Tetrobot Kit V1.0 parts laid out on the floor: the master box, two white-and-teal 2-DOF modules and the gripper tip' },
@@ -290,6 +296,20 @@ export const docs: readonly Doc[] = [
               { title: 'Two-wheeled rover', body: 'A rover on coaxial wheel tips.', to: '/build/two-wheel-rover', ...IMG.crawler },
               { title: 'Wheeled rover with a gripper arm', body: 'The rover with a gripper arm.', to: '/build/two-wheel-rover', ...IMG.line },
               { title: 'Adjustable desk lamp', body: 'A tall build with the camera + light tip on top.', to: '/build/desk-lamp', ...IMG.towerHead },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'shapes',
+        label: 'Shapes',
+        blocks: [
+          { p: 'More shapes the same parts can make. These are 3D renders of TETROBOT V1 parts.' },
+          {
+            cards: [
+              { title: 'Rover with a gripper', body: 'Four wheel tips to drive, a module and gripper at the front to pick things up.', ...shape('mecanum-rover-front') },
+              { title: 'Cross rover', body: 'A wheel tip on each side of the master box: the smallest robot that drives.', ...shape('mecanum-omni-cross') },
+              { title: 'Dual-arm work cell', body: 'Two arms with grippers working side by side over a tray.', ...shape('dual-arm-cell') },
             ],
           },
         ],

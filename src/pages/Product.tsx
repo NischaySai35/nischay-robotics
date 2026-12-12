@@ -13,7 +13,7 @@ import {
 import { TrustStrip } from '@/pages/Shop'
 import { Link } from '@/components/ui/Link'
 import { Button, Reveal } from '@/components/ui/primitives'
-import { categories, deliveryLine, freeShippingLine, inr, listed, store } from '@/content/catalog'
+import { categories, deliveryLine, freeShippingLine, imageAltFor, inr, listed, store } from '@/content/catalog'
 import type { CatalogItem } from '@/content/catalog'
 import { contact, links, seo } from '@/content/site'
 import { breadcrumbJsonLd, productJsonLd } from '@/content/structuredData'
@@ -41,7 +41,7 @@ function Gallery({ item }: { item: CatalogItem }) {
   return (
     <div>
       <div className="glass bg-ink aspect-[4/3] overflow-hidden">
-        {src && <img src={src} alt={item.name} className="relative z-0 h-full w-full object-cover" />}
+        {src && <img src={src} alt={imageAltFor(item, src, i)} className="relative z-0 h-full w-full object-cover" />}
       </div>
       {item.images.length > 1 && (
         <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
@@ -56,7 +56,7 @@ function Gallery({ item }: { item: CatalogItem }) {
                 n === i ? 'border-gold' : 'border-transparent opacity-70 hover:opacity-100'
               }`}
             >
-              <img src={img} alt={`${item.name}, photo ${n + 1}`} loading="lazy" className="h-full w-full object-cover" />
+              <img src={img} alt={imageAltFor(item, img, n)} loading="lazy" className="h-full w-full object-cover" />
             </button>
           ))}
         </div>
