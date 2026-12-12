@@ -25,6 +25,7 @@
    ========================================================================= */
 
 import { findProduct, imageAlt } from './catalog.ts'
+import { renderSrc } from './renders.ts'
 import { contact, links, videos } from './site.ts'
 
 /* -- Canonical facts --------------------------------------------------------
@@ -133,7 +134,7 @@ export type Doc = {
 
 /** A 3D render from public/products/tetrobot-renders/, with its alt text from the shop catalog. */
 const shape = (name: string) => {
-  const src = `/products/tetrobot-renders/${name}.jpg`
+  const src = renderSrc(`${name}.jpg`)
   return { src, alt: imageAlt[src] }
 }
 

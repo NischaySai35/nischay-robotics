@@ -21,6 +21,7 @@
    ========================================================================= */
 
 import { products as moduleProducts } from './site.ts'
+import { renderSrc } from './renders.ts'
 
 /* -- Store policies ---------------------------------------------------------
    Shown on every product page and on the policy pages, AND sent to Google as
@@ -142,28 +143,28 @@ export type CatalogItem = {
    Each render has its own alt text here; any image not listed falls back to
    "<product name>, photo N".                                                */
 
-const R = '/products/tetrobot-renders/'
+const r = renderSrc
 export const imageAlt: Readonly<Record<string, string>> = {
-  [R + 'kit-large-box.jpg']: 'Tetrobot Kit V1.0 Large box, open: the master box, modules, two wheel tips, the gripper and the camera & light tip, each in its own foam slot',
-  [R + 'kit-large-box-top.jpg']: 'Tetrobot Kit V1.0 Large box seen from above, with every part in its foam slot',
-  [R + 'kit-layout.jpg']: 'Tetrobot Kit V1.0 Large parts standing on their own: two cylinder modules, the cuboid module, a wheel tip, the gripper and the camera & light tip',
-  [R + 'kit-layout-top.jpg']: 'Tetrobot Kit V1.0 Large parts laid out, seen from above',
-  [R + 'kit-small-box.jpg']: 'Tetrobot Kit V1.0 Small box, open: the master box, two cylinder modules and the gripper in foam slots',
-  [R + 'kit-small-box-top.jpg']: 'Tetrobot Kit V1.0 Small box seen from above, with its four parts in foam slots',
-  [R + 'mecanum-rover-front.jpg']: 'TETROBOT rover on four wheel tips, with a gripper on the end of a module at the front',
-  [R + 'mecanum-rover-top.jpg']: 'TETROBOT four-wheeled rover with a gripper, seen from above',
-  [R + 'mecanum-omni-cross.jpg']: 'TETROBOT master box with a wheel tip on each of its four sides, making a cross-shaped rover',
-  [R + 'mecanum-rover-side.jpg']: 'TETROBOT four-wheeled rover with the camera & light tip at the front, its light on',
-  [R + 'parts/wheel-tip-mecanum-front.jpg']: 'Tetrobot V1.0 wheel tip on its own: a white body with a black mecanum wheel, seen from the wheel side',
-  [R + 'parts/wheel-tip-mecanum-side.jpg']: 'Tetrobot V1.0 wheel tip on its own, from the side, showing the angled rollers of the mecanum wheel and the teal connector ring',
-  [R + 'parts/camera-light-tip-front.jpg']: 'Tetrobot V1.0 camera & light tip on its own: a round white tip with the camera and a 4 × 4 grid of LEDs on top',
-  [R + 'parts/camera-light-tip-top.jpg']: 'Tetrobot V1.0 camera & light tip seen from above: the camera lens beside a 4 × 4 grid of LEDs',
-  [R + 'parts/gripper-tip-front.jpg']: 'Tetrobot V1.0 gripper tip on its own: a white cylinder with two gripper fingers on top',
-  [R + 'parts/gripper-tip-side.jpg']: 'Tetrobot V1.0 gripper tip on its own, from the side, with the teal connector ring at its base',
-  [R + 'parts/cylinder-module.jpg']: 'Tetrobot V1.0 cylinder module on its own: a white 2-DOF module with a teal connector face on top',
-  [R + 'parts/cuboid-module.jpg']: 'Tetrobot V1.0 cuboid module on its own, with teal connector faces on its sides',
-  [R + 'parts/master-box.jpg']: 'Tetrobot V1.0 master box on its own: a white cube with teal connector faces and its status lights',
-  [R + 'dual-arm-cell.jpg']: 'Two TETROBOT robot arms with grippers working side by side over a tray of parts',
+  [r('kit-large-box.jpg')]: 'Tetrobot Kit V1.0 Large box, open: the master box, modules, two wheel tips, the gripper and the camera & light tip, each in its own foam slot',
+  [r('kit-large-box-top.jpg')]: 'Tetrobot Kit V1.0 Large box seen from above, with every part in its foam slot',
+  [r('kit-layout.jpg')]: 'Tetrobot Kit V1.0 Large parts standing on their own: two cylinder modules, the cuboid module, a wheel tip, the gripper and the camera & light tip',
+  [r('kit-layout-top.jpg')]: 'Tetrobot Kit V1.0 Large parts laid out, seen from above',
+  [r('kit-small-box.jpg')]: 'Tetrobot Kit V1.0 Small box, open: the master box, two cylinder modules and the gripper in foam slots',
+  [r('kit-small-box-top.jpg')]: 'Tetrobot Kit V1.0 Small box seen from above, with its four parts in foam slots',
+  [r('mecanum-rover-front.jpg')]: 'TETROBOT rover on four wheel tips, with a gripper on the end of a module at the front',
+  [r('mecanum-rover-top.jpg')]: 'TETROBOT four-wheeled rover with a gripper, seen from above',
+  [r('mecanum-omni-cross.jpg')]: 'TETROBOT master box with a wheel tip on each of its four sides, making a cross-shaped rover',
+  [r('mecanum-rover-side.jpg')]: 'TETROBOT four-wheeled rover with the camera & light tip at the front, its light on',
+  [r('parts/wheel-tip-mecanum-front.jpg')]: 'Tetrobot V1.0 wheel tip on its own: a white body with a black mecanum wheel, seen from the wheel side',
+  [r('parts/wheel-tip-mecanum-side.jpg')]: 'Tetrobot V1.0 wheel tip on its own, from the side, showing the angled rollers of the mecanum wheel and the teal connector ring',
+  [r('parts/camera-light-tip-front.jpg')]: 'Tetrobot V1.0 camera & light tip on its own: a round white tip with the camera and a 4 × 4 grid of LEDs on top',
+  [r('parts/camera-light-tip-top.jpg')]: 'Tetrobot V1.0 camera & light tip seen from above: the camera lens beside a 4 × 4 grid of LEDs',
+  [r('parts/gripper-tip-front.jpg')]: 'Tetrobot V1.0 gripper tip on its own: a white cylinder with two gripper fingers on top',
+  [r('parts/gripper-tip-side.jpg')]: 'Tetrobot V1.0 gripper tip on its own, from the side, with the teal connector ring at its base',
+  [r('parts/cylinder-module.jpg')]: 'Tetrobot V1.0 cylinder module on its own: a white 2-DOF module with a teal connector face on top',
+  [r('parts/cuboid-module.jpg')]: 'Tetrobot V1.0 cuboid module on its own, with teal connector faces on its sides',
+  [r('parts/master-box.jpg')]: 'Tetrobot V1.0 master box on its own: a white cube with teal connector faces and its status lights',
+  [r('dual-arm-cell.jpg')]: 'Two TETROBOT robot arms with grippers working side by side over a tray of parts',
 }
 
 export const imageAltFor = (item: Pick<CatalogItem, 'name'>, src: string, n: number) =>
@@ -202,8 +203,9 @@ export const catalog: readonly CatalogItem[] = [
      Two kits: Large (the main one, slug tetrobot-kit-v1) and Small.
      PRICING RULE: parts bought one by one cost ~10% more than the kit they
      come in (the master box isn't sold alone, so it isn't even counted):
-       Small: 2 modules + gripper            = 37,497 vs 33,999 (+10%)
-       Large: 3 modules + 2 wheels + gripper + camera = 65,993 vs 59,999 (+10%)
+       Small: 2 cylinder + gripper                          = 37,497 vs 33,999 (+10%)
+       Large: 2 cylinder + cuboid + 2 wheels + gripper + camera = 67,993 vs 59,999 (+13%)
+     Cylinder module 16,999; cuboid = cylinder + 2,000 (user, 2026-12-12).
      Prices end in 999 or 499. Re-check both sums when any price changes.     */
   {
     slug: 'tetrobot-kit-v1',
@@ -217,15 +219,15 @@ export const catalog: readonly CatalogItem[] = [
     checkout: { type: 'whatsapp' },
     images: [
       '/products/tetrobot-lock/arm-gripper.jpg',
-      R + 'kit-large-box.jpg',
-      R + 'kit-layout.jpg',
+      r('kit-large-box.jpg'),
+      r('kit-layout.jpg'),
       '/products/tetrobot-lock/kit-parts.jpg',
       '/products/tetrobot-lock/walker.jpg',
       '/products/tetrobot-lock/line.jpg',
       '/products/tetrobot-lock/arm-reach.jpg',
-      R + 'kit-large-box-top.jpg',
-      R + 'kit-layout-top.jpg',
-      R + 'parts/master-box.jpg',
+      r('kit-large-box-top.jpg'),
+      r('kit-layout-top.jpg'),
+      r('parts/master-box.jpg'),
     ],
     short: 'TETROBOT, Lego for real robots, all in one box: a master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip that join by hand into any shape — an arm, a rover, a walker, a desk lamp — controlled from your browser.',
     description: [
@@ -283,12 +285,12 @@ export const catalog: readonly CatalogItem[] = [
     checkout: { type: 'whatsapp' },
     images: [
       '/products/tetrobot-lock/kit-parts.jpg',
-      R + 'kit-small-box.jpg',
-      R + 'kit-small-box-top.jpg',
+      r('kit-small-box.jpg'),
+      r('kit-small-box-top.jpg'),
       '/products/tetrobot-lock/arm-gripper.jpg',
       '/products/tetrobot-lock/walker.jpg',
       '/products/tetrobot-lock/arm-reach.jpg',
-      R + 'parts/master-box.jpg',
+      r('parts/master-box.jpg'),
     ],
     short: 'The starter TETROBOT: a master box, two cylinder modules and a gripper that join by hand into an arm, a walker or a shape of your own — controlled from your browser.',
     description: [
@@ -327,31 +329,62 @@ export const catalog: readonly CatalogItem[] = [
     countryOfOrigin: 'India',
   },
   {
+    // Kept the original slug (/shop/tetrobot-v1-module) so existing links still work.
     slug: 'tetrobot-v1-module',
-    name: 'Tetrobot V1.0 Module — 2-DOF',
+    name: 'Tetrobot V1.0 Cylinder Module — 2-DOF, 2 Connectors',
     brand: 'Nischay Robotics',
     category: 'modules',
     sku: 'NR-TB-V1-MOD',
     price: 16999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
-    images: ['/products/tetrobot-lock/module-single.jpg', R + 'parts/cylinder-module.jpg', R + 'parts/cuboid-module.jpg'],
-    short: 'An extra 2-DOF module (twist + bend, two ST3215 servos) for your Tetrobot Kit V1.0 — more reach, more legs, bigger shapes.',
+    images: ['/products/tetrobot-lock/module-single.jpg', r('parts/cylinder-module.jpg')],
+    short: 'An extra cylinder module: 2-DOF (twist + bend, two ST3215 servos) with 2 connector faces — more reach, more legs, taller shapes.',
     description: [
-      'Each module adds two degrees of freedom — twist and bend, from two ST3215 serial bus servos — to your robot. Join it by hand onto the master box, another module or a tool tip to make a longer arm, more legs or a taller tower, and take it off again just as easily.',
-      'Buy as many as your build needs. Every V1.0 module fits every other V1.0 part.',
+      'The cylinder module adds two degrees of freedom — twist and bend, from two ST3215 serial bus servos — to your robot. It has two connector faces, so it joins into a chain: onto the master box, another module or a tool tip. Use it to make a longer arm, more legs or a taller tower, and take it off again just as easily.',
+      'Buy as many as your build needs. Every V1.0 module fits every other V1.0 part. Need a part that branches out to the side? See the cuboid module, with four connector faces.',
     ],
-    highlights: ['2 degrees of freedom — twist and bend', 'Joins the master box, other modules and tool tips by hand', 'Power and signal pass through the connector', 'Add as many as you like'],
+    highlights: ['2 degrees of freedom — twist and bend', '2 connector faces: builds chains, arms and legs', 'Joins the master box, other modules and tool tips by hand', 'Power and signal pass through the connector'],
     specs: [
       ['Version', 'Tetrobot V1.0'],
+      ['Type', 'Cylinder module'],
       ['Degrees of freedom', '2 — twist and bend'],
       ['Servos', '2 × ST3215 serial bus servos'],
+      ['Connector faces', '2'],
       ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
       ['Needs', 'Tetrobot Kit V1.0 (the master box powers and controls it)'],
     ],
-    inBox: ['1 × Tetrobot V1.0 module (2-DOF)'],
+    inBox: ['1 × Tetrobot V1.0 cylinder module (2-DOF)'],
     countryOfOrigin: 'India',
     featured: true,
+  },
+  {
+    slug: 'tetrobot-v1-cuboid-module',
+    name: 'Tetrobot V1.0 Cuboid Module — 2-DOF, 4 Connectors',
+    brand: 'Nischay Robotics',
+    category: 'modules',
+    sku: 'NR-TB-V1-MOD-C',
+    price: 18999,
+    availability: 'in_stock',
+    checkout: { type: 'whatsapp' },
+    images: [r('parts/cuboid-module.jpg')],
+    short: 'An extra cuboid module: 2-DOF (twist + bend, two ST3215 servos) with 4 connector faces, so parts join on any of its 4 sides — for shapes that branch out.',
+    description: [
+      'The cuboid module adds two degrees of freedom — twist and bend, from two ST3215 serial bus servos — and four connector faces. Parts can join on any of its four sides, so one module can carry a leg on each side, a pair of wheels or a second arm: shapes that branch out instead of just growing longer.',
+      'It joins by hand onto the master box, other modules and tool tips, and every V1.0 module fits every other V1.0 part.',
+    ],
+    highlights: ['2 degrees of freedom — twist and bend', '4 connector faces: parts join on any of its 4 sides', 'Builds shapes that branch out — legs, wheels, extra arms', 'Power and signal pass through the connector'],
+    specs: [
+      ['Version', 'Tetrobot V1.0'],
+      ['Type', 'Cuboid module'],
+      ['Degrees of freedom', '2 — twist and bend'],
+      ['Servos', '2 × ST3215 serial bus servos'],
+      ['Connector faces', '4, one on each side'],
+      ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
+      ['Needs', 'Tetrobot Kit V1.0 (the master box powers and controls it)'],
+    ],
+    inBox: ['1 × Tetrobot V1.0 cuboid module (2-DOF)'],
+    countryOfOrigin: 'India',
   },
   {
     slug: 'tetrobot-v1-wheel-tip',
@@ -364,11 +397,11 @@ export const catalog: readonly CatalogItem[] = [
     checkout: { type: 'whatsapp' },
     // No real photo of the tip on its own yet: renders of the tip first, then builds that use it.
     images: [
-      R + 'parts/wheel-tip-mecanum-front.jpg',
-      R + 'parts/wheel-tip-mecanum-side.jpg',
-      R + 'mecanum-rover-front.jpg',
-      R + 'mecanum-omni-cross.jpg',
-      R + 'mecanum-rover-top.jpg',
+      r('parts/wheel-tip-mecanum-front.jpg'),
+      r('parts/wheel-tip-mecanum-side.jpg'),
+      r('mecanum-rover-front.jpg'),
+      r('mecanum-omni-cross.jpg'),
+      r('mecanum-rover-top.jpg'),
     ],
     short: 'A motor-driven mecanum wheel that joins your robot so it can drive — make a car, a rover, or anything that rolls.',
     description: [
@@ -389,7 +422,7 @@ export const catalog: readonly CatalogItem[] = [
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     // No real photo of the tip on its own yet: renders of the tip first, then a build that uses it.
-    images: [R + 'parts/camera-light-tip-front.jpg', R + 'parts/camera-light-tip-top.jpg', R + 'mecanum-rover-side.jpg'],
+    images: [r('parts/camera-light-tip-front.jpg'), r('parts/camera-light-tip-top.jpg'), r('mecanum-rover-side.jpg')],
     short: 'An ESP32-CAM camera and an LED light in one tip: your robot can see, and it also works as a desk light.',
     description: [
       'The camera & light tip joins the end of your robot like any other part. It carries an ESP32-CAM camera and an LED light, so the robot can see where it points and light it up.',
@@ -409,7 +442,7 @@ export const catalog: readonly CatalogItem[] = [
     price: 3499,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
-    images: [R + 'parts/gripper-tip-front.jpg', R + 'parts/gripper-tip-side.jpg'],
+    images: [r('parts/gripper-tip-front.jpg'), r('parts/gripper-tip-side.jpg')],
     short: 'A gripper that joins the end of your robot so it can pick things up — turn any chain of modules into an arm.',
     description: [
       'The gripper tip joins the end of your robot like any other part, taking power and signal through the connector. Put it on the end of a chain of modules and the build becomes a robot arm that picks things up.',

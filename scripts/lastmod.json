@@ -88,11 +88,11 @@
     "date": "2026-12-03"
   },
   "/shop": {
-    "hash": "0e37a67300767be5",
+    "hash": "a8a6645f501ed450",
     "date": "2026-12-12"
   },
   "/shop/custom-tool-tips": {
-    "hash": "6c23450e93a32240",
+    "hash": "eb49f23a67ec0c15",
     "date": "2026-12-12"
   },
   "/shop/feetech-st3215-servo-12v-30kg": {
@@ -128,7 +128,7 @@
     "date": "2026-12-12"
   },
   "/shop/tetrobot-kit-v1": {
-    "hash": "72cdc54dcf272c71",
+    "hash": "6aee71bdac5c2199",
     "date": "2026-12-12"
   },
   "/shop/tetrobot-kit-v1-small": {
@@ -136,23 +136,27 @@
     "date": "2026-12-12"
   },
   "/shop/tetrobot-module": {
-    "hash": "40fd46b2cb360495",
+    "hash": "e7e32ac373dbca85",
     "date": "2026-12-12"
   },
   "/shop/tetrobot-v1-camera-light-tip": {
-    "hash": "e84029279ce970ce",
+    "hash": "2d155dd2c1b0b6a7",
+    "date": "2026-12-12"
+  },
+  "/shop/tetrobot-v1-cuboid-module": {
+    "hash": "97f17892d794f270",
     "date": "2026-12-12"
   },
   "/shop/tetrobot-v1-gripper-tip": {
-    "hash": "2eafe5e73de549f0",
+    "hash": "87c15c6720ad8dda",
     "date": "2026-12-12"
   },
   "/shop/tetrobot-v1-module": {
-    "hash": "6fe5a6c3ac56c0d6",
+    "hash": "2e2cec742b159037",
     "date": "2026-12-12"
   },
   "/shop/tetrobot-v1-wheel-tip": {
-    "hash": "2fc0d7e3eb88fb8f",
+    "hash": "960075c5a89346e3",
     "date": "2026-12-12"
   },
   "/software": {
@@ -160,7 +164,7 @@
     "date": "2026-12-03"
   },
   "/tetrobot": {
-    "hash": "1f21eb81763df502",
+    "hash": "0ef53f9d2f92cdf9",
     "date": "2026-12-12"
   },
   "/use-cases": {

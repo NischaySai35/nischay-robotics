@@ -114,10 +114,13 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Product photos get re-rendered under the same name, so browsers check for a
+# new copy on every visit (an unchanged file is a tiny 304). Renders already
+# replaced are also versioned in src/content/catalog.ts (`rerenders`).
 [[headers]]
   for = "/products/*"
   [headers.values]
-    Cache-Control = "public, max-age=604800, must-revalidate"
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/visuals/*"
