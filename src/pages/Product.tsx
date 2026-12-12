@@ -10,10 +10,11 @@ import {
   Stars,
   StockBadge,
 } from '@/components/shop/ShopParts'
+import { ProductGallery } from '@/components/shop/ProductGallery'
 import { TrustStrip } from '@/pages/Shop'
 import { Link } from '@/components/ui/Link'
 import { Button, Reveal } from '@/components/ui/primitives'
-import { categories, deliveryLine, freeShippingLine, imageAltFor, inr, listed, store } from '@/content/catalog'
+import { categories, deliveryLine, freeShippingLine, inr, listed, store } from '@/content/catalog'
 import type { CatalogItem } from '@/content/catalog'
 import { contact, links, seo } from '@/content/site'
 import { breadcrumbJsonLd, productJsonLd } from '@/content/structuredData'
@@ -31,38 +32,6 @@ const whatsappOrder = (p: CatalogItem) => {
   if (p.anyColour) lines.push('Colour: ')
   lines.push('Delivery pin code: ', `${seo.url}/shop/${p.slug}`)
   return `${links.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`
-}
-
-/* -- Gallery --------------------------------------------------------------- */
-
-function Gallery({ item }: { item: CatalogItem }) {
-  const [i, setI] = useState(0)
-  const src = item.images[i] ?? item.images[0]
-  return (
-    <div>
-      <div className="glass bg-ink aspect-[4/3] overflow-hidden">
-        {src && <img src={src} alt={imageAltFor(item, src, i)} className="relative z-0 h-full w-full object-cover" />}
-      </div>
-      {item.images.length > 1 && (
-        <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
-          {item.images.map((img, n) => (
-            <button
-              key={img}
-              type="button"
-              onClick={() => setI(n)}
-              aria-label={`Photo ${n + 1}`}
-              aria-current={n === i ? 'true' : undefined}
-              className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-colors sm:h-20 sm:w-20 ${
-                n === i ? 'border-gold' : 'border-transparent opacity-70 hover:opacity-100'
-              }`}
-            >
-              <img src={img} alt={imageAltFor(item, img, n)} loading="lazy" className="h-full w-full object-cover" />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
 }
 
 /* -- Buy box --------------------------------------------------------------- */
@@ -328,8 +297,8 @@ export function ProductPage({ item }: { item: CatalogItem }) {
         </nav>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <Reveal>
-            <Gallery item={item} />
+          <Reveal className="min-w-0">
+            <ProductGallery item={item} />
           </Reveal>
 
           <Reveal delay={0.05}>

@@ -488,6 +488,13 @@
   }
 }
 
+/* Product gallery: the active dot fills while the photo waits to move on. */
+@keyframes nr-fill {
+  to {
+    width: 100%;
+  }
+}
+
 @keyframes bob {
   0%,
   100% {

@@ -108,7 +108,11 @@ export type CatalogItem = {
   mrp?: number
   availability: Availability
   checkout: Checkout
-  /** First image is the main one. At least 800px wide, plain background. */
+  /**
+   * First image is the main one (card + Google): a real photo when there is
+   * one, a render only if there isn't. Then 2nd–3rd: the best renders, then
+   * the other real photos, then the remaining renders. At least 800px wide.
+   */
   images: readonly string[]
   /** One sentence. Shown on cards and in Google results. */
   short: string
@@ -133,8 +137,8 @@ export type CatalogItem = {
 /* -- The catalog ----------------------------------------------------------- */
 
 /* -- Rendered product images ------------------------------------------------
-   3D renders, shown after the real photos in a product's gallery (the real
-   photo stays first, so it is the card image and the one Google uses).
+   3D renders. A real photo stays first (it is the card image and the one
+   Google uses); the best renders come 2nd and 3rd, the rest at the end.
    Each render has its own alt text here; any image not listed falls back to
    "<product name>, photo N".                                                */
 
@@ -199,13 +203,13 @@ export const catalog: readonly CatalogItem[] = [
     checkout: { type: 'whatsapp' },
     images: [
       '/products/tetrobot-lock/arm-gripper.jpg',
+      R + 'kit-large-box.jpg',
+      R + 'kit-layout.jpg',
       '/products/tetrobot-lock/kit-parts.jpg',
       '/products/tetrobot-lock/walker.jpg',
       '/products/tetrobot-lock/line.jpg',
       '/products/tetrobot-lock/arm-reach.jpg',
-      R + 'kit-large-box.jpg',
       R + 'kit-large-box-top.jpg',
-      R + 'kit-layout.jpg',
       R + 'kit-layout-top.jpg',
     ],
     short: 'TETROBOT, Lego for real robots, all in one box: a master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip that join by hand into any shape — an arm, a rover, a walker, a desk lamp — controlled from your browser.',
@@ -264,11 +268,11 @@ export const catalog: readonly CatalogItem[] = [
     checkout: { type: 'whatsapp' },
     images: [
       '/products/tetrobot-lock/kit-parts.jpg',
+      R + 'kit-small-box.jpg',
+      R + 'kit-small-box-top.jpg',
       '/products/tetrobot-lock/arm-gripper.jpg',
       '/products/tetrobot-lock/walker.jpg',
       '/products/tetrobot-lock/arm-reach.jpg',
-      R + 'kit-small-box.jpg',
-      R + 'kit-small-box-top.jpg',
     ],
     short: 'The starter TETROBOT: a master box, two cylinder modules and a gripper that join by hand into an arm, a walker or a shape of your own — controlled from your browser.',
     description: [
@@ -344,10 +348,10 @@ export const catalog: readonly CatalogItem[] = [
     checkout: { type: 'whatsapp' },
     images: [
       '/products/tetrobot-lock/crawler.jpg',
-      '/products/tetrobot-lock/line.jpg',
       R + 'mecanum-rover-front.jpg',
-      R + 'mecanum-rover-top.jpg',
       R + 'mecanum-omni-cross.jpg',
+      '/products/tetrobot-lock/line.jpg',
+      R + 'mecanum-rover-top.jpg',
     ],
     short: 'A motor-driven wheel that locks onto your robot so it can drive — make a car, a rover, or anything that rolls.',
     description: [
@@ -367,7 +371,7 @@ export const catalog: readonly CatalogItem[] = [
     price: 1999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
-    images: ['/products/tetrobot-lock/tower-head.jpg', '/products/tetrobot-lock/arm-reach.jpg', R + 'mecanum-rover-side.jpg'],
+    images: ['/products/tetrobot-lock/tower-head.jpg', R + 'mecanum-rover-side.jpg', '/products/tetrobot-lock/arm-reach.jpg'],
     short: 'An ESP32-CAM camera and an LED light in one tip: your robot can see, and it also works as a desk light.',
     description: [
       'The camera & light tip joins the end of your robot like any other part. It carries an ESP32-CAM camera and an LED light, so the robot can see where it points and light it up.',
