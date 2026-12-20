@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from '@/components/ui/Link'
 import { LogoMark } from '@/components/ui/Logo'
 import { ChannelIconView, DiscordIcon } from '@/components/ui/SocialIcons'
-import { inr, listed, productPath } from '@/content/catalog'
+import { listed, priceText, productPath } from '@/content/catalog'
 import { publishedDocs } from '@/content/docs'
 import { policies } from '@/content/policies'
 import { channels, company, contact, links } from '@/content/site'
@@ -93,7 +93,7 @@ export function Footer() {
                 <li key={p.slug}>
                   <Link to={productPath(p)} className={linkCls}>
                     {p.name}
-                    <span className="text-chalk/35"> · {p.price ? inr(p.price) : p.availability === 'preorder' ? 'pre-order' : 'on request'}</span>
+                    <span className="text-chalk/35"> · {priceText(p) ?? (p.availability === 'preorder' ? 'pre-order' : 'on request')}</span>
                   </Link>
                 </li>
               ))}

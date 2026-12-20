@@ -64,8 +64,8 @@
     "date": "2026-12-03"
   },
   "/policies/returns": {
-    "hash": "bc7ccf62df718c6f",
-    "date": "2026-12-03"
+    "hash": "362aacd41725be36",
+    "date": "2026-12-20"
   },
   "/policies/seller": {
     "hash": "3699cc96b7e14eab",
@@ -88,76 +88,76 @@
     "date": "2026-12-03"
   },
   "/shop": {
-    "hash": "4e51f35984ffcaf6",
+    "hash": "33abbf4807a41afe",
     "date": "2026-12-20"
   },
   "/shop/custom-tool-tips": {
-    "hash": "eb49f23a67ec0c15",
-    "date": "2026-12-12"
+    "hash": "19811f7cfe326106",
+    "date": "2026-12-20"
   },
   "/shop/feetech-st3215-servo-12v-30kg": {
-    "hash": "9cb6ca5babf15f20",
+    "hash": "f0ea19dbf4126dfe",
     "date": "2026-12-20"
   },
   "/shop/so101-diy-kit-follower": {
-    "hash": "34c169e428c982f2",
+    "hash": "d0ac20f89dca2813",
     "date": "2026-12-20"
   },
   "/shop/so101-diy-kit-leader-follower": {
-    "hash": "c15fd7fe7a248710",
+    "hash": "13a3692c539b75dc",
     "date": "2026-12-20"
   },
   "/shop/so101-follower-arm": {
-    "hash": "22d03d5701fff3c0",
+    "hash": "580b3512877f7a97",
     "date": "2026-12-20"
   },
   "/shop/so101-leader-follower-kit": {
-    "hash": "cff6a1d6f5c91ca5",
+    "hash": "28f5360f4c4d643c",
     "date": "2026-12-20"
   },
   "/shop/so101-printed-parts-leader-follower": {
-    "hash": "b3be287fa328d19d",
+    "hash": "b49a0ff58fdec99b",
     "date": "2026-12-20"
   },
   "/shop/so101-printed-parts-single-arm": {
-    "hash": "51d74b3658408d73",
+    "hash": "2f3b291dd138ce0d",
     "date": "2026-12-20"
   },
   "/shop/tetrobot-kit": {
-    "hash": "16117ac0b9f35ac1",
-    "date": "2026-12-12"
+    "hash": "371ef91427b2a9af",
+    "date": "2026-12-20"
   },
   "/shop/tetrobot-kit-v1": {
-    "hash": "6aee71bdac5c2199",
-    "date": "2026-12-12"
+    "hash": "29351e43842243d4",
+    "date": "2026-12-20"
   },
   "/shop/tetrobot-kit-v1-small": {
-    "hash": "0ab44c4af160945f",
-    "date": "2026-12-12"
+    "hash": "db2a98380480dcb5",
+    "date": "2026-12-20"
   },
   "/shop/tetrobot-module": {
-    "hash": "e7e32ac373dbca85",
-    "date": "2026-12-12"
+    "hash": "6289da9e1f394f8c",
+    "date": "2026-12-20"
   },
   "/shop/tetrobot-v1-camera-light-tip": {
-    "hash": "2d155dd2c1b0b6a7",
-    "date": "2026-12-12"
+    "hash": "5bc752131b84b86a",
+    "date": "2026-12-20"
   },
   "/shop/tetrobot-v1-cuboid-module": {
-    "hash": "97f17892d794f270",
-    "date": "2026-12-12"
+    "hash": "5c71c83071186fca",
+    "date": "2026-12-20"
   },
   "/shop/tetrobot-v1-gripper-tip": {
-    "hash": "87c15c6720ad8dda",
-    "date": "2026-12-12"
+    "hash": "657884210ad397eb",
+    "date": "2026-12-20"
   },
   "/shop/tetrobot-v1-module": {
-    "hash": "2e2cec742b159037",
-    "date": "2026-12-12"
+    "hash": "9bec37639f56b12f",
+    "date": "2026-12-20"
   },
   "/shop/tetrobot-v1-wheel-tip": {
-    "hash": "960075c5a89346e3",
-    "date": "2026-12-12"
+    "hash": "54435bfcd0ead6a6",
+    "date": "2026-12-20"
   },
   "/software": {
     "hash": "0c9b1f5a5be4fefc",

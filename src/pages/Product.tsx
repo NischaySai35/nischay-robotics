@@ -14,8 +14,8 @@ import { ProductGallery } from '@/components/shop/ProductGallery'
 import { TrustStrip } from '@/pages/Shop'
 import { Link } from '@/components/ui/Link'
 import { Button, Reveal } from '@/components/ui/primitives'
-import { categories, deliveryLine, freeShippingLine, inr, listed, store } from '@/content/catalog'
-import type { CatalogItem } from '@/content/catalog'
+import { categories, deliveryLine, freeShippingLine, inr, listed, priceText, store } from '@/content/catalog'
+import type { CatalogItem, Variant } from '@/content/catalog'
 import { contact, links, seo } from '@/content/site'
 import { breadcrumbJsonLd, productJsonLd } from '@/content/structuredData'
 import { useJsonLd, usePageMeta } from '@/lib/head'
@@ -24,11 +24,12 @@ import { REVIEW_LIMITS, submitReview, summarise, useApprovedReviews } from '@/li
 import { useWaitlist } from '@/lib/waitlistContext'
 
 /** Prefilled WhatsApp message with everything needed to quote or dispatch. */
-const whatsappOrder = (p: CatalogItem) => {
+const whatsappOrder = (p: CatalogItem, v?: Variant) => {
+  const what = v ? `${p.name} — ${v.label} version (${v.sku}) — ${inr(v.price)}` : `${p.name} (${p.sku})${p.price ? ` — ${inr(p.price)}` : ''}`
   const lines =
     p.availability === 'made_to_order'
       ? [`Hi, I'd like a quote for: ${p.name}`, 'What it should hold / do: ', 'Robot it fits: ']
-      : [`Hi, I'd like to order: ${p.name} (${p.sku})${p.price ? ` — ${inr(p.price)}` : ''}`, 'Quantity: 1']
+      : [`Hi, I'd like to order: ${what}`, 'Quantity: 1']
   if (p.anyColour) lines.push('Colour: ')
   lines.push('Delivery pin code: ', `${seo.url}/shop/${p.slug}`)
   return `${links.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`
@@ -36,11 +37,11 @@ const whatsappOrder = (p: CatalogItem) => {
 
 /* -- Buy box --------------------------------------------------------------- */
 
-function BuyActions({ item }: { item: CatalogItem }) {
+function BuyActions({ item, variant }: { item: CatalogItem; variant?: Variant }) {
   const join = useWaitlist()
   const c = item.checkout
   const ask = (
-    <Button variant="glass" href={whatsappOrder(item)} external className="w-full sm:w-auto">
+    <Button variant="glass" href={whatsappOrder(item, variant)} external className="w-full sm:w-auto">
       Ask on WhatsApp
     </Button>
   )
@@ -51,7 +52,7 @@ function BuyActions({ item }: { item: CatalogItem }) {
         <Button disabled className="w-full sm:w-auto">
           Out of stock
         </Button>
-        <Button variant="glass" href={whatsappOrder(item)} external className="w-full sm:w-auto">
+        <Button variant="glass" href={whatsappOrder(item, variant)} external className="w-full sm:w-auto">
           Ask when it's back
         </Button>
       </div>
@@ -71,14 +72,14 @@ function BuyActions({ item }: { item: CatalogItem }) {
         </Button>
       )}
       {c.type === 'whatsapp' && (
-        <Button href={whatsappOrder(item)} external className="w-full sm:w-auto">
+        <Button href={whatsappOrder(item, variant)} external className="w-full sm:w-auto">
           {item.availability === 'made_to_order' ? 'Get a quote on WhatsApp' : 'Order on WhatsApp'}
         </Button>
       )}
       {c.type === 'whatsapp' ? (
         <Button
           variant="glass"
-          href={`mailto:${contact.support}?subject=${encodeURIComponent(`Order: ${item.name} (${item.sku})`)}`}
+          href={`mailto:${contact.support}?subject=${encodeURIComponent(`Order: ${item.name}${variant ? ` — ${variant.label}` : ''} (${variant?.sku ?? item.sku})`)}`}
           className="w-full sm:w-auto"
         >
           Order by email
@@ -256,9 +257,23 @@ export function ProductPage({ item }: { item: CatalogItem }) {
   const summary = useMemo(() => (all ? summarise(all.filter((r) => r.product === item.slug)) : null), [all, item.slug])
   const category = categories[item.category]
 
+  // Which version is picked. Opens on the first (cheapest); kept per product so a new page starts over.
+  const [picked, setPicked] = useState({ slug: item.slug, i: 0 })
+  const vi = picked.slug === item.slug ? picked.i : 0
+  const variant = item.variants?.[vi]
+  /** The product as chosen: the picked version's price and SKU. */
+  const chosen: CatalogItem = variant ? { ...item, price: variant.price, sku: variant.sku } : item
+  const specs = variant
+    ? [
+        [item.variantLabel ?? 'Version', variant.label] as const,
+        ...item.specs.map((row) => variant.specs?.find(([k]) => k === row[0]) ?? row),
+      ]
+    : item.specs
+  const cost = priceText(item)
+
   usePageMeta({
-    title: `${item.name}${item.price ? ` — ${inr(item.price)}` : ''} | Nischay Robotics`,
-    description: `${item.short} ${item.price ? `${inr(item.price)}, ${store.priceNote.toLowerCase()}.` : ''} Ships from Bengaluru across India.`,
+    title: `${item.name}${cost ? ` — ${cost}` : ''} | Nischay Robotics`,
+    description: `${item.short} ${cost ? `${cost[0].toUpperCase()}${cost.slice(1)}, ${store.priceNote.toLowerCase()}.` : ''} Ships from Bengaluru across India.`,
     path: `/shop/${item.slug}`,
     image: item.images[0],
   })
@@ -311,8 +326,32 @@ export function ProductPage({ item }: { item: CatalogItem }) {
               <p className="text-chalk/65 mt-4 text-base leading-relaxed">{item.short}</p>
 
               <div className="border-chalk/10 mt-6 border-y py-5">
-                <Price item={item} large />
+                <Price item={chosen} large exact />
                 {item.price !== null && <p className="text-chalk/45 mt-1 text-[12px]">{store.priceNote}</p>}
+                {item.variants && variant && (
+                  <fieldset className="mt-4">
+                    <legend className="text-chalk/55 text-[13px]">
+                      {item.variantLabel ?? 'Version'}: <span className="text-chalk font-semibold">{variant.label}</span>
+                    </legend>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {item.variants.map((v, i) => (
+                        <button
+                          key={v.sku}
+                          type="button"
+                          aria-pressed={i === vi}
+                          onClick={() => setPicked({ slug: item.slug, i })}
+                          className={`min-w-[7.5rem] rounded-2xl border-2 px-4 py-2.5 text-left transition-colors ${
+                            i === vi ? 'border-gold bg-gold/15' : 'border-chalk/15 hover:border-chalk/40'
+                          }`}
+                        >
+                          <span className="block text-sm font-bold">{v.label}</span>
+                          <span className="text-chalk/65 block text-[13px]">{inr(v.price)}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-chalk/65 mt-2.5 text-[13px] leading-relaxed">{variant.note}</p>
+                  </fieldset>
+                )}
                 {item.anyColour && (
                   <p className="text-chalk/70 mt-3 text-[13px]">
                     <span className="font-semibold">Any colour</span> — tell us yours when you order.
@@ -320,12 +359,12 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                 )}
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <StockBadge item={item} />
-                  <span className="text-chalk/40 text-[12px]">SKU {item.sku}</span>
+                  <span className="text-chalk/40 text-[12px]">SKU {chosen.sku}</span>
                 </div>
               </div>
 
               <div className="mt-6">
-                <BuyActions item={item} />
+                <BuyActions item={item} variant={variant} />
               </div>
 
               <ul className="text-chalk/60 mt-6 space-y-2 text-[13px]">
@@ -398,7 +437,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                 {[
                   ['Brand', item.brand],
                   ['Category', category.label],
-                  ...item.specs,
+                  ...specs,
                   ...(item.mpn ? [['Part number', item.mpn] as const] : []),
                   ['Country of origin', item.countryOfOrigin],
                 ].map(([k, v]) => (

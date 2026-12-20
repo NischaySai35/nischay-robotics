@@ -97,6 +97,13 @@ export const policies: readonly Policy[] = [
         ],
       },
       {
+        heading: 'Warranty on assembled SO-101 arms',
+        body: [
+          `Assembled SO-101 arms carry a ${store.armWarrantyMonths}-month warranty from the day of delivery, covering the servos and electronics. If one fails in normal use, tell us and we repair or replace it.`,
+          'The warranty does not cover drops, wrong voltage or wiring, modification, or wear on printed parts. DIY kits and loose parts are covered by the faulty-on-arrival rule above.',
+        ],
+      },
+      {
         heading: 'Refunds',
         body: [
           'Refunds go back to the original payment method within 7 business days of us receiving and checking the return.',

@@ -5,6 +5,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useInView } from 'motion/react'
 import { imageAltFor } from '@/content/catalog'
+import { NoPhoto } from '@/components/shop/ShopParts'
 import type { CatalogItem } from '@/content/catalog'
 import { useReducedMotion } from '@/hooks/useEnvironment'
 import { pauseScroll, resumeScroll } from '@/lib/scroll'
@@ -327,7 +328,12 @@ export function ProductGallery({ item }: { item: CatalogItem }) {
   }, [index])
 
   const src = item.images[index] ?? item.images[0]
-  if (!src) return <div className="glass bg-ink aspect-[4/3]" />
+  if (!src)
+    return (
+      <div className="glass bg-ink relative aspect-[4/3] overflow-hidden">
+        <NoPhoto item={item} large />
+      </div>
+    )
 
   return (
     <div>

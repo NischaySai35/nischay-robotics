@@ -12,7 +12,7 @@ import {
   products,
   videos,
 } from '@/content/site'
-import { availabilityLabel, categories, inr, listed, productPath } from '@/content/catalog'
+import { availabilityLabel, categories, listed, priceText, productPath } from '@/content/catalog'
 import { policies } from '@/content/policies'
 import { faq, publishedDocs } from '@/content/docs'
 import { navigate } from '@/lib/router'
@@ -55,7 +55,7 @@ function buildIndex(): Entry[] {
 
   for (const p of listed) {
     out.push({
-      title: `${p.name} — ${p.price ? inr(p.price) : availabilityLabel[p.availability]}`,
+      title: `${p.name} — ${priceText(p) ?? availabilityLabel[p.availability]}`,
       group: categories[p.category].label,
       keywords: `buy price cost order shop ${p.brand} ${p.short} ${p.sku}`,
       to: productPath(p),

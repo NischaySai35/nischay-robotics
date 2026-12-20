@@ -204,7 +204,7 @@ function ProductsMenu({ onPick }: { onPick: () => void }) {
                     <span className="text-chalk/50 mt-0.5 block truncate text-[12px]">{p.short}</span>
                   </span>
                   <span className={`shrink-0 text-[13px] ${p.price ? 'text-accent font-bold' : 'text-chalk/40 font-medium'}`}>
-                    {p.price ? inr(p.price) : p.availability === 'preorder' ? 'Pre-order' : 'On request'}
+                    {p.price ? `${p.variants ? 'From ' : ''}${inr(p.price)}` : p.availability === 'preorder' ? 'Pre-order' : 'On request'}
                   </span>
                 </Link>
               </li>

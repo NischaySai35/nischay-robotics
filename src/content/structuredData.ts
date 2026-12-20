@@ -59,10 +59,17 @@ export function productJsonLd(p: CatalogItem, siteUrl: string, summary?: ReviewS
 
   if (p.price !== null) {
     data.offers = {
-      '@type': 'Offer',
+      // Versions at different prices: Google wants the range, not one price.
+      ...(p.variants
+        ? {
+            '@type': 'AggregateOffer',
+            lowPrice: Math.min(...p.variants.map((v) => v.price)).toFixed(2),
+            highPrice: Math.max(...p.variants.map((v) => v.price)).toFixed(2),
+            offerCount: p.variants.length,
+          }
+        : { '@type': 'Offer', price: p.price.toFixed(2) }),
       url,
       priceCurrency: store.currency,
-      price: p.price.toFixed(2),
       availability: AVAILABILITY[p.availability],
       itemCondition: 'https://schema.org/NewCondition',
       seller: { '@type': 'Organization', name: 'Nischay Robotics' },

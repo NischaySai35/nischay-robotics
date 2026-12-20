@@ -564,7 +564,7 @@ export const seo = {
 
 export const announcement = {
   id: 'tetrobot-v1-2026-12',
-  text: 'Tetrobot Kit V1.0 in stock — build any shape · SO-101 robot arms from ₹24,499' as string | null,
+  text: 'Tetrobot Kit V1.0 in stock — build any shape · SO-101 robot arms from ₹32,999' as string | null,
   cta: 'Shop now',
   /** Where the button goes. `null` opens the waitlist form instead. */
   to: '/shop' as string | null,

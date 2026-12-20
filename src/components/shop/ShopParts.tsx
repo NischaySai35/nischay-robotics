@@ -82,7 +82,8 @@ export function StarInput({ value, onChange }: { value: number; onChange: (n: nu
 
 /* -- Price & stock --------------------------------------------------------- */
 
-export function Price({ item, large = false }: { item: CatalogItem; large?: boolean }) {
+/** `exact`: show the price as it is (a chosen version), without "From". */
+export function Price({ item, large = false, exact = false }: { item: CatalogItem; large?: boolean; exact?: boolean }) {
   if (item.price === null) {
     return (
       <span className={`text-chalk/50 ${large ? 'text-xl' : 'text-sm'}`}>
@@ -93,6 +94,7 @@ export function Price({ item, large = false }: { item: CatalogItem; large?: bool
   const off = discountPct(item)
   return (
     <span className="flex flex-wrap items-baseline gap-x-2">
+      {item.variants && !exact && <span className="text-chalk/50 text-[12px] font-semibold">From</span>}
       <span className={`text-gold-grad font-display font-bold ${large ? 'text-4xl' : 'text-xl'}`}>{inr(item.price)}</span>
       {off > 0 && item.mrp && (
         <>
@@ -114,6 +116,35 @@ export function StockBadge({ item }: { item: CatalogItem }) {
   return (
     <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold tracking-[0.12em] uppercase ${tone}`}>
       {availabilityLabel[item.availability]}
+    </span>
+  )
+}
+
+/* -- No photo yet ---------------------------------------------------------- */
+
+/** Fills the photo area of a product that has no photos (made-to-order work), so it never shows blank. */
+export function NoPhoto({ item, large = false }: { item: CatalogItem; large?: boolean }) {
+  const title = item.noPhoto?.title ?? item.name
+  const points = item.noPhoto?.points ?? item.highlights.slice(0, 4)
+  return (
+    <span
+      className={`from-sun/25 via-gold/10 to-ember/20 absolute inset-0 flex flex-col justify-center bg-gradient-to-br ${
+        large ? 'gap-4 p-8 sm:p-12' : 'gap-2.5 p-5'
+      }`}
+    >
+      <span className="text-accent text-[10px] font-bold tracking-[0.2em] uppercase">{availabilityLabel[item.availability]}</span>
+      <span className={`font-display text-chalk leading-[1.1] font-bold ${large ? 'text-3xl sm:text-4xl' : 'text-xl'}`}>{title}</span>
+      <span className="flex flex-wrap gap-1.5">
+        {points.map((p) => (
+          <span
+            key={p}
+            className={`border-chalk/15 text-chalk/70 rounded-full border font-semibold ${large ? 'px-3 py-1.5 text-[13px]' : 'px-2.5 py-1 text-[11px]'}`}
+          >
+            {p}
+          </span>
+        ))}
+      </span>
+      <span className={`text-chalk/50 ${large ? 'text-sm' : 'text-[11px]'}`}>Send a photo or a sketch — we design, print and test it.</span>
     </span>
   )
 }
@@ -194,7 +225,12 @@ export function ProductCard({ item, summary }: { item: CatalogItem; summary?: Re
       className="glass group flex h-full flex-col overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1"
     >
       <span className="bg-ink relative block aspect-[4/3] overflow-hidden">
-        {item.images[0] && <CardPhotos item={item} />}
+        {item.images[0] ? <CardPhotos item={item} /> : <NoPhoto item={item} />}
+        {item.variants && (
+          <span className="bg-ink/85 text-chalk absolute top-3 right-3 z-10 rounded-full px-2.5 py-1 text-[11px] font-bold backdrop-blur">
+            {item.variants.map((v) => v.label).join(' · ')}
+          </span>
+        )}
         {off > 0 && (
           <span className="bg-zest absolute top-3 left-3 z-10 rounded-full px-2 py-0.5 text-[11px] font-bold text-white">
             {off}% off

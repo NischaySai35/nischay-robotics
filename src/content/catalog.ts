@@ -46,6 +46,8 @@ export const store = {
     /** India only, all states and union territories. */
     country: 'IN',
   },
+  /** Warranty on assembled SO-101 arms (servos and electronics), in months from delivery. */
+  armWarrantyMonths: 3,
   returns: {
     /** Days after delivery to ask for a return. */
     days: 7,
@@ -95,6 +97,20 @@ export type Checkout =
   | { type: 'whatsapp' }
   | { type: 'waitlist'; product: string }
 
+/** One version of a product sold at its own price, e.g. the 7.4V and the 12V build. */
+export type Variant = {
+  /** Short name on the button and on the card chip, e.g. '7.4V'. */
+  label: string
+  /** Rupees, including all taxes. */
+  price: number
+  /** Stock code for this version. Must be unique. */
+  sku: string
+  /** One line under the buttons: who this version is for. */
+  note: string
+  /** Spec rows that differ in this version; each replaces the row with the same name. */
+  specs?: readonly (readonly [string, string])[]
+}
+
 export type CatalogItem = {
   /** URL name: /shop/<slug>. Lowercase-and-dashes; never change it once live. */
   slug: string
@@ -107,6 +123,16 @@ export type CatalogItem = {
   price: number | null
   /** Optional higher "was" price, shown struck through. Must be a real past price. */
   mrp?: number
+  /**
+   * Versions at different prices, CHEAPEST FIRST. `price` above must equal the
+   * first one's price: cards, search and Google show it as "From ₹…", and the
+   * product page opens on it with buttons to switch.
+   */
+  variants?: readonly Variant[]
+  /** What the versions differ in, e.g. 'Servo voltage'. */
+  variantLabel?: string
+  /** Shown in place of a photo when `images` is empty. */
+  noPhoto?: { title: string; points: readonly string[] }
   availability: Availability
   checkout: Checkout
   /**
@@ -182,9 +208,45 @@ const kit = mod('kit')
 const SO101_CREDIT =
   'SO-101 is an open-source design by TheRobotStudio and Hugging Face (Apache-2.0); product photos are from that project. Built, calibrated and sold by Nischay Robotics.'
 
+/* SO-101 PRICING RULE (user, 2026-12-20): every SO-101 product is priced at a
+   50% profit margin or better (price = at least 2 x everything it costs to
+   make and ship), and above every other Indian seller. Each arm comes in a
+   7.4V and a 12V version; the 7.4V one is cheaper and is the default.
+   Keep: pair < 2 x single arm, and assembled = DIY kit + assembly charge.
+   Prices end in 999 or 499.                                                 */
+const so101Voltage = (sku: string, v7: number, v12: number): readonly Variant[] => [
+  {
+    label: '7.4V',
+    price: v7,
+    sku: `${sku}-7V`,
+    note: 'Standard build, about 19.5 kg·cm per servo. Right for learning, teleoperation and light objects.',
+    specs: [['Servos', 'Feetech STS3215 serial bus servos, 7.4V, about 19.5 kg·cm, 6 per arm']],
+  },
+  {
+    label: '12V',
+    price: v12,
+    sku: `${sku}-12V`,
+    note: 'Stronger build, about 30 kg·cm per servo. Lifts heavier objects and holds a pose more firmly.',
+    specs: [['Servos', 'ST3215 serial bus servos, 12V, about 30 kg·cm, 6 per arm']],
+  },
+]
+
+const SO101_ASSEMBLED_PROMISES = [
+  'Assembled, calibrated and tested in LeRobot — we send you the test video before dispatch',
+  'Setup call and WhatsApp support from our Bengaluru team',
+  `${store.armWarrantyMonths}-month warranty on servos and electronics`,
+  'Dispatched in 2–4 days, printed in any colour you choose',
+] as const
+
+const SO101_DIY_PROMISES = [
+  'Build help on WhatsApp from our Bengaluru team',
+  'Dispatched in 2–4 days, printed in any colour you choose',
+] as const
+
 const SO101_SPECS = [
   ['Degrees of freedom', '6 per arm — 5 joints plus the gripper'],
-  ['Servos', 'Feetech STS3215 serial bus servos, 6 per arm'],
+  ['Servos', 'STS3215 serial bus servos, 7.4V or 12V, 6 per arm'],
+  ['Warranty', `${store.armWarrantyMonths} months on servos and electronics`],
   ['Connection', 'USB to your computer through a bus servo driver board'],
   ['Table clamps', 'Not included'],
   ['Software', 'Hugging Face LeRobot (Python, open source)'],
@@ -499,6 +561,10 @@ export const catalog: readonly CatalogItem[] = [
     availability: 'made_to_order',
     checkout: { type: 'whatsapp' },
     images: [],
+    noPhoto: {
+      title: 'A tip designed around your task',
+      points: ['Longer fingers', 'Parallel jaws', 'Crab-style jaws', 'Your own idea'],
+    },
     short: 'End effectors designed for your task — longer fingers, prismatic fingers, crab-style opening and more.',
     description: [
       'Tell us what the robot has to hold or do, and we design, print and test a tip for it. Send a photo or the size of the object on WhatsApp and you get a quote, usually within a day.',
@@ -523,7 +589,9 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-LF',
-    price: 47999,
+    price: 63999,
+    variants: so101Voltage('NR-SO101-LF', 63999, 70999),
+    variantLabel: 'Servo voltage',
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp', '/products/so101/SO101_Leader.webp'],
@@ -536,8 +604,7 @@ export const catalog: readonly CatalogItem[] = [
     highlights: [
       'Teleoperate by hand — the follower mirrors the leader live',
       'Record datasets and train policies with Hugging Face LeRobot',
-      'Assembled and calibrated: no printing, no servo ID setup',
-      'Printed in any colour you choose',
+      ...SO101_ASSEMBLED_PROMISES,
     ],
     specs: [['Arms', 'Leader (hand-guided) + follower'], ...SO101_SPECS],
     inBox: [
@@ -557,7 +624,9 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-F',
-    price: 24499,
+    price: 32999,
+    variants: so101Voltage('NR-SO101-F', 32999, 36499),
+    variantLabel: 'Servo voltage',
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp'],
@@ -570,8 +639,7 @@ export const catalog: readonly CatalogItem[] = [
     highlights: [
       'Runs LeRobot policies and your own Python code',
       'Pairs with any SO-100 / SO-101 leader arm',
-      'Assembled and calibrated: ready to plug in',
-      'Printed in any colour you choose',
+      ...SO101_ASSEMBLED_PROMISES,
     ],
     specs: [['Arms', 'Follower only'], ...SO101_SPECS],
     inBox: [
@@ -591,7 +659,9 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-LF-DIY',
-    price: 42999,
+    price: 58999,
+    variants: so101Voltage('NR-SO101-LF-DIY', 58999, 65999),
+    variantLabel: 'Servo voltage',
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp', '/products/so101/SO101_Leader.webp'],
@@ -605,12 +675,12 @@ export const catalog: readonly CatalogItem[] = [
       'Complete parts set for leader and follower',
       'Printed parts cleaned and test-fitted; servos checked',
       'Follow the open LeRobot assembly guide',
-      'Printed in any colour you choose',
+      ...SO101_DIY_PROMISES,
     ],
-    specs: [['Arms', 'Leader + follower, unassembled'], ['Assembly', 'By you — about an evening per arm'], ...SO101_SPECS.filter(([k]) => k !== 'Condition')],
+    specs: [['Arms', 'Leader + follower, unassembled'], ['Assembly', 'By you — about an evening per arm'], ...SO101_SPECS.filter(([k]) => k !== 'Condition' && k !== 'Warranty')],
     inBox: [
       'Printed parts for the leader and follower arms',
-      '12 × ST3215 serial bus servos (6 per arm)',
+      '12 × serial bus servos (6 per arm), 7.4V or 12V as ordered',
       'Bus servo driver board for each arm',
       'Power supply and USB cable for each arm',
       'All screws and fasteners',
@@ -625,7 +695,9 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-F-DIY',
-    price: 21499,
+    price: 29999,
+    variants: so101Voltage('NR-SO101-F-DIY', 29999, 33499),
+    variantLabel: 'Servo voltage',
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp'],
@@ -639,12 +711,12 @@ export const catalog: readonly CatalogItem[] = [
       'Complete parts set for one follower arm',
       'Printed parts cleaned and test-fitted; servos checked',
       'Follow the open LeRobot assembly guide',
-      'Printed in any colour you choose',
+      ...SO101_DIY_PROMISES,
     ],
-    specs: [['Arms', 'Follower only, unassembled'], ['Assembly', 'By you — about an evening'], ...SO101_SPECS.filter(([k]) => k !== 'Condition')],
+    specs: [['Arms', 'Follower only, unassembled'], ['Assembly', 'By you — about an evening'], ...SO101_SPECS.filter(([k]) => k !== 'Condition' && k !== 'Warranty')],
     inBox: [
       'Printed parts for the follower arm',
-      '6 × ST3215 serial bus servos',
+      '6 × serial bus servos, 7.4V or 12V as ordered',
       'Bus servo driver board',
       'Power supply and USB cable',
       'All screws and fasteners',
@@ -659,7 +731,7 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'components',
     sku: 'NR-SO101-PRINT-LF',
-    price: 5999,
+    price: 6999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Leader.webp', '/products/so101/SO101_Follower.webp'],
@@ -690,7 +762,7 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'components',
     sku: 'NR-SO101-PRINT-1',
-    price: 3299,
+    price: 3999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp', '/products/so101/SO101_Leader.webp'],
@@ -718,7 +790,7 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Waveshare',
     category: 'components',
     sku: 'NR-ST3215-12V',
-    price: 2999,
+    price: 4999,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/st3215/st3215-front.jpg', '/products/st3215/st3215-back.jpg', '/products/st3215/st3215-horn.jpg', '/products/st3215/st3215-inside.jpg'],
@@ -776,6 +848,10 @@ export const findProduct = (slug: string) => listed.find((p) => p.slug === slug)
 export const productPath = (p: Pick<CatalogItem, 'slug'>) => `/shop/${p.slug}`
 
 export const inr = rupees
+
+/** '₹4,999', or 'from ₹29,999' when the product has versions; null when there is no price. */
+export const priceText = (p: Pick<CatalogItem, 'price' | 'variants'>) =>
+  p.price === null ? null : p.variants ? `from ${rupees(p.price)}` : rupees(p.price)
 
 export const discountPct = (p: CatalogItem) =>
   p.price && p.mrp && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0
