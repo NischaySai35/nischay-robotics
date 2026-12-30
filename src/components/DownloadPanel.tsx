@@ -15,16 +15,12 @@ function OsIcon({ os, size = 18 }: { os: Platform['os']; size?: number }) {
         <path d="M2 4.5 10 3.4v8H2zM11 3.3 22 1.8v9.6H11zM2 12.5h8v8.1L2 19.5zM11 12.5h11v9.7l-11-1.5z" />
       </svg>
     )
-  if (os === 'mac')
-    return (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
-      </svg>
-    )
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="2.5" y="4" width="19" height="16" rx="2.5" />
-      <path d="m7 10 3 2.5L7 15M12.5 15H17" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        d="M7.1 4.2a.6.6 0 0 1 1-.6l1.5 2.5a8.6 8.6 0 0 1 4.8 0l1.5-2.5a.6.6 0 0 1 1 .6l-1.4 2.4A8.5 8.5 0 0 1 20.5 14h-17a8.5 8.5 0 0 1 5-7.4zM8.4 9.6a1 1 0 1 0 0 2 1 1 0 0 0 0-2m7.2 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2M3.5 15.4h17v3.1a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"
+      />
     </svg>
   )
 }
@@ -41,13 +37,8 @@ function DownloadGlyph() {
 
 function usePlatform(): PlatformId | null {
   const [p, setP] = useState<PlatformId | null>(null)
-  useEffect(() => {
-    let live = true
-    detectPlatform().then((v) => live && setP(v))
-    return () => {
-      live = false
-    }
-  }, [])
+  // After mount, not in useState: the server render can't know the platform.
+  useEffect(() => setP(detectPlatform()), [])
   return p
 }
 
@@ -79,7 +70,7 @@ function PrimaryDownload({ state, platform }: { state: ReleaseState; platform: P
     'from-sun via-gold to-ember text-onbrand group inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-br px-6 py-3.5 text-sm font-bold shadow-[0_10px_36px_-10px_rgba(255,201,60,0.75)] transition-all duration-300 hover:-translate-y-0.5'
 
   if (!platform) {
-    // Phone, tablet or unknown OS — no guess; send them to every file.
+    // iPhone, Mac, Linux or unknown: no app to suggest; send them to every file.
     return (
       <a href={software.releasesUrl} target="_blank" rel="noreferrer noopener" className={base}>
         <DownloadGlyph /> See all downloads
@@ -90,7 +81,7 @@ function PrimaryDownload({ state, platform }: { state: ReleaseState; platform: P
   return (
     <a href={hrefFor(state, platform.id)} className={base} rel="noreferrer noopener">
       <OsIcon os={platform.os} size={17} />
-      <span className="whitespace-nowrap">Download for {platform.label.replace('macOS — ', 'Mac ').replace('Linux — ', 'Linux ')}</span>
+      <span className="whitespace-nowrap">Download for {platform.label}</span>
       {/* Size hidden on phones — it wrapped the button onto three lines. */}
       {size && <span className="hidden font-medium whitespace-nowrap opacity-70 sm:inline">· {size} MB</span>}
     </a>
@@ -118,7 +109,7 @@ export function DownloadPanel() {
           </div>
           <div className="shrink-0">
             <PrimaryDownload state={state} platform={mine} />
-            {mine && <p className="text-chalk/35 mt-2 text-center text-[12px] xl:text-right">Detected your system — other platforms below</p>}
+            {mine && <p className="text-chalk/35 mt-2 text-center text-[12px] xl:text-right">Picked for this device</p>}
           </div>
         </div>
 
@@ -173,8 +164,8 @@ export function DownloadPanel() {
 /* -- Hero button ----------------------------------------------------------- */
 
 /**
- * One glass button for the hero. Desktop visitors get their installer
- * directly (latest release); phones and unknown systems go to the full list.
+ * One glass button for the hero. Windows and Android visitors get their file
+ * directly (latest release); everyone else goes to the full list.
  */
 export function HeroDownloadButton() {
   const state = useLatestRelease()
@@ -187,7 +178,7 @@ export function HeroDownloadButton() {
   const label = (
     <span className="relative z-10 inline-flex items-center gap-2">
       {mine ? <OsIcon os={mine.os} size={15} /> : <DownloadGlyph />}
-      Download{mine ? ` for ${mine.os === 'mac' ? 'Mac' : mine.label.split(' ')[0]}` : ' Tetrobot'}
+      Download{mine ? ` for ${mine.label}` : ' the app'}
     </span>
   )
 
@@ -211,8 +202,7 @@ export function DownloadCompact() {
   const state = useLatestRelease()
   const detected = usePlatform()
   const mine = PLATFORMS.find((p) => p.id === detected) ?? null
-  // One button per OS family in the row underneath; the primary covers yours.
-  const others = PLATFORMS.filter((p) => p.id !== mine?.id && p.id !== 'linux-deb')
+  const others = PLATFORMS.filter((p) => p.id !== mine?.id)
 
   return (
     <div>
@@ -228,7 +218,7 @@ export function DownloadCompact() {
           >
             <span className="relative z-10 inline-flex items-center gap-2">
               <OsIcon os={p.os} size={14} />
-              {p.label.replace('macOS — ', 'Mac ').replace('Linux — ', 'Linux ')}
+              {p.label}
             </span>
           </a>
         ))}

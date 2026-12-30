@@ -75,9 +75,9 @@ function buildIndex(): Entry[] {
 
   out.push(
     {
-      title: 'Download Tetrobot — free',
+      title: 'Download the Tetrobot app — free',
       group: 'Software',
-      keywords: 'windows mac macos linux install app desktop demo exe dmg appimage',
+      keywords: 'windows android phone tablet install app control demo exe apk',
       to: '/software#download',
     },
     { title: 'Join the waitlist', group: 'Action', keywords: 'buy order preorder notify email', waitlist: '' },
@@ -114,7 +114,7 @@ function buildIndex(): Entry[] {
 const QUICK = [
   'Shop',
   'Modules',
-  'Download Tetrobot — free',
+  'Download the Tetrobot app — free',
   'Join the waitlist',
   'Pricing',
   'All configurations',

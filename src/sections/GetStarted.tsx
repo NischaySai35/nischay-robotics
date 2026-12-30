@@ -34,9 +34,9 @@ export function GetStarted() {
           <div className="glass-strong flex h-full flex-col p-7 sm:p-8">
             <div className="relative z-10 flex h-full flex-col">
               <p className="text-accent text-[11px] font-semibold tracking-[0.24em] uppercase">Try it now · free</p>
-              <h2 className="mt-3 text-2xl sm:text-3xl">Download {software.name}</h2>
+              <h2 className="mt-3 text-2xl sm:text-3xl">Download the {software.name}</h2>
               <p className="text-chalk/58 mt-2 text-sm leading-relaxed">
-                The graph-native runtime on your own machine — Windows, macOS and Linux.
+                Control TETROBOT from Windows or Android, or try the demo robot without any hardware.
               </p>
               <div className="mt-6">
                 <DownloadCompact />
@@ -45,7 +45,7 @@ export function GetStarted() {
                 to="/software#download"
                 className="text-chalk/60 hover:text-accent group mt-auto inline-flex items-center gap-2 pt-6 text-[13px] font-semibold transition-colors"
               >
-                All platforms & install help <ArrowIcon />
+                Install help <ArrowIcon />
               </Link>
             </div>
           </div>

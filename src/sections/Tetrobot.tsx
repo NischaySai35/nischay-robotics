@@ -38,7 +38,7 @@ export function TetrobotPage() {
       lead={tetrobot.intro}
       sections={SECTIONS}
       aside={
-        <AsideCard title={tetrobot.name} body={`The ${tetrobot.nameNote}. Free desktop demo for Windows, macOS and Linux.`}>
+        <AsideCard title={tetrobot.name} body={`The ${tetrobot.nameNote}. The free Tetrobot app is out for Windows and Android.`}>
           <Link
             to="/software#download"
             onClick={() => scrollToId('download', window.innerWidth >= 1024 ? 112 : 150)}
@@ -47,7 +47,7 @@ export function TetrobotPage() {
             Download
           </Link>
           <Button variant="glass" href={links.githubTetrobot} external className="w-full !py-2.5 !text-[13px]">
-            Source on GitHub
+            Earlier demo source
           </Button>
           <Button
             variant="glass"
@@ -62,7 +62,7 @@ export function TetrobotPage() {
       }
     >
       {/* Always the latest GitHub release — see lib/releases.ts */}
-      <Block id="download" title="Download the desktop demo">
+      <Block id="download" title="Download the Tetrobot app">
         <Reveal>
           <DownloadPanel />
         </Reveal>
@@ -194,7 +194,7 @@ export function TetrobotPage() {
 
               <div className="flex shrink-0 flex-wrap gap-3">
                 <Button href={links.githubTetrobot} external>
-                  Source on GitHub <ArrowIcon />
+                  Earlier demo source <ArrowIcon />
                 </Button>
                 <Button
                   variant="glass"

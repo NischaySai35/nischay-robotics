@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react'
 import { software } from '@/content/site'
 
 /**
- * The Tetrobot desktop app's downloads, resolved from GitHub at view time.
+ * The Tetrobot app's downloads (Windows + Android), resolved from GitHub at view time.
  *
- * Installer filenames carry the version (…-Setup-1.0.4.exe), so a hard-coded
+ * Installer filenames carry the version (…-Setup-0.1.6.exe), so a hard-coded
  * link would go stale on every release. Instead we ask GitHub's public API for
  * the *latest* release and pick each platform's file by pattern. Publish a new
  * release on GitHub and the site serves it on the next page view — no deploy.
@@ -16,24 +16,25 @@ import { software } from '@/content/site'
  * button falls back to the release page on GitHub, which always works.
  */
 
-export type PlatformId = 'windows' | 'mac-arm' | 'mac-intel' | 'linux-appimage' | 'linux-deb'
+export type PlatformId = 'windows' | 'android'
 
 export type Platform = {
   id: PlatformId
-  os: 'windows' | 'mac' | 'linux'
+  os: 'windows' | 'android'
   label: string
   detail: string
   /** Matches the asset filename, independent of version. */
   match: RegExp
 }
 
-/** Order = display order. Blockmaps/zips/yml are updater files, not for people. */
+/**
+ * Order = display order. The names are anchored so the separate "Tetrobot2"
+ * edition can never be picked up by mistake. Releases may also hold macOS or
+ * Linux builds; those are untested on a real robot, so the site doesn't list them.
+ */
 export const PLATFORMS: readonly Platform[] = [
-  { id: 'windows', os: 'windows', label: 'Windows', detail: 'Installer · .exe · 64-bit', match: /setup.*\.exe$/i },
-  { id: 'mac-arm', os: 'mac', label: 'macOS — Apple Silicon', detail: 'M1 – M4 · .dmg', match: /arm64\.dmg$/i },
-  { id: 'mac-intel', os: 'mac', label: 'macOS — Intel', detail: 'Intel Macs · .dmg', match: /x64\.dmg$/i },
-  { id: 'linux-appimage', os: 'linux', label: 'Linux — AppImage', detail: 'Any distro · x86-64', match: /\.appimage$/i },
-  { id: 'linux-deb', os: 'linux', label: 'Linux — Debian / Ubuntu', detail: '.deb · amd64', match: /amd64\.deb$/i },
+  { id: 'windows', os: 'windows', label: 'Windows', detail: 'Installer · .exe · 64-bit', match: /^tetrobot-setup-.*\.exe$/i },
+  { id: 'android', os: 'android', label: 'Android', detail: 'Phone or tablet · .apk · Android 7+', match: /^tetrobot-\d.*\.apk$/i },
 ]
 
 export type ResolvedAsset = { url: string; sizeMB: number | null; name: string | null }
@@ -105,27 +106,14 @@ export function useLatestRelease(): ReleaseState {
   return state
 }
 
-/** Best guess at the visitor's platform, for the "recommended" button. */
-export async function detectPlatform(): Promise<PlatformId | null> {
-  const nav = navigator as Navigator & {
-    userAgentData?: { platform?: string; getHighEntropyValues?: (h: string[]) => Promise<{ architecture?: string }> }
-  }
+/** The visitor's platform for the "recommended" button; null = no app for it (iPhone, Mac, Linux). */
+export function detectPlatform(): PlatformId | null {
+  const nav = navigator as Navigator & { userAgentData?: { platform?: string } }
   const ua = navigator.userAgent
   const platform = nav.userAgentData?.platform ?? ''
 
-  if (/android|iphone|ipad|ipod/i.test(ua)) return null // desktop app only
+  if (/iphone|ipad|ipod/i.test(ua)) return null // no iOS app
+  if (/android/i.test(ua)) return 'android'
   if (/win/i.test(platform) || /windows/i.test(ua)) return 'windows'
-  if (/mac/i.test(platform) || /macintosh|mac os x/i.test(ua)) {
-    // Only Chromium exposes CPU architecture. Elsewhere, assume Apple Silicon:
-    // every Mac sold since 2021 is.
-    try {
-      const hi = await nav.userAgentData?.getHighEntropyValues?.(['architecture'])
-      if (hi?.architecture === 'x86') return 'mac-intel'
-    } catch {
-      /* ignore */
-    }
-    return 'mac-arm'
-  }
-  if (/linux|x11/i.test(platform) || /linux/i.test(ua)) return 'linux-appimage'
   return null
 }

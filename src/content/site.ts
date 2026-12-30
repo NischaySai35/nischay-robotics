@@ -22,7 +22,7 @@ export const company = {
 
 export const links = {
   github: 'https://github.com/NischaySai35',
-  // The Tetrobot software itself — source and desktop releases.
+  // The earlier graph-runtime desktop demo, with its source. The app's own source is private.
   githubTetrobot: 'https://github.com/NischaySai35/robo4',
   // Earlier work: the wireless web interface for the modular arm.
   githubArmInterface: 'https://github.com/NischaySai35/Tetrobot_robotic_arm',
@@ -133,23 +133,23 @@ export const tetrobot = {
     },
   ],
   status:
-    'Early and in active development. The desktop demo is downloadable for Windows, macOS and Linux, and earlier work — including the wireless control interface for the modular arm — is public on GitHub too.',
+    'In active development. The Tetrobot app is out for Windows and Android. Earlier work is public on GitHub: the graph-runtime desktop demo and the wireless control interface for the modular arm.',
 } as const
 
 /* -- Software downloads ----------------------------------------------------
-   The desktop app ships as GitHub releases. The site always asks GitHub for
+   The Tetrobot app ships as GitHub releases (public repo, releases only). The site always asks GitHub for
    the LATEST release and picks each platform's installer by filename (see
    lib/releases.ts) — publish a new release and the buttons update by
    themselves. Change `repo` only if the releases move to another repository. */
 
 export const software = {
-  name: 'Tetrobot Demo',
-  repo: 'NischaySai35/robo4',
-  releasesUrl: 'https://github.com/NischaySai35/robo4/releases/latest',
+  name: 'Tetrobot app',
+  repo: 'NischaySai35/tetrobot-releases',
+  releasesUrl: 'https://github.com/NischaySai35/tetrobot-releases/releases/latest',
   blurb:
-    'The Tetrobot desktop demo — the graph-native runtime and its interface, packaged for every desktop. Free to download.',
+    'Drive your TETROBOT from a phone, tablet or computer. The app finds the shape you built and shows the controls that fit it. No robot yet? Tap “Try the demo robot” and look around.',
   firstLaunch:
-    'If Windows SmartScreen or macOS says the app is from an unidentified developer, choose "More info → Run anyway" on Windows, or right-click the app and choose "Open" on a Mac.',
+    'Windows: if SmartScreen warns about an unknown publisher, choose “More info → Run anyway”. Android: open the .apk and allow the install when your phone asks. There is no app for iPhone or iPad.',
 } as const
 
 /* -- Prototype videos ------------------------------------------------------
