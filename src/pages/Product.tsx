@@ -369,8 +369,9 @@ export function ProductPage({ item }: { item: CatalogItem }) {
 
               <ul className="text-chalk/60 mt-6 space-y-2 text-[13px]">
                 {[
-                  item.price && item.price >= store.shipping.freeAbove ? 'Free shipping' : freeShippingLine,
-                  deliveryLine,
+                  ...(item.availability === 'preorder'
+                    ? ['Not shipping yet. Join the waitlist and pay only when your unit is ready']
+                    : [item.price && item.price >= store.shipping.freeAbove ? 'Free shipping' : freeShippingLine, deliveryLine]),
                   `Country of origin: ${item.countryOfOrigin}`,
                 ].map((line) => (
                   <li key={line} className="flex gap-2.5">
@@ -378,15 +379,17 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                     {line}
                   </li>
                 ))}
-                <li className="flex gap-2.5">
-                  <span className="bg-chalk/25 mt-[7px] h-1 w-1 shrink-0 rounded-full" />
-                  <span>
-                    {store.returns.days}-day returns ·{' '}
-                    <Link to="/policies/returns" className="hover:text-accent underline">
-                      read the policy
-                    </Link>
-                  </span>
-                </li>
+                {item.availability !== 'preorder' && (
+                  <li className="flex gap-2.5">
+                    <span className="bg-chalk/25 mt-[7px] h-1 w-1 shrink-0 rounded-full" />
+                    <span>
+                      {store.returns.days}-day returns ·{' '}
+                      <Link to="/policies/returns" className="hover:text-accent underline">
+                        read the policy
+                      </Link>
+                    </span>
+                  </li>
+                )}
               </ul>
 
               {item.highlights.length > 0 && (
@@ -456,7 +459,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
         </div>
 
         <div className="mt-16">
-          <TrustStrip />
+          <TrustStrip preorder={item.availability === 'preorder'} />
         </div>
 
         {more.length > 0 && (

@@ -18,16 +18,20 @@ const SORTS: Record<Sort, string> = {
   rating: 'Top rated',
 }
 
-/** The promises every product page repeats — the strip under robu.in's header. */
-export function TrustStrip() {
+/** The promises every product page repeats — the strip under robu.in's header. Pre-orders promise no delivery or returns. */
+export function TrustStrip({ preorder = false }: { preorder?: boolean }) {
   const items = [
-    { title: freeShippingLine, body: deliveryLine },
-    { title: `${store.returns.days}-day returns`, body: 'Faulty items replaced or refunded free' },
+    ...(preorder
+      ? [{ title: 'Not shipping yet', body: 'Join the waitlist and pay only when your unit is ready' }]
+      : [
+          { title: freeShippingLine, body: deliveryLine },
+          { title: `${store.returns.days}-day returns`, body: 'Faulty items replaced or refunded free' },
+        ]),
     { title: 'Built & tested in Bengaluru', body: 'Every unit checked before it ships' },
     { title: 'Talk to the maker', body: 'WhatsApp, email or Discord — a person answers' },
   ]
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className={`grid gap-3 ${preorder ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
       {items.map((i) => (
         <li key={i.title} className="glass-soft p-4">
           <div className="relative z-10">
