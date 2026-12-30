@@ -49,6 +49,10 @@ export const store = {
   },
   /** Warranty on assembled SO-101 arms (servos and electronics), in months from delivery. */
   armWarrantyMonths: 3,
+  /** Warranty on TETROBOT V1.0 kits, modules and tool tips (motors and electronics), in months from delivery. */
+  kitWarrantyMonths: 6,
+  /** TETROBOT is lab equipment for this age and above, not a toy. */
+  kitMinAge: 14,
   returns: {
     /** Days after delivery to ask for a return. */
     days: 7,
@@ -232,6 +236,12 @@ const so101Voltage = (sku: string, v7: number, v12: number): readonly Variant[] 
   },
 ]
 
+/** Last spec rows of every TETROBOT V1.0 product. */
+const V1_SPECS = [
+  ['Warranty', `${store.kitWarrantyMonths} months on motors and electronics`],
+  ['Age', `${store.kitMinAge} and above. Lab equipment, not a toy`],
+] as const
+
 const SO101_ASSEMBLED_PROMISES = [
   'Assembled, calibrated and tested in LeRobot — we send you the test video before dispatch',
   'Setup call and WhatsApp support from our Bengaluru team',
@@ -325,6 +335,7 @@ export const catalog: readonly CatalogItem[] = [
       ['App', 'Tetrobot app for Windows and Android (no iPhone or iPad app)'],
       ['Joint range', 'Bend: half a turn (180°). Twist: a full turn (360°)'],
       ['Programming', 'Open — program any shape the way you want'],
+      ...V1_SPECS,
     ],
     inBox: [
       '1 × Tetrobot V1.0 master box (controller, battery, unique ID)',
@@ -384,6 +395,7 @@ export const catalog: readonly CatalogItem[] = [
       ['App', 'Tetrobot app for Windows and Android (no iPhone or iPad app)'],
       ['Joint range', 'Bend: half a turn (180°). Twist: a full turn (360°)'],
       ['Programming', 'Open — program any shape the way you want'],
+      ...V1_SPECS,
     ],
     inBox: [
       '1 × Tetrobot V1.0 master box (controller, battery, unique ID)',
@@ -418,6 +430,7 @@ export const catalog: readonly CatalogItem[] = [
       ['Connector faces', '2'],
       ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
       ['Needs', 'Tetrobot Kit V1.0 (the master box powers and controls it)'],
+      ...V1_SPECS,
     ],
     inBox: ['1 × Tetrobot V1.0 cylinder module (2-DOF)'],
     countryOfOrigin: 'India',
@@ -447,6 +460,7 @@ export const catalog: readonly CatalogItem[] = [
       ['Connector faces', '4, one on each side'],
       ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
       ['Needs', 'Tetrobot Kit V1.0 (the master box powers and controls it)'],
+      ...V1_SPECS,
     ],
     inBox: ['1 × Tetrobot V1.0 cuboid module (2-DOF)'],
     countryOfOrigin: 'India',
@@ -473,7 +487,7 @@ export const catalog: readonly CatalogItem[] = [
       'The wheel tip is a mecanum wheel with its own motor. It joins a module or the master box like any other part, taking power and signal through the connector. Add wheels and your robot drives: build a car, a rover or a rolling shape of your own, and program how it moves.',
     ],
     highlights: ['Motor-driven mecanum wheel', 'Joins by hand like a module — no wiring', 'Make cars, rovers and rolling robots'],
-    specs: [['Version', 'Tetrobot V1.0'], ['Wheel', 'Mecanum'], ['Drive', 'Built-in motor'], ['Fits', 'Tetrobot Kit V1.0 master box and modules']],
+    specs: [['Version', 'Tetrobot V1.0'], ['Wheel', 'Mecanum'], ['Drive', 'Built-in motor'], ['Fits', 'Tetrobot Kit V1.0 master box and modules'], ...V1_SPECS],
     inBox: ['1 × mecanum wheel tip'],
     countryOfOrigin: 'India',
   },
@@ -494,7 +508,7 @@ export const catalog: readonly CatalogItem[] = [
       'Build a tall shape and it becomes an adjustable desk light that points where you want.',
     ],
     highlights: ['ESP32-CAM camera', '16 colour LEDs', 'Also works as an adjustable desk light'],
-    specs: [['Version', 'Tetrobot V1.0'], ['Camera', 'ESP32-CAM'], ['Light', '16 colour (RGB) LEDs'], ['Fits', 'Tetrobot Kit V1.0 master box and modules']],
+    specs: [['Version', 'Tetrobot V1.0'], ['Camera', 'ESP32-CAM'], ['Light', '16 colour (RGB) LEDs'], ['Fits', 'Tetrobot Kit V1.0 master box and modules'], ...V1_SPECS],
     inBox: ['1 × camera & light tip (ESP32-CAM + 16 colour LEDs)'],
     countryOfOrigin: 'India',
   },
@@ -514,7 +528,7 @@ export const catalog: readonly CatalogItem[] = [
       'Both Tetrobot V1.0 kits include one gripper. Buy another to give a second arm a hand, or to replace a lost one.',
     ],
     highlights: ['Turns the end of a build into a hand', 'Joins by hand like a module — no wiring', 'Make arms, pick-and-place builds and more'],
-    specs: [['Version', 'Tetrobot V1.0'], ['Fits', 'Tetrobot Kit V1.0 master box and modules']],
+    specs: [['Version', 'Tetrobot V1.0'], ['Fits', 'Tetrobot Kit V1.0 master box and modules'], ...V1_SPECS],
     inBox: ['1 × gripper tip'],
     countryOfOrigin: 'India',
   },

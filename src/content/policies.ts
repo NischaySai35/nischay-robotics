@@ -26,7 +26,7 @@ export const seller = {
 }
 
 export type Policy = {
-  id: 'shipping' | 'returns' | 'privacy' | 'terms' | 'seller'
+  id: 'shipping' | 'returns' | 'warranty' | 'safety' | 'privacy' | 'terms' | 'seller'
   title: string
   summary: string
   sections: readonly { heading: string; body: readonly string[] }[]
@@ -96,10 +96,9 @@ export const policies: readonly Policy[] = [
         ],
       },
       {
-        heading: 'Warranty on assembled SO-101 arms',
+        heading: 'Faults after the first 7 days',
         body: [
-          `Assembled SO-101 arms carry a ${store.armWarrantyMonths}-month warranty from the day of delivery, covering the servos and electronics. If one fails in normal use, tell us and we repair or replace it.`,
-          'The warranty does not cover drops, wrong voltage or wiring, modification, or wear on printed parts. DIY kits and loose parts are covered by the faulty-on-arrival rule above.',
+          `TETROBOT kits, modules and tool tips have a ${store.kitWarrantyMonths}-month warranty, and assembled SO-101 arms ${store.armWarrantyMonths} months. The Warranty page says what is covered and how to claim.`,
         ],
       },
       {
@@ -114,6 +113,118 @@ export const policies: readonly Policy[] = [
         body: [
           'Items that have been soldered, modified, wired into a project, or damaged by wrong voltage or wiring — unless they arrived faulty.',
         ],
+      },
+    ],
+  },
+  {
+    id: 'warranty',
+    title: 'Warranty',
+    summary: `TETROBOT: ${store.kitWarrantyMonths} months on motors and electronics. Assembled SO-101 arms: ${store.armWarrantyMonths} months.`,
+    sections: [
+      {
+        heading: 'TETROBOT kits, modules and tool tips',
+        body: [
+          `TETROBOT V1.0 kits, modules and tool tips carry a ${store.kitWarrantyMonths}-month warranty from the day of delivery, on the motors and the electronics. If one fails in normal use, we repair or replace it free.`,
+          'We pay the courier both ways within India when the fault is covered.',
+          'A repaired or replaced part is covered for the rest of the original warranty.',
+        ],
+      },
+      {
+        heading: 'Printed parts and the battery',
+        body: [
+          'These wear with use, so the warranty period above does not apply to them. If one is faulty when it arrives, tell us within 7 days of delivery and we replace it free.',
+        ],
+      },
+      {
+        heading: 'Assembled SO-101 arms',
+        body: [
+          `Assembled SO-101 arms carry a ${store.armWarrantyMonths}-month warranty from the day of delivery, on the servos and electronics. If one fails in normal use, tell us and we repair or replace it.`,
+          'It does not cover drops, wrong voltage or wiring, modification, or wear on printed parts.',
+          'SO-101 DIY kits and loose parts are covered if they are faulty on arrival: see Returns & refunds.',
+        ],
+      },
+      {
+        heading: 'What the TETROBOT warranty does not cover',
+        body: [
+          'Damage from joining or separating parts while the power is on, or from forcing a part on crooked.',
+          'A twist joint turned by hand more than half a turn from its straight position.',
+          'Charging with a charger we did not supply or approve.',
+          'Water, drops, or loads that are too heavy.',
+          'Parts that were opened, soldered or changed, or boards running firmware that is not ours.',
+          'Normal wear and scratches.',
+          'Controlling the robot with your own code does not end the warranty. Damage caused by that code is not covered.',
+        ],
+      },
+      {
+        heading: 'How to claim',
+        body: [
+          `Write to ${contact.support} or WhatsApp ${contact.phone} before you send anything. Include your order details, what happened, and a photo or short video. For TETROBOT, the Send report button in the app helps us find the fault.`,
+          'Many problems are solved without sending anything back. If a part has to come to us, we give you the address and tell you how long the repair should take.',
+        ],
+      },
+      {
+        heading: 'Your legal rights',
+        body: ['This warranty is in addition to your rights under Indian consumer law. It does not take any of them away.'],
+      },
+    ],
+  },
+  {
+    id: 'safety',
+    title: 'Safety',
+    summary: `Read this before you switch TETROBOT on. For age ${store.kitMinAge} and above.`,
+    sections: [
+      {
+        heading: 'Who it is for',
+        body: [
+          `TETROBOT is lab equipment for age ${store.kitMinAge} and above. It is not a toy.`,
+          'In a class or workshop, the teacher or trainer makes sure everyone has read this page. Never leave the robot running with nobody watching.',
+        ],
+      },
+      {
+        heading: 'Before you switch on',
+        body: [
+          'Switch the master box off before you join or separate any part. Push each part on straight and fully.',
+          'Put the robot on the floor or on a wide table, away from the edge, and keep an arm’s length free around it.',
+          'Keep fingers, hair and loose clothes away from the joints, the gripper and the wheels. The motors are strong and do not feel you.',
+          'Never turn a twist joint by hand more than half a turn from its straight position, even when the robot is off. The wires inside can break.',
+          'Use it in dry rooms only.',
+        ],
+      },
+      {
+        heading: 'How to stop it',
+        body: [
+          'Press the emergency stop button on the master box, or E-STOP in the app. On a computer, the space bar or Esc does the same.',
+          'An emergency stop makes the motors go limp. It does not cut the power. A lifted arm will fall, so keep clear of it.',
+          'If the robot still does something you do not want, switch it off at the power switch. The arm falls then too.',
+        ],
+      },
+      {
+        heading: 'Battery and charging',
+        body: [
+          'Charge with the master box switched off, and only with the charger we supplied or approved for your kit.',
+          'Stay in the room while it charges. Do not charge on a bed or carpet or near anything that burns easily. Unplug it when it is full.',
+          'When the app says the battery is low, put the arm down, switch off and charge. If you keep going, the motors go limp and a lifted arm falls.',
+          'Always switch the power off when you finish. A battery left on for days runs flat and is damaged.',
+          'Never charge or use a battery that is swollen, dented, wet or smells, or that has run completely flat. Write to us instead.',
+          'Do not open the master box. Take old batteries to an e-waste or battery collection point, never the household bin.',
+        ],
+      },
+      {
+        heading: 'If something gets hot, smokes or smells',
+        body: [
+          'Switch off, unplug the charger and take your hands away. Do not use that part again. Write to us with a photo.',
+          'If a battery burns, get everyone out of the room and call 112.',
+        ],
+      },
+      {
+        heading: 'Wi-Fi and camera',
+        body: [
+          'Keep your robot’s Wi-Fi password private. Anyone on the same network can control the robot and see its camera, so do not connect it to a shared network such as a school, office or hostel Wi-Fi.',
+        ],
+      },
+      {
+        heading: 'Help',
+        body: [`Not sure if something is safe? Stop and ask us first: ${contact.support} or WhatsApp ${contact.phone}.`],
       },
     ],
   },
@@ -171,6 +282,7 @@ export const policies: readonly Policy[] = [
         heading: 'Use of products',
         body: [
           'Robotics parts involve motors, batteries and electricity. Follow the documentation, use the correct power supply and supervise children.',
+          `TETROBOT is lab equipment for age ${store.kitMinAge} and above, not a toy. Read the Safety page before you switch it on.`,
         ],
       },
       {

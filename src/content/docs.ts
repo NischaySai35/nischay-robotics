@@ -24,7 +24,7 @@
    Relative imports only — the build imports this file too.
    ========================================================================= */
 
-import { findProduct, imageAlt } from './catalog.ts'
+import { findProduct, imageAlt, store } from './catalog.ts'
 import { renderSrc } from './renders.ts'
 import { contact, links, videos } from './site.ts'
 
@@ -215,6 +215,8 @@ export const faq: readonly { q: string; a: string }[] = [
   { q: 'How do I buy or rent TETROBOT?', a: `${facts.offer} You can also buy Tetrobot Kit V1.0 directly in the [shop](/shop/tetrobot-kit-v1).` },
   { q: 'How much does TETROBOT cost?', a: `${facts.kit} Extra modules and tool tips are sold separately. Rental per workshop and bulk kit pricing are quoted on request — [contact us](/contact).` },
   { q: 'Can I book a TETROBOT demo for my school, college or workshop?', a: `Yes. Tell us about your workshop, lab or event on the [contact page](/contact) or email ${contact.email}.` },
+  { q: 'What warranty does TETROBOT have?', a: `${store.kitWarrantyMonths} months from delivery on the motors and electronics of kits, modules and tool tips. See [what is covered](/policies/warranty).` },
+  { q: 'What age is TETROBOT for?', a: `Age ${store.kitMinAge} and above. It is lab equipment, not a toy. Read the [safety page](/policies/safety) before you switch it on.` },
   { q: 'Do you ship outside India?', a: 'Not yet. Orders ship from Bengaluru to every state and union territory in India.' },
   { q: 'Where is Nischay Robotics based?', a: 'Bengaluru, Karnataka, India.' },
   { q: 'Has TETROBOT won any awards?', a: facts.milestones[0] },

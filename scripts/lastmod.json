@@ -48,7 +48,7 @@
     "date": "2026-12-03"
   },
   "/faq": {
-    "hash": "89194d52398d5abd",
+    "hash": "d68c23346e1a1551",
     "date": "2026-12-30"
   },
   "/how-it-works": {
@@ -60,24 +60,32 @@
     "date": "2026-12-30"
   },
   "/policies/privacy": {
-    "hash": "6e4566ff48f726a1",
-    "date": "2026-12-03"
+    "hash": "14f5349c3e99126a",
+    "date": "2026-12-30"
   },
   "/policies/returns": {
-    "hash": "362aacd41725be36",
-    "date": "2026-12-20"
+    "hash": "0a05aeeb64a6a034",
+    "date": "2026-12-30"
+  },
+  "/policies/safety": {
+    "hash": "105a6e17e8e81dd7",
+    "date": "2026-12-30"
   },
   "/policies/seller": {
-    "hash": "3699cc96b7e14eab",
-    "date": "2026-12-03"
+    "hash": "14da7537d7e80837",
+    "date": "2026-12-30"
   },
   "/policies/shipping": {
-    "hash": "7d46d319da6b8fdb",
+    "hash": "38f0f554350afc79",
     "date": "2026-12-30"
   },
   "/policies/terms": {
-    "hash": "932372dd8d3001d5",
-    "date": "2026-12-03"
+    "hash": "027d06bc62f6489d",
+    "date": "2026-12-30"
+  },
+  "/policies/warranty": {
+    "hash": "7ae51ffa6aade1be",
+    "date": "2026-12-30"
   },
   "/prototypes": {
     "hash": "0629baf8ef0fedd5",
@@ -128,11 +136,11 @@
     "date": "2026-12-30"
   },
   "/shop/tetrobot-kit-v1": {
-    "hash": "b42747492183482b",
+    "hash": "9ff4e80d9984c207",
     "date": "2026-12-30"
   },
   "/shop/tetrobot-kit-v1-small": {
-    "hash": "c62173c88bc978cb",
+    "hash": "eb6d0d67535eb512",
     "date": "2026-12-30"
   },
   "/shop/tetrobot-module": {
@@ -140,23 +148,23 @@
     "date": "2026-12-30"
   },
   "/shop/tetrobot-v1-camera-light-tip": {
-    "hash": "f6ea5573bacbcf40",
+    "hash": "a3b3377dfa750d82",
     "date": "2026-12-30"
   },
   "/shop/tetrobot-v1-cuboid-module": {
-    "hash": "736a41c0932238ab",
+    "hash": "74e92ec325e501e9",
     "date": "2026-12-30"
   },
   "/shop/tetrobot-v1-gripper-tip": {
-    "hash": "63994bebf5a28bf5",
+    "hash": "07067890cb8ba483",
     "date": "2026-12-30"
   },
   "/shop/tetrobot-v1-module": {
-    "hash": "abca2fd86ebe67ac",
+    "hash": "7329713c45c89843",
     "date": "2026-12-30"
   },
   "/shop/tetrobot-v1-wheel-tip": {
-    "hash": "82e9b97bdef5729c",
+    "hash": "2de73e74f91a3a05",
     "date": "2026-12-30"
   },
   "/software": {
