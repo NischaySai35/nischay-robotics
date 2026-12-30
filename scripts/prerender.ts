@@ -153,6 +153,7 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
   for (const p of listed) {
     const cost = priceText(p)
     const price = cost ? ` — ${cost}` : ''
+    const product = productJsonLd(p, seo.url, summaries.get(p.slug))
     list.push({
       path: `/shop/${p.slug}`,
       title: `${p.name}${price} | Nischay Robotics`,
@@ -162,7 +163,7 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
       priority: 0.8,
       ogType: 'product',
       jsonLd: {
-        'ld-product': productJsonLd(p, seo.url, summaries.get(p.slug)),
+        ...(product && { 'ld-product': product }),
         'ld-breadcrumb': breadcrumbJsonLd(seo.url, [
           { name: 'Home', path: '/' },
           { name: 'Shop', path: '/shop' },

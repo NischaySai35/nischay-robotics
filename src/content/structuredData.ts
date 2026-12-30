@@ -31,16 +31,80 @@ const AVAILABILITY: Record<Availability, string> = {
   made_to_order: 'https://schema.org/MadeToOrder',
 }
 
+const orgId = (siteUrl: string) => `${siteUrl}/#organization`
+
 export const shippingFeeFor = (price: number) => (price >= store.shipping.freeAbove ? 0 : store.shipping.fee)
 
+const days = (range: readonly [number, number]) => ({
+  '@type': 'QuantitativeValue',
+  minValue: range[0],
+  maxValue: range[1],
+  unitCode: 'DAY',
+})
+
+/**
+ * The return policy, as stated on /policies/returns. Sits on the Organization
+ * (the site-wide default) and on every Offer.
+ *
+ * The buyer books and pays for their own return courier, which Google calls
+ * ReturnFeesCustomerResponsibility. Don't change it to ReturnShippingFees:
+ * that means WE charge a set fee, and Google then demands the amount.
+ */
+const returnPolicyJsonLd = () => ({
+  '@type': 'MerchantReturnPolicy',
+  applicableCountry: store.shipping.country,
+  returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+  merchantReturnDays: store.returns.days,
+  returnMethod: 'https://schema.org/ReturnByMail',
+  returnFees: store.returns.customerPaysReturnShipping
+    ? 'https://schema.org/ReturnFeesCustomerResponsibility'
+    : 'https://schema.org/FreeReturn',
+})
+
+/**
+ * The one Offer builder: every Product on the site gets its offer from here,
+ * so price, shipping and returns can't go missing on one page. `null` when the
+ * product has no price yet.
+ *
+ * Always a plain Offer: Google's merchant listings don't accept AggregateOffer.
+ * A product with versions uses the first one, which is the price and SKU its
+ * page opens on.
+ */
+function offerJsonLd(p: CatalogItem, siteUrl: string) {
+  if (p.price === null) return null
+  const price = p.variants?.[0].price ?? p.price
+  return {
+    '@type': 'Offer',
+    url: `${siteUrl}/shop/${p.slug}`,
+    sku: p.variants?.[0].sku ?? p.sku,
+    price: price.toFixed(2),
+    priceCurrency: store.currency,
+    availability: AVAILABILITY[p.availability],
+    itemCondition: 'https://schema.org/NewCondition',
+    seller: { '@type': 'Organization', '@id': orgId(siteUrl), name: 'Nischay Robotics' },
+    shippingDetails: {
+      '@type': 'OfferShippingDetails',
+      shippingRate: { '@type': 'MonetaryAmount', value: shippingFeeFor(price), currency: store.currency },
+      shippingDestination: { '@type': 'DefinedRegion', addressCountry: store.shipping.country },
+      deliveryTime: {
+        '@type': 'ShippingDeliveryTime',
+        handlingTime: days(store.shipping.handlingDays),
+        transitTime: days(store.shipping.transitDays),
+      },
+    },
+    hasMerchantReturnPolicy: returnPolicyJsonLd(),
+  }
+}
+
+/**
+ * Product data for a shop page. `null` when there is no price (quote-only
+ * items): Google rejects a Product without an offer, so such a page carries
+ * no Product markup until it gets a price.
+ */
 export function productJsonLd(p: CatalogItem, siteUrl: string, summary?: ReviewSummary | null) {
   const url = `${siteUrl}/shop/${p.slug}`
-  const days = (range: readonly [number, number]) => ({
-    '@type': 'QuantitativeValue',
-    minValue: range[0],
-    maxValue: range[1],
-    unitCode: 'DAY',
-  })
+  const offers = offerJsonLd(p, siteUrl)
+  if (!offers) return null
 
   const data: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -53,48 +117,10 @@ export function productJsonLd(p: CatalogItem, siteUrl: string, summary?: ReviewS
     category: categories[p.category].label,
     countryOfOrigin: p.countryOfOrigin,
     url,
+    offers,
   }
   if (p.gtin) data.gtin = p.gtin
   if (p.mpn) data.mpn = p.mpn
-
-  if (p.price !== null) {
-    data.offers = {
-      // Versions at different prices: Google wants the range, not one price.
-      ...(p.variants
-        ? {
-            '@type': 'AggregateOffer',
-            lowPrice: Math.min(...p.variants.map((v) => v.price)).toFixed(2),
-            highPrice: Math.max(...p.variants.map((v) => v.price)).toFixed(2),
-            offerCount: p.variants.length,
-          }
-        : { '@type': 'Offer', price: p.price.toFixed(2) }),
-      url,
-      priceCurrency: store.currency,
-      availability: AVAILABILITY[p.availability],
-      itemCondition: 'https://schema.org/NewCondition',
-      seller: { '@type': 'Organization', name: 'Nischay Robotics' },
-      shippingDetails: {
-        '@type': 'OfferShippingDetails',
-        shippingRate: { '@type': 'MonetaryAmount', value: shippingFeeFor(p.price), currency: store.currency },
-        shippingDestination: { '@type': 'DefinedRegion', addressCountry: store.shipping.country },
-        deliveryTime: {
-          '@type': 'ShippingDeliveryTime',
-          handlingTime: days(store.shipping.handlingDays),
-          transitTime: days(store.shipping.transitDays),
-        },
-      },
-      hasMerchantReturnPolicy: {
-        '@type': 'MerchantReturnPolicy',
-        applicableCountry: store.shipping.country,
-        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-        merchantReturnDays: store.returns.days,
-        returnMethod: 'https://schema.org/ReturnByMail',
-        returnFees: store.returns.customerPaysReturnShipping
-          ? 'https://schema.org/ReturnShippingFees'
-          : 'https://schema.org/FreeReturn',
-      },
-    }
-  }
 
   // Ratings ONLY from real, approved, on-page reviews. Google penalises
   // markup that shows ratings the page itself doesn't show.
@@ -142,7 +168,6 @@ export function breadcrumbJsonLd(siteUrl: string, trail: readonly { name: string
 /** Inline markup off: [text](/x) → text, **x** → x. */
 const bare = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1')
 
-const orgId = (siteUrl: string) => `${siteUrl}/#organization`
 const founderId = (siteUrl: string) => `${siteUrl}/about#founder`
 
 export function personJsonLd(siteUrl: string) {
@@ -183,6 +208,7 @@ export function organizationJsonLd(siteUrl: string) {
     },
     founder: { '@type': 'Person', '@id': founderId(siteUrl), name: 'Nischay Sai D R', jobTitle: 'Robotics Engineer & Founder' },
     award: facts.milestones[0],
+    hasMerchantReturnPolicy: returnPolicyJsonLd(),
     knowsAbout: ['Modular robotics', 'Robotics education', 'Robot building kits', 'Serial bus servos', 'ESP32'],
     sameAs: [social.linkedinCompany, social.youtube, social.github, social.linktree, ...(social.discord ? [social.discord] : [])],
   }
@@ -202,6 +228,8 @@ export function websiteJsonLd(siteUrl: string) {
 
 function tetrobotProductJsonLd(siteUrl: string, d: Doc) {
   const kit = findProduct('tetrobot-kit-v1')
+  const offers = kit && offerJsonLd(kit, siteUrl)
+  if (!kit || !offers) return null
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -209,26 +237,13 @@ function tetrobotProductJsonLd(siteUrl: string, d: Doc) {
     alternateName: 'Tetrobot Kit V1.0',
     description: `${facts.oneLiner} ${facts.what}`,
     url: siteUrl + d.path,
-    image: [siteUrl + d.image, ...(kit?.images ?? []).map((i) => siteUrl + i)],
+    image: [siteUrl + d.image, ...kit.images.map((i) => siteUrl + i)],
     brand: { '@type': 'Brand', name: 'Nischay Robotics' },
     manufacturer: { '@id': orgId(siteUrl) },
     category: 'Modular robot building kit',
     countryOfOrigin: 'India',
-    audience: { '@type': 'Audience', audienceType: facts.audience },
-    ...(kit?.price
-      ? {
-          sku: kit.sku,
-          offers: {
-            '@type': 'Offer',
-            url: `${siteUrl}/shop/${kit.slug}`,
-            priceCurrency: store.currency,
-            price: kit.price.toFixed(2),
-            availability: AVAILABILITY[kit.availability],
-            itemCondition: 'https://schema.org/NewCondition',
-            seller: { '@id': orgId(siteUrl) },
-          },
-        }
-      : {}),
+    sku: kit.sku,
+    offers,
   }
 }
 
@@ -239,9 +254,11 @@ export function docJsonLd(d: Doc, siteUrl: string): Record<string, object> {
   }
   const url = siteUrl + d.path
   switch (d.kind) {
-    case 'product':
-      out['ld-product'] = tetrobotProductJsonLd(siteUrl, d)
+    case 'product': {
+      const product = tetrobotProductJsonLd(siteUrl, d)
+      if (product) out['ld-product'] = product
       break
+    }
     case 'faq':
       out['ld-faq'] = {
         '@context': 'https://schema.org',
