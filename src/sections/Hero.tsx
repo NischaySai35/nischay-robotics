@@ -194,7 +194,7 @@ export function Hero() {
 const KIT_SHAPES = [
   { src: '/products/tetrobot-lock/hero-kit-parts.jpg', label: 'In the box', alt: 'Tetrobot Kit V1.0 parts laid out: the master box, two white-and-teal 2-DOF modules and the gripper tip' },
   { src: '/products/tetrobot-lock/hero-arm-gripper.jpg', label: 'Robot arm', alt: 'TETROBOT modules joined into a robot arm, bending forward with the gripper tip on the end' },
-  { src: '/products/tetrobot-lock/hero-walker.jpg', label: 'Walker', alt: 'TETROBOT walker: the master box raised on two bent modules like legs' },
+  { src: '/products/tetrobot-lock/hero-walker.jpg', label: 'Arch', alt: 'TETROBOT arch: the master box raised on two bent modules' },
   { src: '/products/tetrobot-lock/hero-crawler.jpg', label: 'Crawler', alt: 'TETROBOT crawler: the master box lying flat with a module on each side' },
   { src: '/products/tetrobot-lock/hero-tower.jpg', label: 'Tower', alt: 'TETROBOT modules stacked straight up into a tower' },
   { src: '/products/tetrobot-lock/hero-arm-reach.jpg', label: 'Reaching arm', alt: 'TETROBOT robot arm reaching forward with its gripper open' },
@@ -287,7 +287,7 @@ function HeroKit() {
         <p className="text-accent text-[10px] font-semibold tracking-[0.22em] uppercase">Ships now · one kit, any shape</p>
         <h2 className="font-display mt-1.5 text-xl leading-tight font-bold">Tetrobot Kit V1.0 Large</h2>
         <p className="text-chalk/60 mt-1 text-[13px] leading-snug [@media(max-height:700px)]:hidden">
-          Wireless master box + 3 modules + 2 wheels, gripper & camera-light tip. Join by hand, build any shape, control it from your phone or laptop.
+          Wireless master box + 3 modules + 2 wheels, gripper & camera-light tip. Join by hand, build any shape, control it from the app.
         </p>
 
         <div className="mt-4 flex items-center justify-between gap-3">

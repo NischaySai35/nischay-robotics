@@ -10,7 +10,7 @@
 
 **Modular robot building blocks: Lego for real robots.**
 
-TETROBOT is a modular robot building kit made by Nischay Robotics in Bengaluru, India. Identical motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box, so the same parts rebuild into a robot arm, a rover, a desk lamp or a shape of your own.
+TETROBOT is a modular robot building kit made by Nischay Robotics in Bengaluru, India. Motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box, so the same parts rebuild into a robot arm, a rover, a desk lamp or a shape of your own.
 
 🌐 [nischayrobotics.in/tetrobot](https://nischayrobotics.in/tetrobot) · 📖 [How it works](https://nischayrobotics.in/how-it-works) · 🛠️ [Build guides](https://nischayrobotics.in/build) · ❓ [FAQ](https://nischayrobotics.in/faq) · ✉️ hello@nischayrobotics.in
 
@@ -25,8 +25,8 @@ TETROBOT is a modular robot building kit made by Nischay Robotics in Bengaluru, 
 |---|---|
 | **Module** | Every TETROBOT module carries two ST3215 serial bus servos, one twists and one bends, so each module adds two degrees of freedom. |
 | **Master box** | The master box is the brain and the battery: an ESP32-C3 controller and a rechargeable battery that power and control every module and tool tip joined to it. |
-| **Tool tips** | A gripper, a mecanum wheel, and a camera + light tip (ESP32-CAM camera and LED light, also works as a desk light). |
-| **Dashboard** | You control TETROBOT from a browser dashboard at `master.local`, with a slider for every servo (0–360°) and an animation timeline. |
+| **Tool tips** | A gripper, a mecanum wheel, and a camera + light tip (ESP32-CAM camera and 16 colour LEDs, also works as a desk light). |
+| **App** | You control TETROBOT from the free Tetrobot app for Windows and Android, with a slider for every joint and saved poses that play back as a motion. |
 
 Modules join by hand, and power and data flow through the connectors automatically. There are no cables to plug in.
 
@@ -41,19 +41,19 @@ Modules join by hand, and power and data flow through the connectors automatical
 
 <!-- TODO: step-by-step instructions coming soon. -->
 
-## The dashboard
+## The app
 
 1. Charge and switch on the master box.
-2. Connect your phone or laptop to it over Wi-Fi (or put both on the same hotspot).
-3. Open **http://master.local** in a browser.
-4. Move each servo with its slider (0–360°) and use the animation timeline.
+2. Join its Wi-Fi from your phone or computer.
+3. Open the [Tetrobot app](https://nischayrobotics.in/software) and press **Auto-detect robot**.
+4. Move each joint with its slider, save poses and play them back as a motion.
 
-<!-- TODO: add a dashboard screenshot: docs/dashboard.png -->
-![TETROBOT browser dashboard with servo sliders and an animation timeline](docs/dashboard.png)
+<!-- TODO: add an app screenshot: docs/app.png -->
+![The Tetrobot app with its joint sliders](docs/app.png)
 
 ## What's in this repository
 
-<!-- TODO: describe the actual contents, for example firmware for the master box, the dashboard web app, example animations. Only list what is really here. -->
+<!-- TODO: describe the actual contents, for example firmware for the master box, example animations. Only list what is really here. -->
 
 - `TODO/`: …
 
@@ -64,10 +64,10 @@ Modules join by hand, and power and data flow through the connectors automatical
 ## Roadmap
 
 <!-- TODO: confirm items and order. No dates until they are real. -->
-- [x] TETROBOT V1: hand-joined 2-DOF modules, master box, gripper, browser dashboard
+- [x] TETROBOT V1: hand-joined 2-DOF modules, master box, gripper, app for Windows and Android
 - [x] Mecanum wheel tip and camera + light tip
 - [ ] Demo videos for every build
-- [ ] Written documentation for the dashboard
+- [ ] Written documentation for the app
 - [ ] More tool tips
 - [ ] Research: a self-reconfiguring generation of modules (R&D, not V1)
 - [ ] Vision: a palm-sized shape-changing robot for everyday tasks

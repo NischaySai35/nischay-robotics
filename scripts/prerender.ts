@@ -328,7 +328,7 @@ Key facts:
 - ${facts.master}
 - ${facts.connector}
 - ${facts.tips}
-- ${facts.dashboard}
+- ${facts.app}
 - ${facts.manual}
 - ${facts.audience}
 - ${facts.builds}

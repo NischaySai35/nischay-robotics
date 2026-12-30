@@ -8,7 +8,7 @@
 
 **Title:** TETROBOT: Modular Robot Building Blocks You Join by Hand
 
-**Elevator pitch (Hackster, 140 characters):** Identical 2-DOF servo modules join by hand into an arm, a rover or a desk lamp. Power and data flow to an ESP32-C3 master box.
+**Elevator pitch (Hackster, 140 characters):** 2-DOF servo modules join by hand into an arm, a rover or a desk lamp. Power and data flow to an ESP32-C3 master box.
 
 **Tags:** robotics, modular robot, ESP32, ESP32-C3, ESP32-CAM, servo, ST3215, robot arm, rover, education, STEM
 
@@ -18,7 +18,7 @@
 
 ## Story
 
-TETROBOT is **modular robot building blocks, Lego for real robots.** Identical motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box. The same parts rebuild into a robot arm, a rover, a desk lamp or a shape of your own.
+TETROBOT is **modular robot building blocks, Lego for real robots.** Motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box. The same parts rebuild into a robot arm, a rover, a desk lamp or a shape of your own.
 
 It took more than a year of building, breaking and fixing, at home in Bengaluru. An earlier modular arm took 2nd place at TechGium by L&T Technology Services.
 
@@ -31,10 +31,10 @@ It took more than a year of building, breaking and fixing, at home in Bengaluru.
 - **Modules:** each one carries two ST3215 serial bus servos, one to twist and one to bend, so each module adds two degrees of freedom.
 - **Master box:** an ESP32-C3 controller and a rechargeable battery that power and control every module and tool tip joined to it.
 - **Connectors:** modules join by hand, and power and data flow through the connectors automatically, with no cables to plug in. (The connector's internal design isn't published.)
-- **Tool tips:** a gripper, a mecanum wheel, and a camera + light tip (ESP32-CAM camera and LED light, also works as a desk light).
-- **Dashboard:** a browser dashboard at `master.local`, with a slider for every servo (0–360°) and an animation timeline. Nothing to install.
+- **Tool tips:** a gripper, a mecanum wheel, and a camera + light tip (ESP32-CAM camera and 16 colour LEDs, also works as a desk light).
+- **App:** the free Tetrobot app for Windows and Android, with a slider for every joint and saved poses that play back as a motion.
 
-[PHOTO: the dashboard on a phone]
+[PHOTO: the app on a phone]
 
 ## Things used in this project
 
@@ -44,16 +44,16 @@ It took more than a year of building, breaking and fixing, at home in Bengaluru.
 | TETROBOT 2-DOF module (2 × ST3215 serial bus servos) | 2 in the kit |
 | Gripper tip | 1 |
 | Mecanum wheel tip | for the rover |
-| Camera + light tip (ESP32-CAM camera + LED light) | for the lamp |
-| Phone or laptop with a browser | 1 |
+| Camera + light tip (ESP32-CAM camera + 16 colour LEDs) | for the lamp |
+| Android phone or tablet, or Windows computer, with the Tetrobot app | 1 |
 
 Kit: [Tetrobot Kit V1.0](https://nischayrobotics.in/shop/tetrobot-kit-v1) (master box, two modules and a gripper)
 
 ## Step 1: Power up and connect
 
 1. Charge the master box.
-2. Switch it on and connect your phone or laptop to it over Wi-Fi (or put both on the same hotspot).
-3. Open **http://master.local**.
+2. Switch it on and join its Wi-Fi from your phone or computer.
+3. Open the Tetrobot app (free from https://nischayrobotics.in/software) and press **Auto-detect robot**.
 
 ## Step 2: Build steps (coming soon)
 

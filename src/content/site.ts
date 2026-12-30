@@ -55,7 +55,7 @@ export const contact = {
 export const hero = {
   eyebrow: 'Modular shape-changing robotics · Bengaluru',
   titleLines: ['Robots that', 'can be', 'any shape.'],
-  body: 'TETROBOT is Lego for real robots. Join identical 2-DOF modules, a master box and tool tips by hand into any shape you want — an arm, a rover, a walker, a desk lamp — and control it from your browser. Tetrobot Kit V1.0 ships now; a self-reconfiguring generation is in R&D, with a pre-order waitlist.',
+  body: 'TETROBOT is Lego for real robots. Join 2-DOF modules, a master box and tool tips by hand into any shape you want — an arm, a rover, a tower, a desk lamp — and control it from an app. Tetrobot Kit V1.0 ships now; a self-reconfiguring generation is in R&D, with a pre-order waitlist.',
   stats: [
     { value: 'Kit V1.0', label: 'Small or Large kit · in stock now' },
     { value: '21', label: 'configurations from one hardware set' },
@@ -436,7 +436,7 @@ export const productSection = {
   headline: 'Buy the parts. Build any body.',
   lead: 'Two product lines. TETROBOT V1 ships today: Tetrobot Kit V1.0 Large is a master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip, all in one box; Tetrobot Kit V1.0 Small is a master box, two cylinder modules and a gripper. You join the parts together by hand, and both are in stock in the shop. The self-reconfiguring modules below are a separate R&D line, open for pre-order on a waitlist only: join it and you will be told if and when they ship.',
   shippingNote:
-    'Built and shipped from Bengaluru to anywhere in India. Every order takes 2–4 days to prepare before it ships.',
+    'Built and shipped from Bengaluru to anywhere in India. Orders arrive in 10–14 days.',
 }
 
 export const waitlist = {

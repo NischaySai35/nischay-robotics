@@ -40,7 +40,7 @@ export const policies: readonly Policy[] = [
   {
     id: 'shipping',
     title: 'Shipping policy',
-    summary: `Ships from Bengaluru within ${s.handlingDays.join('–')} business days. Free over ${rupees(s.freeAbove)}.`,
+    summary: `Delivered anywhere in India in ${s.deliveryDays.join('–')} days. Free over ${rupees(s.freeAbove)}.`,
     sections: [
       {
         heading: 'Where we ship',
@@ -56,8 +56,7 @@ export const policies: readonly Policy[] = [
       {
         heading: 'How long it takes',
         body: [
-          `Orders are packed and handed to the courier within ${s.handlingDays.join('–')} business days.`,
-          `Delivery usually takes ${s.transitDays.join('–')} business days after that, depending on your pin code.`,
+          `Orders are delivered in ${s.deliveryDays.join('–')} days. That includes building, testing and packing your order, and the courier from Bengaluru.`,
           'You get the tracking number by email or WhatsApp as soon as it ships.',
         ],
       },

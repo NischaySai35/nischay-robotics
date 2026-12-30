@@ -38,3 +38,6 @@ firebase-debug.log
 # at ANY depth, so it also swallows public/visuals/ — which silently deploys a
 # site with no images at all.
 /visuals/
+
+# Claude Code settings for this computer only
+.claude/settings.local.json

@@ -28,7 +28,7 @@ import { renderSrc } from './renders.ts'
    shipping / return data. Google checks these against what the pages say, so
    change them here and nowhere else.
 
-   Every order takes 2–4 days to prepare; shipping is India-wide only.     */
+   Delivery is promised in 10–14 days, India-wide (user, 2026-12-31).      */
 
 export const store = {
   currency: 'INR',
@@ -39,10 +39,11 @@ export const store = {
     /** Flat fee below the free-shipping threshold, in rupees. */
     fee: 79,
     freeAbove: 999,
-    /** Business days to prepare (build, calibrate, test, pack) and hand to the courier. */
-    handlingDays: [2, 4] as [number, number],
-    /** Business days in transit inside India. */
-    transitDays: [2, 7] as [number, number],
+    /** Days from order to delivery: the promise shown everywhere on the site. */
+    deliveryDays: [10, 14] as [number, number],
+    /** The same promise split for Google, which wants two numbers. The two must add up to deliveryDays. */
+    handlingDays: [7, 9] as [number, number],
+    transitDays: [3, 5] as [number, number],
     /** India only, all states and union territories. */
     country: 'IN',
   },
@@ -62,7 +63,7 @@ export const SHOP_DESCRIPTION =
   'Buy Tetrobot Kit V1.0, Small or Large — a modular robot that locks into any shape — plus extra 2-DOF modules and tool tips, plus assembled SO-101 robot arms for LeRobot from Nischay Robotics, Bengaluru. Prices include all taxes; delivered across India.'
 
 export const freeShippingLine = `Free shipping on orders over ${rupees(store.shipping.freeAbove)}`
-export const deliveryLine = `Dispatched from Bengaluru in ${store.shipping.handlingDays.join('–')} days · delivered anywhere in India in ${store.shipping.transitDays.join('–')} business days`
+export const deliveryLine = `Delivered anywhere in India in ${store.shipping.deliveryDays.join('–')} days, shipped from Bengaluru`
 
 /* -- Types ----------------------------------------------------------------- */
 
@@ -235,12 +236,12 @@ const SO101_ASSEMBLED_PROMISES = [
   'Assembled, calibrated and tested in LeRobot — we send you the test video before dispatch',
   'Setup call and WhatsApp support from our Bengaluru team',
   `${store.armWarrantyMonths}-month warranty on servos and electronics`,
-  'Dispatched in 2–4 days, printed in any colour you choose',
+  `Delivered in ${store.shipping.deliveryDays.join('–')} days, printed in any colour you choose`,
 ] as const
 
 const SO101_DIY_PROMISES = [
   'Build help on WhatsApp from our Bengaluru team',
-  'Dispatched in 2–4 days, printed in any colour you choose',
+  `Delivered in ${store.shipping.deliveryDays.join('–')} days, printed in any colour you choose`,
 ] as const
 
 const SO101_SPECS = [
@@ -291,37 +292,38 @@ export const catalog: readonly CatalogItem[] = [
       r('kit-layout-top.jpg'),
       r('parts/master-box.jpg'),
     ],
-    short: 'TETROBOT, Lego for real robots, all in one box: a master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip that join by hand into any shape — an arm, a rover, a walker, a desk lamp — controlled from your browser.',
+    short: 'TETROBOT, Lego for real robots, all in one box: a master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip that join by hand into any shape — an arm, a rover, a tower, a desk lamp — controlled from the free Tetrobot app.',
     description: [
-      'Tetrobot Kit V1.0 Large is the full TETROBOT kit, a modular robot you rebuild by hand. The master box (the hub) is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable battery. Join modules and tool tips onto any of its four sides, or onto each other, and the same parts become a robot arm, a walker, a crawler or a shape nobody has tried yet.',
-      'Every module has identical universal connector faces, so any part joins any other part by hand. Power and data pass through the connectors to the master box automatically, so there are no wires to plug. Taking a build apart is just as quick.',
-      'Every master box has its own ID. Switch it on, connect from your phone or laptop over Wi-Fi or a hotspot, and open the browser dashboard at master.local: a slider for every servo (0–360°) and an animation timeline. Every module carries two ST3215 serial bus servos — twist and bend — so each module you add makes the robot more capable.',
-      'Everything comes in one box: two cylinder modules, a cuboid module, two motor-driven mecanum wheel tips, a gripper and a camera & light tip (ESP32-CAM + LED), so you can build an arm that picks things up, a rover that drives, or a lamp that sees, straight away.',
+      'Tetrobot Kit V1.0 Large is the full TETROBOT kit, a modular robot you rebuild by hand. The master box (the hub) is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable battery. Join modules and tool tips onto any of its four sides, or onto each other, and the same parts become a robot arm, a rover, a tower or a shape nobody has tried yet.',
+      'Every part has identical universal connector faces, so any part joins any other part by hand. Power and data pass through the connectors to the master box automatically, so there are no wires to plug. Taking a build apart is just as quick.',
+      'Every master box has its own ID. Switch it on, join its Wi-Fi and open the free Tetrobot app on a Windows computer or an Android phone or tablet. The app shows the shape you built, gives every joint its own slider, and plays saved poses back as a motion. Every module carries two ST3215 serial bus servos — twist and bend — so each module you add makes the robot more capable.',
+      'Everything comes in one box: two cylinder modules, a cuboid module, two motor-driven mecanum wheel tips, a gripper and a camera & light tip (ESP32-CAM + 16 colour LEDs), so you can build an arm that picks things up, a rover that drives, or a lamp that sees, straight away.',
       'Want a bigger robot? Add extra V1.0 modules and tool tips at any time. More module designs are on the way.',
     ],
     highlights: [
-      'Build any shape — arm, walker, crawler, tower and more',
+      'Build any shape — arm, rover, tower, desk lamp and more',
       'Join by hand, take apart by hand: rebuild in minutes',
       'Power and data flow through the connectors: no wiring',
-      'Wireless master box: ESP32-C3 and battery, connect from phone or laptop',
-      'Browser dashboard at master.local: servo sliders and an animation timeline',
+      'Wireless master box: ESP32-C3 and battery, with its own Wi-Fi',
+      'Free app for Windows and Android: a slider for every joint, and motions you save and replay',
       'Every module is 2-DOF — bend and twist',
       'Two motor-driven mecanum wheel tips included, so the robot can drive',
       'Gripper included, so the robot can pick things up',
-      'Camera & light tip included (ESP32-CAM + LED): the robot can see, or be a desk lamp',
+      'Camera & light tip included (ESP32-CAM + 16 colour LEDs): the robot can see, or be a desk lamp',
       'Program it however you want',
     ],
     specs: [
       ['Version', 'Tetrobot V1.0 (manual shape-changing)'],
       ['In the kit', 'Master box (hub), 2 cylinder modules, 1 cuboid module, 2 mecanum wheel tips, gripper, camera & light tip'],
       ['Controller', 'ESP32-C3 on the master box’s own PCB'],
-      ['Connection', 'Wi-Fi — connect from your phone or laptop, or over a hotspot'],
+      ['Connection', 'Wi-Fi, from the Tetrobot app'],
       ['Power', 'Rechargeable battery in the master box'],
       ['Master box faces', '4 connectors, one on each side'],
       ['Modules', '2 degrees of freedom each — twist and bend (2 × ST3215 serial bus servos)'],
       ['Module types', 'Cylinder: 2 connector faces · Cuboid: 4 connector faces, so parts join on any of its 4 sides'],
       ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
-      ['Dashboard', 'Browser, at master.local: servo sliders (0–360°) and an animation timeline'],
+      ['App', 'Tetrobot app for Windows and Android (no iPhone or iPad app)'],
+      ['Joint range', 'Bend: half a turn (180°). Twist: a full turn (360°)'],
       ['Programming', 'Open — program any shape the way you want'],
     ],
     inBox: [
@@ -330,7 +332,7 @@ export const catalog: readonly CatalogItem[] = [
       '1 × Tetrobot V1.0 cuboid module',
       '2 × Tetrobot V1.0 mecanum wheel tips (motor driven)',
       '1 × Tetrobot V1.0 gripper',
-      '1 × Tetrobot V1.0 camera & light tip (ESP32-CAM + LED)',
+      '1 × Tetrobot V1.0 camera & light tip (ESP32-CAM + 16 colour LEDs)',
       'Manual — connecting parts, Wi-Fi setup and first steps',
     ],
     countryOfOrigin: 'India',
@@ -354,19 +356,19 @@ export const catalog: readonly CatalogItem[] = [
       '/products/tetrobot-lock/arm-reach.jpg',
       r('parts/master-box.jpg'),
     ],
-    short: 'The starter TETROBOT: a master box, two cylinder modules and a gripper that join by hand into an arm, a walker or a shape of your own — controlled from your browser.',
+    short: 'The starter TETROBOT: a master box, two cylinder modules and a gripper that join by hand into an arm, a tower or a shape of your own — controlled from the free Tetrobot app.',
     description: [
-      'Tetrobot Kit V1.0 Small is the starter version of TETROBOT, the modular robot you rebuild by hand. The master box (the hub) is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable battery. Join the two cylinder modules and the gripper onto its sides, or onto each other, and build a robot arm that picks things up, a walker, or a shape nobody has tried yet.',
+      'Tetrobot Kit V1.0 Small is the starter version of TETROBOT, the modular robot you rebuild by hand. The master box (the hub) is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable battery. Join the two cylinder modules and the gripper onto its sides, or onto each other, and build a robot arm that picks things up, a tower, or a shape nobody has tried yet.',
       'Every part has identical universal connector faces, so any part joins any other part by hand. Power and data pass through the connectors to the master box automatically, so there are no wires to plug.',
-      'Every master box has its own ID. Switch it on, connect from your phone or laptop over Wi-Fi or a hotspot, and open the browser dashboard at master.local: a slider for every servo (0–360°) and an animation timeline.',
+      'Every master box has its own ID. Switch it on, join its Wi-Fi and open the free Tetrobot app on a Windows computer or an Android phone or tablet. The app shows the shape you built, gives every joint its own slider, and plays saved poses back as a motion.',
       'Want more? Add extra V1.0 modules, wheel tips and the camera & light tip at any time, or start with Tetrobot Kit V1.0 Large, which has them all in one box.',
     ],
     highlights: [
-      'Build an arm, a walker and more',
+      'Build an arm, a tower and more',
       'Join by hand, take apart by hand: rebuild in minutes',
       'Power and data flow through the connectors: no wiring',
-      'Wireless master box: ESP32-C3 and battery, connect from phone or laptop',
-      'Browser dashboard at master.local: servo sliders and an animation timeline',
+      'Wireless master box: ESP32-C3 and battery, with its own Wi-Fi',
+      'Free app for Windows and Android: a slider for every joint, and motions you save and replay',
       'Gripper included, so the robot can pick things up',
       'Grows with you: add modules and tool tips any time',
     ],
@@ -374,12 +376,13 @@ export const catalog: readonly CatalogItem[] = [
       ['Version', 'Tetrobot V1.0 (manual shape-changing)'],
       ['In the kit', 'Master box (hub), 2 cylinder modules, gripper'],
       ['Controller', 'ESP32-C3 on the master box’s own PCB'],
-      ['Connection', 'Wi-Fi — connect from your phone or laptop, or over a hotspot'],
+      ['Connection', 'Wi-Fi, from the Tetrobot app'],
       ['Power', 'Rechargeable battery in the master box'],
       ['Master box faces', '4 connectors, one on each side'],
       ['Modules', '2 cylinder modules, 2 degrees of freedom each — twist and bend (2 × ST3215 serial bus servos), 2 connector faces each'],
       ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
-      ['Dashboard', 'Browser, at master.local: servo sliders (0–360°) and an animation timeline'],
+      ['App', 'Tetrobot app for Windows and Android (no iPhone or iPad app)'],
+      ['Joint range', 'Bend: half a turn (180°). Twist: a full turn (360°)'],
       ['Programming', 'Open — program any shape the way you want'],
     ],
     inBox: [
@@ -476,7 +479,7 @@ export const catalog: readonly CatalogItem[] = [
   },
   {
     slug: 'tetrobot-v1-camera-light-tip',
-    name: 'Tetrobot V1.0 Camera & Light Tip — ESP32-CAM + LED',
+    name: 'Tetrobot V1.0 Camera & Light Tip — ESP32-CAM + 16 Colour LEDs',
     brand: 'Nischay Robotics',
     category: 'accessories',
     sku: 'NR-TB-V1-CAMLIGHT',
@@ -485,14 +488,14 @@ export const catalog: readonly CatalogItem[] = [
     checkout: { type: 'whatsapp' },
     // No real photo of the tip on its own yet: renders of the tip first, then a build that uses it.
     images: [r('parts/camera-light-tip-front.jpg'), r('parts/camera-light-tip-top.jpg'), r('mecanum-rover-side.jpg')],
-    short: 'An ESP32-CAM camera and an LED light in one tip: your robot can see, and it also works as a desk light.',
+    short: 'An ESP32-CAM camera and 16 colour LEDs in one tip: your robot can see, and it also works as a desk light.',
     description: [
-      'The camera & light tip joins the end of your robot like any other part. It carries an ESP32-CAM camera and an LED light, so the robot can see where it points and light it up.',
+      'The camera & light tip joins the end of your robot like any other part. It carries an ESP32-CAM camera and 16 colour LEDs, so the robot can see where it points and light it up.',
       'Build a tall shape and it becomes an adjustable desk light that points where you want.',
     ],
-    highlights: ['ESP32-CAM camera', 'LED light', 'Also works as an adjustable desk light'],
-    specs: [['Version', 'Tetrobot V1.0'], ['Camera', 'ESP32-CAM'], ['Light', 'LED'], ['Fits', 'Tetrobot Kit V1.0 master box and modules']],
-    inBox: ['1 × camera & light tip (ESP32-CAM + LED)'],
+    highlights: ['ESP32-CAM camera', '16 colour LEDs', 'Also works as an adjustable desk light'],
+    specs: [['Version', 'Tetrobot V1.0'], ['Camera', 'ESP32-CAM'], ['Light', '16 colour (RGB) LEDs'], ['Fits', 'Tetrobot Kit V1.0 master box and modules']],
+    inBox: ['1 × camera & light tip (ESP32-CAM + 16 colour LEDs)'],
     countryOfOrigin: 'India',
   },
   {

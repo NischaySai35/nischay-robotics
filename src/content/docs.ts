@@ -51,16 +51,16 @@ export const social = {
 export const facts = {
   oneLiner: 'TETROBOT is modular robot building blocks: Lego for real robots.',
   what:
-    'TETROBOT is a modular robot building kit made by Nischay Robotics in Bengaluru, India. Identical motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box — so the same parts rebuild into a robot arm, a rover, a desk lamp or a shape of your own.',
+    'TETROBOT is a modular robot building kit made by Nischay Robotics in Bengaluru, India. Motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box — so the same parts rebuild into a robot arm, a rover, a desk lamp or a shape of your own.',
   module:
-    'Every TETROBOT module carries two ST3215 serial bus servos — one twists, one bends — so each module adds two degrees of freedom.',
+    'TETROBOT modules come in two types: the cylinder, with 2 connector faces, and the cuboid, with 4. Every module carries two ST3215 serial bus servos — one twists, one bends — so each module adds two degrees of freedom.',
   master:
     'The master box is the brain and the battery: an ESP32-C3 controller and a rechargeable battery that power and control every module and tool tip joined to it.',
   connector:
     'Modules join by hand, and power and data flow through the connectors automatically — there are no cables to plug in.',
-  tips: 'Tool tips give a build its job: a gripper, a mecanum wheel, and a camera + light tip (an ESP32-CAM camera and an LED light, which also works as a desk light).',
-  dashboard:
-    'You control TETROBOT from a browser dashboard at master.local, with a slider for every servo (0–360°) and an animation timeline.',
+  tips: 'Tool tips give a build its job: a gripper, a mecanum wheel, and a camera + light tip (an ESP32-CAM camera and 16 colour LEDs, which also work as a desk light).',
+  app:
+    'You control TETROBOT from the free Tetrobot app for Windows and Android. It shows the shape you built, gives every joint its own slider (half a turn of bend, a full turn of twist), and plays saved poses back as a motion.',
   manual:
     'TETROBOT V1 is not self-reconfiguring and does not rebuild itself: you join and separate the modules by hand. Self-reconfiguring robots are a long-term research direction at Nischay Robotics, not a feature of V1.',
   maker:
@@ -142,7 +142,7 @@ const IMG = {
   kit: { src: '/products/tetrobot-lock/kit-parts.jpg', alt: 'Tetrobot Kit V1.0 parts laid out on the floor: the master box, two white-and-teal 2-DOF modules and the gripper tip' },
   arm: { src: '/products/tetrobot-lock/arm-gripper.jpg', alt: 'TETROBOT modules joined into a robot arm, bending forward with the gripper tip on the end' },
   armReach: { src: '/products/tetrobot-lock/arm-reach.jpg', alt: 'TETROBOT robot arm reaching forward with its gripper open, ready to pick something up' },
-  walker: { src: '/products/tetrobot-lock/walker.jpg', alt: 'TETROBOT walker: the master box raised on two bent modules like legs' },
+  walker: { src: '/products/tetrobot-lock/walker.jpg', alt: 'TETROBOT arch: the master box raised on two bent modules' },
   line: { src: '/products/tetrobot-lock/line.jpg', alt: 'TETROBOT master box with a module straightened out on each side, all in one line' },
   bend: { src: '/products/tetrobot-lock/bend.jpg', alt: 'TETROBOT master box with a module bent down on each side' },
   crawler: { src: '/products/tetrobot-lock/crawler.jpg', alt: 'TETROBOT crawler: the master box lying flat with a module joined to each side' },
@@ -163,8 +163,8 @@ const rdVideo = videos.find((v) => v.featured)
 /** Setup every build guide starts with. */
 const SETUP_STEPS = [
   { title: 'Charge the master box', body: 'The master box holds the battery and the ESP32-C3 controller. Charge it before you start building.' },
-  { title: 'Switch on and connect', body: 'Switch the master box on and connect your phone or laptop to it over Wi-Fi (or put both on the same hotspot), as the kit manual describes.' },
-  { title: 'Open the dashboard', body: 'Open a browser and go to **master.local**. You get a slider for every servo (0–360°) and an animation timeline. No app to install.' },
+  { title: 'Get the app', body: 'While you have internet, install the free [Tetrobot app](/software#download) on a Windows computer or an Android phone or tablet.' },
+  { title: 'Switch on and connect', body: 'Switch the master box on and join its Wi-Fi, as the kit manual describes. “No internet” is normal: stay connected. Then press **Auto-detect robot** in the app.' },
 ] as const
 
 /** A build guide. Real steps are not written yet, so it says so instead of guessing. */
@@ -209,8 +209,8 @@ export const faq: readonly { q: string; a: string }[] = [
   { q: 'What is the TETROBOT master box?', a: `${facts.master} It is the one central box every build connects back to.` },
   { q: 'What tool tips are available?', a: `${facts.tips} See prices in the [shop](/shop).` },
   { q: 'What can I build with TETROBOT?', a: `${facts.builds} Step-by-step guides are on the [build page](/build).` },
-  { q: 'How do I control TETROBOT?', a: facts.dashboard },
-  { q: 'Do I need to know how to code?', a: 'No. The browser dashboard at master.local lets you move every servo with a slider and put movements together on an animation timeline, without writing code.' },
+  { q: 'How do I control TETROBOT?', a: `${facts.app} There is no app for iPhone or iPad.` },
+  { q: 'Do I need to know how to code?', a: 'No. In the Tetrobot app you move every joint with a slider and play saved poses back as a motion, without writing code.' },
   { q: 'Who is TETROBOT for?', a: facts.audience },
   { q: 'How do I buy or rent TETROBOT?', a: `${facts.offer} You can also buy Tetrobot Kit V1.0 directly in the [shop](/shop/tetrobot-kit-v1).` },
   { q: 'How much does TETROBOT cost?', a: `${facts.kit} Extra modules and tool tips are sold separately. Rental per workshop and bulk kit pricing are quoted on request — [contact us](/contact).` },
@@ -250,7 +250,7 @@ export const docs: readonly Doc[] = [
               `**Modules.** ${facts.module}`,
               `**The master box.** ${facts.master}`,
               `**Tool tips.** ${facts.tips}`,
-              `**The dashboard.** ${facts.dashboard}`,
+              `**The app.** ${facts.app}`,
             ],
           },
           { p: `${facts.connector} [How it works](/how-it-works) explains the whole system at a high level.` },
@@ -262,10 +262,10 @@ export const docs: readonly Doc[] = [
         blocks: [
           {
             ul: [
-              '**One part, many robots.** Every module is identical, so any module joins any other module, the master box or a tool tip. Rebuilding an arm into a rover means rearranging the same parts, not buying new ones.',
+              '**Few parts, many robots.** Every part has the same connector face, so any module joins any other module, the master box or a tool tip. Rebuilding an arm into a rover means rearranging the same parts, not buying new ones.',
               '**No wiring.** Power and data flow through the connectors to the master box, so there are no cables to plug, route or lose.',
               '**Real actuators.** Each module moves on two ST3215 serial bus servos, the kind used in real robot arms, not hobby toys.',
-              '**Control from a browser.** Nothing to install: open master.local, move each joint with a slider and put moves together on a timeline.',
+              '**Control from an app.** Free for Windows and Android: move each joint with a slider, save poses and play them back as a motion.',
               '**Built to be rebuilt.** Join by hand, take apart by hand — made for a workshop where every group builds something different.',
             ],
           },
@@ -281,7 +281,7 @@ export const docs: readonly Doc[] = [
             cards: [
               { title: 'Gripper', body: 'Turns the end of a chain into a hand that picks things up. Included in both Tetrobot Kit V1.0 sizes, or sold on its own.', to: '/shop/tetrobot-v1-gripper-tip', ...shape('parts/gripper-tip-front') },
               { title: 'Mecanum wheel', body: 'A driven wheel tip, so a build can roll: rovers, carts and wheeled arms.', to: '/shop/tetrobot-v1-wheel-tip', ...shape('parts/wheel-tip-mecanum-front') },
-              { title: 'Camera + light', body: 'An ESP32-CAM camera and an LED light on the end of a build. It also works as a desk light.', to: '/shop/tetrobot-v1-camera-light-tip', ...shape('parts/camera-light-tip-front') },
+              { title: 'Camera + light', body: 'An ESP32-CAM camera and 16 colour LEDs on the end of a build. It also works as a desk light.', to: '/shop/tetrobot-v1-camera-light-tip', ...shape('parts/camera-light-tip-front') },
             ],
           },
         ],
@@ -345,7 +345,7 @@ export const docs: readonly Doc[] = [
               ['Controller', 'ESP32-C3 in the master box'],
               ['Actuators', '2 × ST3215 serial bus servos per module (twist + bend)'],
               ['Joining', 'By hand; power and data pass through the connectors'],
-              ['Control', 'Browser dashboard at master.local'],
+              ['Control', 'Tetrobot app for Windows and Android'],
               ['Ships from', 'Bengaluru, to anywhere in India'],
             ],
           },
@@ -360,11 +360,11 @@ export const docs: readonly Doc[] = [
     label: 'How it works',
     kicker: 'How it works',
     kind: 'page',
-    title: 'How TETROBOT Works — Modules, Master Box, Dashboard',
+    title: 'How TETROBOT Works — Modules, Master Box, App',
     description:
-      'How TETROBOT works: identical 2-DOF modules join by hand, power and data flow to an ESP32-C3 master box, and you control it all from a browser at master.local.',
+      'How TETROBOT works: 2-DOF modules join by hand, power and data flow to an ESP32-C3 master box, and you control it all from an app for Windows and Android.',
     h1: 'How TETROBOT works',
-    lead: 'Four parts, one idea: build a robot out of identical blocks, then rebuild it into a different robot with the same blocks.',
+    lead: 'Four parts, one idea: build a robot out of a few kinds of block, then rebuild it into a different robot with the same blocks.',
     image: IMG.line.src,
     imageAlt: IMG.line.alt,
     sections: [
@@ -381,7 +381,7 @@ export const docs: readonly Doc[] = [
         label: 'Joining parts',
         blocks: [
           { p: facts.connector },
-          { p: 'Every module has the same universal connector faces, so any part can join any other part: module to module, module to master box, module to tool tip. There is no "right" module for a position — they are interchangeable.' },
+          { p: 'Every part has the same universal connector faces, so any part can join any other part: module to module, module to master box, module to tool tip. Use a cylinder module to make a chain longer, and a cuboid module where the shape branches.' },
           { p: 'We describe what the connector does, not how it is built: its internal design is not published.' },
         ],
       },
@@ -398,11 +398,11 @@ export const docs: readonly Doc[] = [
         blocks: [{ p: `${facts.tips} A tip joins the end of a chain the same way a module does.` }],
       },
       {
-        id: 'dashboard',
-        label: 'The dashboard',
+        id: 'app',
+        label: 'The app',
         blocks: [
-          { p: facts.dashboard },
-          { ul: ['**Sliders** move one servo at a time, from 0 to 360°, so you can pose a build joint by joint.', '**The animation timeline** strings poses together into a movement you can play back.', '**Nothing to install:** it runs in the browser of the phone or laptop connected to the master box.'] },
+          { p: facts.app },
+          { ul: ['**Sliders** move one joint at a time, so you can pose a build step by step. Bend covers half a turn, twist a full turn.', '**Motions** string saved poses together into a movement you can play back.', '**No internet needed to drive:** the app talks to the master box over its own Wi-Fi. Get it on the [software page](/software#download).'] },
         ],
       },
       {
@@ -414,7 +414,7 @@ export const docs: readonly Doc[] = [
               { title: 'Pick a shape', body: 'An arm, a rover, a lamp — or something new. The [build guides](/build) are a good start.' },
               { title: 'Join the parts by hand', body: 'Modules and tool tips join onto the master box and each other. No wiring.' },
               ...SETUP_STEPS.slice(1),
-              { title: 'Pose and animate', body: 'Move each joint with its slider, then put poses together on the animation timeline.' },
+              { title: 'Pose and animate', body: 'Move each joint with its slider, then save poses and play them back as a motion.' },
               { title: 'Rebuild', body: 'Take it apart by hand and build the next shape from the same parts.' },
             ],
           },
@@ -434,7 +434,7 @@ export const docs: readonly Doc[] = [
     description:
       'Step-by-step TETROBOT build guides: a two-wheeled rover, an adjustable desk lamp and a pick-and-place robot arm, all from the same modular robot parts.',
     h1: 'TETROBOT build guides',
-    lead: 'Three builds from the same parts. Each one starts the same way — charge, connect, open master.local. Full step-by-step instructions are coming soon.',
+    lead: 'Three builds from the same parts. Each one starts the same way — charge, get the app, connect. Full step-by-step instructions are coming soon.',
     image: IMG.armReach.src,
     imageAlt: IMG.armReach.alt,
     sections: [
@@ -445,7 +445,7 @@ export const docs: readonly Doc[] = [
           {
             cards: [
               { title: 'Build a 2-wheel rover', body: 'A rover on mecanum wheel tips, and the same rover with a gripper arm.', to: '/build/two-wheel-rover', ...IMG.crawler },
-              { title: 'Make a desk lamp', body: 'An adjustable desk lamp with the camera + light tip, aimed from your browser.', to: '/build/desk-lamp', ...IMG.towerHead },
+              { title: 'Make a desk lamp', body: 'An adjustable desk lamp with the camera + light tip, aimed from the app.', to: '/build/desk-lamp', ...IMG.towerHead },
               { title: 'Pick-and-place arm', body: 'A robot arm with the gripper tip that picks something up and puts it down.', to: '/build/pick-and-place-arm', ...IMG.arm },
             ],
           },
@@ -463,11 +463,11 @@ export const docs: readonly Doc[] = [
     label: 'Pick-and-place arm',
     title: 'Build a Pick-and-Place Robot Arm with TETROBOT',
     description:
-      'Build guide: a TETROBOT pick-and-place robot arm with the gripper tip, controlled from your browser at master.local. Full steps coming soon.',
+      'Build guide: a TETROBOT pick-and-place robot arm with the gripper tip, controlled from the Tetrobot app. Full steps coming soon.',
     h1: 'Build a pick-and-place robot arm',
     lead: 'TETROBOT modules joined into a robot arm with the gripper tip, to pick an object up and put it somewhere else.',
     img: IMG.arm,
-    about: 'A pick-and-place arm is one of the TETROBOT demo builds: modules joined by hand into an arm, with the gripper tip on the end. You pose it with the servo sliders and turn the poses into a movement on the animation timeline.',
+    about: 'A pick-and-place arm is one of the TETROBOT demo builds: modules joined by hand into an arm, with the gripper tip on the end. You pose it with the joint sliders in the app and play the poses back as a motion.',
   }),
   guide({
     path: '/build/two-wheel-rover',
@@ -485,11 +485,11 @@ export const docs: readonly Doc[] = [
     label: 'Desk lamp',
     title: 'Make an Adjustable Robotic Desk Lamp with TETROBOT',
     description:
-      'Build guide: an adjustable TETROBOT desk lamp with the ESP32-CAM camera + LED light tip, aimed from your browser. Full steps coming soon.',
+      'Build guide: an adjustable TETROBOT desk lamp with the ESP32-CAM camera + colour LED tip, aimed from the app. Full steps coming soon.',
     h1: 'Make a desk lamp',
-    lead: 'TETROBOT modules built into a tall shape with the camera + light tip on top: an adjustable desk lamp you aim from your browser.',
+    lead: 'TETROBOT modules built into a tall shape with the camera + light tip on top: an adjustable desk lamp you aim from the app.',
     img: IMG.towerHead,
-    about: 'The adjustable desk lamp is a TETROBOT demo build. The camera + light tip carries an ESP32-CAM camera and an LED light, and also works as a desk light.',
+    about: 'The adjustable desk lamp is a TETROBOT demo build. The camera + light tip carries an ESP32-CAM camera and 16 colour LEDs, and also works as a desk light.',
   }),
 
   /* ------------------------------------------------------------- use cases */
@@ -518,7 +518,7 @@ export const docs: readonly Doc[] = [
         id: 'schools-colleges',
         label: 'School & college labs',
         blocks: [
-          { p: 'A robotics lab gets real actuators (ST3215 serial bus servos), a real controller (ESP32-C3) and a browser dashboard students can use on day one. The same kit teaches joints and degrees of freedom, kinematics, and planning a movement as a sequence of poses — then gets rebuilt for the next batch.' },
+          { p: 'A robotics lab gets real actuators (ST3215 serial bus servos), a real controller (ESP32-C3) and an app students can use on day one. The same kit teaches joints and degrees of freedom, kinematics, and planning a movement as a sequence of poses — then gets rebuilt for the next batch.' },
         ],
       },
       {
@@ -674,7 +674,7 @@ export const docs: readonly Doc[] = [
         label: 'TETROBOT',
         blocks: [
           { p: `What came out of it is TETROBOT. ${facts.oneLiner} ${facts.what}` },
-          { p: `${facts.module} ${facts.master} ${facts.dashboard}` },
+          { p: `${facts.module} ${facts.master} ${facts.app}` },
           { p: facts.manual },
         ],
       },

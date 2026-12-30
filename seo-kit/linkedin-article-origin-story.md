@@ -21,7 +21,7 @@ I built a modular robotic arm, designed, printed and wired alone, that took 2nd 
 
 TETROBOT is modular robot building blocks: Lego for real robots.
 
-Identical motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box. Every module carries two ST3215 serial bus servos, one to twist and one to bend. The master box holds an ESP32-C3 controller and a battery. You control it all from a browser dashboard at master.local, with a slider for every servo and an animation timeline.
+Motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box. Every module carries two ST3215 serial bus servos, one to twist and one to bend. The master box holds an ESP32-C3 controller and a battery. You control it all from the free Tetrobot app for Windows and Android, with a slider for every joint and saved poses that play back as a motion.
 
 Demo builds include a pick-and-place arm, a two-wheeled rover, a wheeled rover with a gripper arm, and an adjustable desk lamp.
 
@@ -40,7 +40,7 @@ Robotics workshop companies, schools and colleges can rent TETROBOT kits per wor
 
 ## Short post to share the article (under 1,300 characters)
 
-After more than a year of building, breaking and fixing: TETROBOT: modular robot building blocks, Lego for real robots. Identical 2-DOF modules join by hand, power and data flow to one master box, and you control it from your browser.
+After more than a year of building, breaking and fixing: TETROBOT: modular robot building blocks, Lego for real robots. 2-DOF modules join by hand, power and data flow to one master box, and you control it from an app.
 
 The full story, from a TechGium podium to a modular robot kit: {link to article}
 

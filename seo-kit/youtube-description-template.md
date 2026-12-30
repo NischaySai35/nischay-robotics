@@ -13,9 +13,9 @@ TETROBOT {build name}: {one sentence on what happens in this video}. TETROBOT is
 🎓 Book a demo or rent kits for your workshop: https://nischayrobotics.in/contact
 
 WHAT IS TETROBOT?
-Identical motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box. Every module carries two ST3215 serial bus servos (twist + bend). The master box holds an ESP32-C3 controller and a battery. You control everything from a browser dashboard at master.local, with a slider for every servo (0–360°) and an animation timeline.
+Motorised modules join by hand through identical universal connector faces, and power and data pass through the connectors to one central master box. Every module carries two ST3215 serial bus servos (twist + bend). The master box holds an ESP32-C3 controller and a battery. You control everything from the free Tetrobot app for Windows and Android: https://nischayrobotics.in/software
 
-Tool tips: gripper, mecanum wheel, camera + light (ESP32-CAM camera + LED light, also a desk light).
+Tool tips: gripper, mecanum wheel, camera + light (ESP32-CAM camera + 16 colour LEDs, also a desk light).
 Demo builds: pick-and-place arm, two-wheeled rover, wheeled rover with gripper arm, adjustable desk lamp.
 
 Note: TETROBOT V1 is joined by hand. It is not self-reconfiguring.
@@ -23,7 +23,7 @@ Note: TETROBOT V1 is joined by hand. It is not self-reconfiguring.
 IN THIS VIDEO
 0:00 {intro}
 {0:15} {building it by hand}
-{0:45} {dashboard: sliders and timeline}
+{0:45} {the app: sliders and motions}
 {1:30} {result}
 
 FOR WORKSHOPS, SCHOOLS AND COLLEGES
