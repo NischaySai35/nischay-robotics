@@ -29,7 +29,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 import { createServer, loadEnv } from 'vite'
-import { SHOP_DESCRIPTION, availabilityLabel, categories, isShoppable, listed, priceText, store } from '../src/content/catalog.ts'
+import { SHOP_DESCRIPTION, availabilityLabel, categories, isShoppable, listed, metaDescription, priceText, store } from '../src/content/catalog.ts'
 import type { CatalogItem } from '../src/content/catalog.ts'
 import { docToText, facts, faq, plain, posts, publishedDocs, social } from '../src/content/docs.ts'
 import { policies } from '../src/content/policies.ts'
@@ -157,7 +157,7 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
     list.push({
       path: `/shop/${p.slug}`,
       title: `${p.name}${price} | Nischay Robotics`,
-      description: `${p.short} ${cost ? `${cost[0].toUpperCase()}${cost.slice(1)}, ${store.priceNote.toLowerCase()}.` : ''} Ships from Bengaluru across India.`,
+      description: metaDescription(p),
       image: p.images[0],
       imageAlt: p.name,
       priority: 0.8,

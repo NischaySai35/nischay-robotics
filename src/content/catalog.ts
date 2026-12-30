@@ -853,6 +853,13 @@ export const inr = rupees
 export const priceText = (p: Pick<CatalogItem, 'price' | 'variants'>) =>
   p.price === null ? null : p.variants ? `from ${rupees(p.price)}` : rupees(p.price)
 
+/** A product page's search-result description. Pre-orders never claim to ship. */
+export const metaDescription = (p: CatalogItem) => {
+  const cost = priceText(p)
+  const priced = cost ? `${cost[0].toUpperCase()}${cost.slice(1)}, ${store.priceNote.toLowerCase()}.` : ''
+  return `${p.short} ${priced} ${p.availability === 'preorder' ? 'Not shipping yet.' : 'Ships from Bengaluru across India.'}`
+}
+
 export const discountPct = (p: CatalogItem) =>
   p.price && p.mrp && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0
 

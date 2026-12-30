@@ -64,14 +64,15 @@ const returnPolicyJsonLd = () => ({
 /**
  * The one Offer builder: every Product on the site gets its offer from here,
  * so price, shipping and returns can't go missing on one page. `null` when the
- * product has no price yet.
+ * product has no price, or is a pre-order: those can't be bought or shipped
+ * yet, so Google must not be given a price and dispatch time for them.
  *
  * Always a plain Offer: Google's merchant listings don't accept AggregateOffer.
  * A product with versions uses the first one, which is the price and SKU its
  * page opens on.
  */
 function offerJsonLd(p: CatalogItem, siteUrl: string) {
-  if (p.price === null) return null
+  if (p.price === null || p.availability === 'preorder') return null
   const price = p.variants?.[0].price ?? p.price
   return {
     '@type': 'Offer',
@@ -97,9 +98,9 @@ function offerJsonLd(p: CatalogItem, siteUrl: string) {
 }
 
 /**
- * Product data for a shop page. `null` when there is no price (quote-only
- * items): Google rejects a Product without an offer, so such a page carries
- * no Product markup until it gets a price.
+ * Product data for a shop page. `null` when there is no offer (quote-only and
+ * pre-order items): Google rejects a Product without one, so such a page
+ * carries no Product markup until it is really on sale.
  */
 export function productJsonLd(p: CatalogItem, siteUrl: string, summary?: ReviewSummary | null) {
   const url = `${siteUrl}/shop/${p.slug}`

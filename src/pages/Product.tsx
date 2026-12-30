@@ -14,7 +14,7 @@ import { ProductGallery } from '@/components/shop/ProductGallery'
 import { TrustStrip } from '@/pages/Shop'
 import { Link } from '@/components/ui/Link'
 import { Button, Reveal } from '@/components/ui/primitives'
-import { categories, deliveryLine, freeShippingLine, inr, listed, priceText, store } from '@/content/catalog'
+import { categories, deliveryLine, freeShippingLine, inr, listed, metaDescription, priceText, store } from '@/content/catalog'
 import type { CatalogItem, Variant } from '@/content/catalog'
 import { contact, links, seo } from '@/content/site'
 import { breadcrumbJsonLd, productJsonLd } from '@/content/structuredData'
@@ -273,7 +273,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
 
   usePageMeta({
     title: `${item.name}${cost ? ` — ${cost}` : ''} | Nischay Robotics`,
-    description: `${item.short} ${cost ? `${cost[0].toUpperCase()}${cost.slice(1)}, ${store.priceNote.toLowerCase()}.` : ''} Ships from Bengaluru across India.`,
+    description: metaDescription(item),
     path: `/shop/${item.slug}`,
     image: item.images[0],
   })
