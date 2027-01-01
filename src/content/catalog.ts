@@ -353,9 +353,7 @@ export const catalog: readonly CatalogItem[] = [
      Prices and kit contents: prices.ts. The Master Box holds the ESP32-C3
      controller and battery. Every module is 2-DOF (twist + bend, 2 × ST3215).
      Any module joins any module, the Master Box or a tool tip, by hand; power
-     and data pass through.
-     PATENT: never describe HOW the connector locks or releases, or its
-     contact layout — only what it does.                                      */
+     and data pass through.                                                   */
   {
     ...kitBase(kits.large),
     availability: 'in_stock',

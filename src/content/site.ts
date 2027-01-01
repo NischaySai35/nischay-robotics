@@ -332,7 +332,7 @@ export const collaborate = {
     },
     {
       title: 'Funding',
-      body: 'Grants, pre-seed or sponsored research to fund components, iteration and the patent process for MICROBOTS.',
+      body: 'Grants, pre-seed or sponsored research to fund components and iteration for MICROBOTS.',
     },
     {
       title: 'Collaborators',

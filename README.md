@@ -349,8 +349,8 @@ browser `main.tsx` mounts the app over it. Check with
 - **Leads** from `/contact` go to the Firestore `waitlist` collection with
   `product: "demo-request"` (visible at `/#/admin`) and to your inbox through
   the EmailJS admin template.
-- **Rules**: never describe how the connector locks, releases or makes
-  contact; never call TETROBOT V1 self-reconfiguring. `seo-kit/` holds the
+- **Rules**: connector details only from the real files or from Nischay, never
+  guessed; never call TETROBOT V1 self-reconfiguring. `seo-kit/` holds the
   GitHub README, YouTube template, Hackster write-up and LinkedIn article.
 
 ## What's where

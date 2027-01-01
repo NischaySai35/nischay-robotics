@@ -11,9 +11,8 @@
    so what Google, AI assistants and visitors read can never drift apart.
 
    HARD RULES for anything written here:
-     1. PATENT — never describe HOW the connector joins, locks or releases
-        (no springs, latches, fins, buttons, contact layout). Only what it
-        does: modules join by hand; power and data flow through.
+     1. Connector details may be written, but only from the real files or
+        from Nischay, never guessed. There is no patent.
      2. TETROBOT V1 is joined BY HAND. Never call it self-reconfiguring or
         automatic. Self-reconfiguration is the R&D line / long-term vision.
      3. No invented facts, reviews, customers or numbers. Unsure → a

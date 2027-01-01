@@ -2,8 +2,6 @@
   README for the public "tetrobot" GitHub repository.
   Copy this file to the repo root as README.md.
   Before publishing, resolve every TODO below and delete this comment.
-  PATENT RULE: never add how the connector joins, locks or releases, or its
-  contact layout. Describe only what it does.
 -->
 
 # TETROBOT

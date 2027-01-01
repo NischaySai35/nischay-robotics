@@ -6,8 +6,8 @@
    button. Counts and prices come from prices.ts, promises from `store` in
    catalog.ts, which the policy pages use too.
 
-   Rules: TETROBOT V1.0 is joined BY HAND. Never describe how the connector
-   locks or releases. No numbers that are not already on the site.
+   Rules: TETROBOT V1.0 is joined BY HAND. No numbers that are not already
+   on the site.
    ========================================================================= */
 
 import { deliveryLine, imageAlt, imageNote, store } from './catalog.ts'
