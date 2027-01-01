@@ -454,3 +454,14 @@ a root domain, set `base: '/<repo>/'` in `vite.config.ts` first, then publish
 - Video tiles are real `<button>`s, keyboard-operable, and load no YouTube
   JavaScript (or cookies) until clicked.
 - Focus rings are gold and visible on every interactive element.
+
+---
+
+## Licence
+
+The code is open source under the [Apache License 2.0](LICENSE). You may use,
+change and sell it, if you keep the licence and the [NOTICE](NOTICE).
+
+The names and logos, the photos, renders and videos in `public/`, and the words
+in `src/content/` and `seo-kit/` are not part of that licence. Using the code for
+your own site? Replace them with your own.

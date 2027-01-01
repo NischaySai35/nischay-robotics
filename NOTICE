@@ -1,0 +1,16 @@
+Nischay Robotics website
+Copyright 2026-2027 Nischay Robotics (https://nischayrobotics.in)
+
+The code in this repository is licensed under the Apache License 2.0 (see LICENSE).
+
+Not covered by that licence. All rights stay with their owners:
+
+- The names and logos "Nischay Robotics" and "TETROBOT".
+- Photos, renders, videos and link-preview pictures in public/.
+- The words on the pages: src/content/ and seo-kit/.
+
+Made by others, under their own terms:
+
+- public/products/so101/: product photos of the SO-101, an open-source design by
+  TheRobotStudio and Hugging Face (Apache License 2.0).
+- Packages listed in package.json: see the licence inside each package.
