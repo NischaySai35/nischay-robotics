@@ -459,9 +459,9 @@ a root domain, set `base: '/<repo>/'` in `vite.config.ts` first, then publish
 
 ## Licence
 
-The code is open source under the [Apache License 2.0](LICENSE). You may use,
-change and sell it, if you keep the licence and the [NOTICE](NOTICE).
+You may read, learn from and change this code for noncommercial purposes under
+the [PolyForm Noncommercial License 1.0.0](LICENSE). To use it in a business or
+to sell it, [ask for written permission first](COMMERCIAL.md).
 
 The names and logos, the photos, renders and videos in `public/`, and the words
-in `src/content/` and `seo-kit/` are not part of that licence. Using the code for
-your own site? Replace them with your own.
+in `src/content/` and `seo-kit/` are not part of that licence. See [NOTICE](NOTICE).
