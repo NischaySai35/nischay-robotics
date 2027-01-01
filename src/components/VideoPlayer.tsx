@@ -14,7 +14,7 @@ import type { OpenVideo } from '@/lib/videoContext'
    for each. Instead one modal lives at the root and anything can open it:
 
      const play = useVideoPlayer()
-     play('5Z3qYwFF2VI', 'Shape-changing modular robots')
+     play(kitVideo.id, kitVideo.title)
 
    The iframe only exists while the modal is open, so closing it genuinely
    stops playback rather than hiding a still-running player.

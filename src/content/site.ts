@@ -174,11 +174,6 @@ export const videos: readonly Video[] = [
     id: 'RQwUj5jST9s',
     title: 'This is just the START | TETROBOT: One Robot Kit, Any Shape',
     caption: 'Real TETROBOT V1.0 hardware, joined by hand',
-  },
-  {
-    id: '5Z3qYwFF2VI',
-    title: 'Shape-changing modular robots',
-    caption: 'R&D prototype (not TETROBOT V1): transformable units reconfiguring into new bodies',
     featured: true,
   },
   {
@@ -558,8 +553,8 @@ export const pageAt = (path: PageInfo['path']): PageInfo => pages.find((p) => p.
 export const seo = {
   title: 'Nischay Robotics — TETROBOT modular robot building blocks',
   description: `TETROBOT: modular robot kits you join by hand into rovers, arms and lamps. Small ${rupees(kits.small.price)}, Large ${rupees(kits.large.price)}, Mega ${rupees(kits.mega.price)}. Built in Bengaluru.`,
-  /** Link-preview picture for pages without their own. Made by scripts/kit_images.py. */
-  shareImage: '/og-image.jpg',
+  /** Link-preview picture for pages without their own. Made by scripts/share_images.py. */
+  shareImage: '/share/kits.jpg',
   /** The live domain. Change it here AND in index.html and public/robots.txt
    *  (static files the build copies as-is). The sitemap, product pages and
    *  Merchant feed are generated from this value. */

@@ -35,7 +35,7 @@ are the placeholders waiting on you:
 | **Video IDs** | `videos` in `site.ts` | Send me the part after `youtu.be/`. Three slots are currently "coming soon" tiles. |
 | **YouTube channel URL** | `links.youtube` | Currently a guess — replace with your real channel URL. |
 | **Tetrobot docs** | `links.docs` | `null` renders a disabled "Docs — coming soon" button instead of a dead link. Set a URL and the button activates itself. |
-| ~~Social preview image~~ | — | ✅ Done — `public/og-image.jpg`, generated from the logo. |
+| ~~Social preview image~~ | — | ✅ Done — `public/share/*.jpg`, made by `scripts/share_images.py`. |
 | **Domain** | `seo.url`, `index.html`, `public/robots.txt` | Currently `nischayrobotics.in`. Change all three together if the domain differs; the sitemap is generated from `seo.url`. |
 | **Company email** | `contact.email` | Personal address for now; swap if you register a company one. |
 | **Discord invite** | `links.discord` | `null` shows "Discord opening soon". Paste a never-expiring invite and the Community band, footer link and waitlist-success prompt all go live. |
@@ -238,8 +238,9 @@ source art. **Neither is referenced by the site** — both are ~355KB, far too
 heavy to ship as a favicon. They stay in the repo as the masters.
 
 What actually ships is generated from them: `icon-{32,48,96,192,256,512}.png`,
-cropped to the star's bounding box and downscaled, plus `og-image.jpg`
-(1200×630, 73KB) for social previews.
+cropped to the star's bounding box and downscaled, plus the old
+`og-image.jpg`. Link previews now use `public/share/*.jpg`, made by
+`scripts/share_images.py`.
 
 **If you replace the logo**, drop the new art in as `public/icon.png` and
 regenerate the set — any image editor or online resizer will do, as long as you
@@ -272,8 +273,12 @@ Repo and copy live in `software` in `src/content/site.ts`; the logic is in
 
 ## Shop
 
+**Prices and kit contents** live in [`src/content/prices.ts`](src/content/prices.ts) and nowhere
+else. After changing one, run `python scripts/share_images.py`, then `npm run deploy`.
+
 Products live in [`src/content/catalog.ts`](src/content/catalog.ts). To add one, copy the
-commented EXAMPLE block there, put its photos in `public/products/<slug>/`, and push.
+commented EXAMPLE block there, put its photos in `public/products/<slug>/`, `git add` them,
+run `python scripts/thumbs.py` (small copies for cards), then `npm run deploy`.
 Each build then generates, from that one file:
 
 - `/shop` (grid with categories, search, sort) and `/shop/<slug>` (product page)

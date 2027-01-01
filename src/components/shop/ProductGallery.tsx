@@ -5,8 +5,10 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useInView } from 'motion/react'
 import { imageAltFor, imageNote } from '@/content/catalog'
+import { RenderTag } from '@/components/shop/KitParts'
 import { NoPhoto } from '@/components/shop/ShopParts'
 import type { CatalogItem } from '@/content/catalog'
+import { thumb } from '@/content/thumbs'
 import { useReducedMotion } from '@/hooks/useEnvironment'
 import { pauseScroll, resumeScroll } from '@/lib/scroll'
 
@@ -199,11 +201,12 @@ function Lightbox({
                     onSelect(i)
                     setGrid(false)
                   }}
-                  className={`block aspect-[4/3] w-full overflow-hidden rounded-xl transition ${
+                  className={`relative block aspect-[4/3] w-full overflow-hidden rounded-xl transition ${
                     i === index ? 'ring-gold ring-2' : 'opacity-85 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt={imageAltFor(item, img, i)} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
+                  <img src={thumb(img)} alt={imageAltFor(item, img, i)} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
+                  <RenderTag src={img} className="bottom-2 left-2" />
                 </button>
               </li>
             ))}
@@ -237,6 +240,7 @@ function Lightbox({
                     className="block max-h-[calc(100vh-11rem)] w-auto max-w-full object-contain transition-transform duration-200 ease-out select-none"
                     style={zoom ? { transform: `scale(${ZOOM})`, transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
                   />
+                  <RenderTag src={src} />
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -265,7 +269,7 @@ function Lightbox({
                   i === index ? 'border-gold' : 'border-transparent opacity-55 hover:opacity-100'
                 }`}
               >
-                <img src={img} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <img src={thumb(img)} alt="" loading="lazy" className="h-full w-full object-cover" />
               </button>
             ))}
           </div>
@@ -404,6 +408,7 @@ export function ProductGallery({ item }: { item: CatalogItem }) {
           </>
         )}
 
+        <RenderTag src={src} />
         <span className="pointer-events-none absolute top-3 right-3 z-10 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white tabular-nums backdrop-blur-md">
           {index + 1} / {n}
         </span>
@@ -448,7 +453,7 @@ export function ProductGallery({ item }: { item: CatalogItem }) {
                 i === index ? 'border-gold' : 'border-transparent opacity-70 hover:opacity-100'
               }`}
             >
-              <img src={img} alt={imageAltFor(item, img, i)} loading="lazy" className="h-full w-full object-cover" />
+              <img src={thumb(img)} alt={imageAltFor(item, img, i)} loading="lazy" className="h-full w-full object-cover" />
             </button>
           ))}
         </div>

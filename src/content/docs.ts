@@ -161,7 +161,6 @@ const STEPS_COMING_SOON =
 
 const v1Video = videos.find((v) => v.id === 'uAA7hWnqpAw')
 const techgiumVideo = videos.find((v) => v.id === '7i2y1PvKCtw')
-const rdVideo = videos.find((v) => v.featured)
 
 /** A picture and name for a single part, as a card that opens its shop page. */
 const partCard = (id: (typeof partIds)[number], body: string) => ({
@@ -344,15 +343,12 @@ export const docs: readonly Doc[] = [
         label: 'Videos',
         blocks: [
           { video: { ...kitVideo, caption: 'Real TETROBOT V1.0 hardware, joined by hand.' } },
-          // V1 demo next; the two after it are earlier prototypes. Add more V1 build videos here as they go up.
+          // V1 demo next; the one after it is an earlier prototype. Add more V1 build videos here as they go up.
           ...(v1Video?.id
             ? [{ video: { id: v1Video.id, title: v1Video.title, caption: 'The TETROBOT V1 demo: one modular robot kit, joined by hand into different shapes.' } }]
             : []),
           ...(techgiumVideo?.id
             ? [{ video: { id: techgiumVideo.id, title: techgiumVideo.title, caption: 'Earlier prototype: the solo-built modular robotic arm that took 2nd place at TechGium by L&T Technology Services.' } }]
-            : []),
-          ...(rdVideo?.id
-            ? [{ video: { id: rdVideo.id, title: rdVideo.title, caption: 'R&D prototype, not TETROBOT V1: the self-reconfiguring research line behind the long-term vision.' } }]
             : []),
           { p: `More on the [YouTube channel](${social.youtube}) and the [build videos page](/prototypes).` },
         ],

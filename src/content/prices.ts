@@ -11,8 +11,8 @@
    "If bought separately" and "You save" are calculated below from the part
    prices. Never type them by hand.
 
-   After changing a kit or a price, run `python scripts/kit_images.py` so the
-   share images and the "in the box" pictures match, then build.
+   After changing a kit or a price, run `python scripts/share_images.py` so the
+   link-preview pictures match, then build. The build stops if you forget.
 
    All prices are in rupees and include all taxes.
    No imports on purpose: every other content file imports this one.
@@ -137,6 +137,9 @@ export const smallToLarge = (() => {
     .map((id) => ({ id, n: large.contents[id] - small.contents[id] }))
   return { wheels, withWheels, more: large.price - withWheels, extra }
 })()
+
+/** Everything the link-preview pictures print, so the build can tell when they are old. */
+export const shareFacts: readonly string[] = kitList.map((k) => [k.name, k.line, rupees(k.price), rupees(separatePrice(k)), rupees(saving(k)), ...kitContents(k)].join(' | '))
 
 /* -- Everything else the shop sells ---------------------------------------- */
 

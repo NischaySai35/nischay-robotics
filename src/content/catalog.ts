@@ -182,7 +182,7 @@ export type CatalogItem = {
    "<product name>, photo N".                                                */
 
 const r = renderSrc
-/** A file in public/products/tetrobot-v1/: real photos, plus pictures made by scripts/kit_images.py. */
+/** A file in public/products/tetrobot-v1/: real photos. */
 const v1 = (file: string) => `/products/tetrobot-v1/${file}`
 
 /** Clean placeholder for a product nobody has photographed yet. Never sent to Google. */
@@ -190,9 +190,6 @@ export const PHOTO_COMING_SOON = v1('photo-coming-soon-mega.jpg')
 
 export const imageAlt: Readonly<Record<string, string>> = {
   [PHOTO_COMING_SOON]: 'Photo coming soon: Tetrobot Kit V1.0 Mega',
-  [v1('kit-large-contents.jpg')]: `What is in Tetrobot Kit V1.0 Large: ${kitContentsText(kits.large)}`,
-  [v1('kit-mega-contents.jpg')]: `What is in Tetrobot Kit V1.0 Mega: ${kitContentsText(kits.mega)}`,
-  [v1('kit-small-contents.jpg')]: `What is in Tetrobot Kit V1.0 Small: ${kitContentsText(kits.small)}`,
   [v1('rover-gripper-camera.jpg')]: 'TETROBOT rover on four mecanum wheels, with the gripper on one end and the camera & light tip on the other',
   [v1('rover-gripper.jpg')]: 'TETROBOT four-wheel rover with its gripper in front',
   [v1('rover-four-wheel.jpg')]: 'TETROBOT Master Box with a mecanum wheel tip on each of its four sides, seen from above',
@@ -296,6 +293,7 @@ const kitBase = (k: Kit) => ({
   brand: 'Nischay Robotics',
   category: 'kits' as const,
   kit: k.id,
+  shareImage: `/share/${k.id}.jpg`,
   sku: k.sku,
   price: k.price,
   checkout: { type: 'whatsapp' as const },

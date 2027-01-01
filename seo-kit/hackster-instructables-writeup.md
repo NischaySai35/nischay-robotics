@@ -24,7 +24,7 @@ It took more than a year of building, breaking and fixing, at home in Bengaluru.
 
 **One honest note:** TETROBOT V1 is not self-reconfiguring and does not rebuild itself. You join and separate the modules by hand. Self-reconfiguring robots are a long-term research direction, not a feature of V1.
 
-[PHOTO: the kit laid out, with the master box, two modules and the gripper]
+[PHOTO: the Large kit laid out, with every part from the list below]
 
 ## How it works
 
@@ -40,14 +40,15 @@ It took more than a year of building, breaking and fixing, at home in Bengaluru.
 
 | Item | Qty |
 |---|---|
-| TETROBOT master box (ESP32-C3 + battery) | 1 |
-| TETROBOT 2-DOF module (2 × ST3215 serial bus servos) | 2 in the kit |
-| Gripper tip | 1 |
-| Mecanum wheel tip | for the rover |
-| Camera + light tip (ESP32-CAM camera + 16 colour LEDs) | for the lamp |
+| TETROBOT Master Box (ESP32-C3 + battery) | 1 |
+| Cuboid Module, 2-DOF (2 × ST3215 serial bus servos) | 2 |
+| Cylinder Module, 2-DOF (2 × ST3215 serial bus servos) | 1 |
+| Mecanum Wheel Tip | 4, for the rover |
+| Gripper Tip | 1 |
+| Camera & Light Tip (ESP32-CAM camera + 16 colour LEDs) | 1, for the lamp |
 | Android phone or tablet, or Windows computer, with the Tetrobot app | 1 |
 
-Kit: [Tetrobot Kit V1.0](https://nischayrobotics.in/shop/tetrobot-kit-v1) (master box, two modules and a gripper)
+Kit: [Tetrobot Kit V1.0 Large](https://nischayrobotics.in/shop/tetrobot-kit-v1) has all of these parts.
 
 ## Step 1: Power up and connect
 

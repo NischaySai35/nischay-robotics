@@ -539,3 +539,10 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Kit pages on phones: room under the footer for the order bar (StickyBuyBar). */
+@media (width < 64rem) {
+  body:has([data-buy-bar]) footer {
+    padding-bottom: 7rem;
+  }
+}

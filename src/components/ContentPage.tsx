@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { AsideCard, Block as ShellBlock, PageShell } from '@/components/PageShell'
+import { CompareTable, KitCards, RenderTag } from '@/components/shop/KitParts'
 import { Link } from '@/components/ui/Link'
 import { ArrowIcon, Button, Reveal } from '@/components/ui/primitives'
 import { YouTubeThumb } from '@/components/YouTubeThumb'
 import { PlayBadge } from '@/components/VideoPlayer'
 import { cta, posts, publishedDocs } from '@/content/docs'
 import type { Block, Doc } from '@/content/docs'
-import { kitContentsText, kitList, rupees, saving, separatePrice } from '@/content/prices'
+import { thumb } from '@/content/thumbs'
 import { contact } from '@/content/site'
 import { seo } from '@/content/site'
 import { docJsonLd } from '@/content/structuredData'
@@ -57,7 +58,7 @@ export function Rich({ text }: { text: string }) {
 
 const prose = 'text-chalk/70 max-w-3xl text-[15px] leading-relaxed sm:text-base'
 
-function VideoTile({ id, title, caption }: { id: string; title: string; caption: string }) {
+export function VideoTile({ id, title, caption }: { id: string; title: string; caption: string }) {
   const play = useVideoPlayer()
   return (
     <figure className="max-w-3xl">
@@ -125,7 +126,8 @@ function BlockView({ block }: { block: Block }) {
             <>
               {c.src && (
                 <span className="relative block aspect-[4/3] overflow-hidden">
-                  <img src={c.src} alt={c.alt ?? c.title} loading="lazy" width={1600} height={1200} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <img src={thumb(c.src)} alt={c.alt ?? c.title} loading="lazy" width={1600} height={1200} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <RenderTag src={c.src} />
                 </span>
               )}
               <span className="relative z-10 flex flex-1 flex-col p-5">
@@ -154,7 +156,10 @@ function BlockView({ block }: { block: Block }) {
   if ('image' in block)
     return (
       <figure className="max-w-3xl">
-        <img src={block.image.src} alt={block.image.alt} loading="lazy" width={1600} height={1200} className="glass w-full rounded-2xl object-cover" />
+        <span className="relative block">
+          <img src={block.image.src} alt={block.image.alt} loading="lazy" width={1600} height={1200} className="glass w-full rounded-2xl object-cover" />
+          <RenderTag src={block.image.src} />
+        </span>
         {block.image.caption && <figcaption className="text-chalk/50 mt-2.5 text-sm">{block.image.caption}</figcaption>}
       </figure>
     )
@@ -187,23 +192,9 @@ function BlockView({ block }: { block: Block }) {
     )
   if ('kits' in block)
     return (
-      <div className="grid gap-5 md:grid-cols-3">
-        {kitList.map((k) => (
-          <Link key={k.id} to={`/shop/${k.slug}`} className="glass group flex flex-col p-6">
-            <span className="relative z-10 flex flex-1 flex-col">
-              {k.badge && <span className="bg-gold text-onbrand mb-3 w-fit rounded-full px-2.5 py-1 text-[11px] font-bold">{k.badge}</span>}
-              <span className="font-display text-lg font-bold">{k.name}</span>
-              <span className="text-gold-grad font-display mt-2 text-3xl font-bold">{rupees(k.price)}</span>
-              <span className="text-chalk/60 mt-1 text-[13px]">{rupees(separatePrice(k))} if bought separately</span>
-              <span className="text-zest text-[13px] font-bold">You save {rupees(saving(k))}</span>
-              <span className="text-chalk/65 mt-4 text-sm leading-relaxed">{kitContentsText(k)}.</span>
-              {(k.notIncluded ?? k.madeToOrder) && <span className="mt-3 text-[13px] font-semibold">{k.notIncluded ?? k.madeToOrder}</span>}
-              <span className="text-chalk/70 group-hover:text-accent mt-auto inline-flex items-center gap-2 pt-4 text-sm font-semibold">
-                See the {k.size} kit <ArrowIcon />
-              </span>
-            </span>
-          </Link>
-        ))}
+      <div className="space-y-8">
+        <KitCards />
+        <CompareTable />
       </div>
     )
   if ('form' in block) return <ContactForm />
@@ -423,7 +414,7 @@ export function ContentPage({ doc }: { doc: Doc }) {
             {posts.map((p) => (
               <Link key={p.path} to={p.path} className="glass group flex flex-col overflow-hidden">
                 <span className="relative block aspect-[16/9] overflow-hidden">
-                  <img src={p.image} alt={p.imageAlt} loading="lazy" width={1600} height={1200} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <img src={thumb(p.image)} alt={p.imageAlt} loading="lazy" width={1600} height={1200} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 </span>
                 <span className="relative z-10 flex flex-1 flex-col p-6">
                   <time dateTime={p.date} className="text-chalk/40 text-xs">{p.date}</time>

@@ -10,6 +10,8 @@ import {
   Stars,
   StockBadge,
 } from '@/components/shop/ShopParts'
+import { KitPage } from '@/components/shop/KitPage'
+import { KitSavesMore, Promises, QuotationLink } from '@/components/shop/KitParts'
 import { ProductGallery } from '@/components/shop/ProductGallery'
 import { TrustStrip } from '@/pages/Shop'
 import { Link } from '@/components/ui/Link'
@@ -20,7 +22,7 @@ import { kits } from '@/content/prices'
 import { contact, seo } from '@/content/site'
 import { breadcrumbJsonLd, productJsonLd } from '@/content/structuredData'
 import { useJsonLd, usePageMeta } from '@/lib/head'
-import { emailOrder, whatsappAsk, whatsappOrder, whatsappQuotation } from '@/lib/order'
+import { emailOrder, whatsappAsk, whatsappOrder } from '@/lib/order'
 import { scrollToId } from '@/lib/scroll'
 import { REVIEW_LIMITS, submitReview, summarise, useApprovedReviews } from '@/lib/reviews'
 import { useWaitlist } from '@/lib/waitlistContext'
@@ -265,7 +267,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
     title: `${item.name}${cost ? ` — ${cost}` : ''} | Nischay Robotics`,
     description: metaDescription(item),
     path: `/shop/${item.slug}`,
-    image: item.images[0],
+    image: item.shareImage ?? item.images[0],
   })
   useJsonLd('ld-product', productJsonLd(item, seo.url, summary))
   useJsonLd(
@@ -280,26 +282,32 @@ export function ProductPage({ item }: { item: CatalogItem }) {
   const related = listed.filter((p) => p.slug !== item.slug && p.category === item.category).slice(0, 4)
   const more = related.length ? related : listed.filter((p) => p.slug !== item.slug).slice(0, 4)
 
+  const crumbs = (
+    <nav aria-label="Breadcrumb" className="text-chalk/40 flex flex-wrap items-center gap-2 text-[12px]">
+      <Link to="/" className="hover:text-accent transition-colors">
+        Home
+      </Link>
+      <span aria-hidden="true">/</span>
+      <Link to="/shop" className="hover:text-accent transition-colors">
+        Shop
+      </Link>
+      <span aria-hidden="true">/</span>
+      <Link to={`/shop#${item.category}`} className="hover:text-accent transition-colors">
+        {category.label}
+      </Link>
+      <span aria-hidden="true">/</span>
+      <span className="text-chalk/70" aria-current="page">
+        {item.name}
+      </span>
+    </nav>
+  )
+  const kit = item.kit && kits[item.kit]
+  if (kit) return <KitPage item={item} kit={kit} crumbs={crumbs} reviews={<Reviews item={item} reviews={summary} />} />
+
   return (
     <main className="grain relative z-10 px-5 pt-28 pb-10 sm:px-8 sm:pt-36">
       <div className="mx-auto max-w-7xl">
-        <nav aria-label="Breadcrumb" className="text-chalk/40 flex flex-wrap items-center gap-2 text-[12px]">
-          <Link to="/" className="hover:text-accent transition-colors">
-            Home
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link to="/shop" className="hover:text-accent transition-colors">
-            Shop
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link to={`/shop#${item.category}`} className="hover:text-accent transition-colors">
-            {category.label}
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="text-chalk/70" aria-current="page">
-            {item.name}
-          </span>
-        </nav>
+        {crumbs}
 
         <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
           <Reveal className="min-w-0">
@@ -353,19 +361,20 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                 </div>
               </div>
 
-              {item.kit && kits[item.kit].notIncluded && (
-                <p className="border-ember bg-ember/10 mt-5 rounded-2xl border-l-4 px-4 py-3 text-sm font-semibold">{kits[item.kit].notIncluded}</p>
-              )}
-
               <div className="mt-6">
                 <BuyActions item={item} variant={variant} />
-                {(item.kit || item.part) && (
-                  <p className="text-chalk/65 mt-3 text-[13px]">
-                    Buying for a college, lab or company?{' '}
-                    <a href={whatsappQuotation(item)} target="_blank" rel="noreferrer noopener" className="text-accent font-semibold underline">
-                      Ask us for a quotation.
-                    </a>
-                  </p>
+                {item.part && (
+                  <>
+                    <div className="mt-5">
+                      <Promises />
+                    </div>
+                    <div className="mt-5">
+                      <QuotationLink item={item} />
+                    </div>
+                    <div className="mt-5">
+                      <KitSavesMore />
+                    </div>
+                  </>
                 )}
               </div>
 
@@ -373,7 +382,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                 {[
                   ...(item.availability === 'preorder'
                     ? ['Not shipping yet. Join the waitlist and pay only when your unit is ready']
-                    : [item.price && item.price >= store.shipping.freeAbove ? 'Free shipping' : freeShippingLine, deliveryLineFor(item)]),
+                    : [...(item.part ? [] : [item.price && item.price >= store.shipping.freeAbove ? 'Free shipping' : freeShippingLine]), deliveryLineFor(item)]),
                   `Country of origin: ${item.countryOfOrigin}`,
                 ].map((line) => (
                   <li key={line} className="flex gap-2.5">
@@ -381,7 +390,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                     {line}
                   </li>
                 ))}
-                {item.availability !== 'preorder' && (
+                {item.availability !== 'preorder' && !item.part && (
                   <li className="flex gap-2.5">
                     <span className="bg-chalk/25 mt-[7px] h-1 w-1 shrink-0 rounded-full" />
                     <span>
@@ -468,7 +477,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
           <section className="mt-16">
             <h2 className="flex items-center gap-3 text-xl sm:text-2xl">
               <span className="bg-gold h-5 w-1 rounded-full" />
-              {related.length ? `More ${category.label.toLowerCase()}` : 'You may also like'}
+              {related.length ? `More: ${category.label}` : 'You may also like'}
             </h2>
             <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
               {more.map((p) => (

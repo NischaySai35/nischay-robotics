@@ -15,6 +15,7 @@ import { useTheme } from '@/lib/theme'
 import { Nav } from '@/sections/Nav'
 import { Hero } from '@/sections/Hero'
 import { GetStarted } from '@/sections/GetStarted'
+import { Kits } from '@/sections/Kits'
 import { Pillars } from '@/sections/Pillars'
 import { Explore } from '@/sections/Explore'
 import { CommunityBand, CommunityPage } from '@/sections/Community'
@@ -50,6 +51,7 @@ function Home() {
   return (
     <main className="grain relative">
       <Hero />
+      <Kits />
       <GetStarted />
       <Pillars />
       <Explore />

@@ -1,12 +1,13 @@
 // REUSE-CHECKED: shop|grid|filter|sort -> ConfigGallery filters photos by family (lightbox gallery, not products); PageShell is a long-read layout with scrollspy. A product grid with category/sort/search is new.
 
 import { useMemo, useState } from 'react'
+import { CompareTable, KitCards } from '@/components/shop/KitParts'
 import { ProductCard } from '@/components/shop/ShopParts'
 import { useReviewSummaries } from '@/lib/reviews'
 import { Link } from '@/components/ui/Link'
 import { Reveal } from '@/components/ui/primitives'
 import { SHOP_DESCRIPTION, categories, deliveryLine, freeShippingLine, listed, store } from '@/content/catalog'
-import type { CategoryId } from '@/content/catalog'
+import type { CatalogItem, CategoryId } from '@/content/catalog'
 import { usePageMeta } from '@/lib/head'
 
 type Sort = 'featured' | 'price-asc' | 'price-desc' | 'rating'
@@ -31,9 +32,9 @@ export function TrustStrip({ preorder = false, delivery = deliveryLine }: { preo
     { title: 'Talk to the maker', body: 'WhatsApp, email or Discord — a person answers' },
   ]
   return (
-    <ul className={`grid gap-3 ${preorder ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
+    <ul className={`grid gap-2.5 sm:gap-3 ${preorder ? 'sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4'}`}>
       {items.map((i) => (
-        <li key={i.title} className="glass-soft p-4">
+        <li key={i.title} className="glass-soft p-3 sm:p-4">
           <div className="relative z-10">
             <p className="text-[13px] font-semibold">{i.title}</p>
             <p className="text-chalk/50 mt-1 text-[12px] leading-relaxed">{i.body}</p>
@@ -78,6 +79,20 @@ export function ShopPage() {
       return [...list].sort((a, b) => (summaries.get(b.slug)?.average ?? 0) - (summaries.get(a.slug)?.average ?? 0))
     return list
   }, [category, sort, query, summaries])
+
+  /** Opened fresh, the shop reads in sections: kits, modules, tips, the rest, then the R&D line on its own. */
+  const browsing = sort === 'featured' && !query.trim()
+  const sections = category === 'all' ? present : [category]
+
+  const grid = (items: readonly CatalogItem[]) => (
+    <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+      {items.map((p) => (
+        <li key={p.slug}>
+          <ProductCard item={p} summary={summaries.get(p.slug)} />
+        </li>
+      ))}
+    </ul>
+  )
 
   const chip = (on: boolean) =>
     `shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap transition-colors ${
@@ -178,21 +193,33 @@ export function ShopPage() {
               ))}
             </div>
 
-            <p className="text-chalk/40 mt-5 text-[12px]">
+            <p className={`text-chalk/60 mt-5 text-[12px] ${browsing ? 'sr-only' : ''}`}>
               {shown.length} product{shown.length === 1 ? '' : 's'}
               {category !== 'all' && ` in ${categories[category].label}`}
             </p>
 
             {shown.length === 0 ? (
               <p className="text-chalk/50 mt-10 text-center text-sm">Nothing matches. Try another word or category.</p>
+            ) : browsing ? (
+              sections.map((c) => (
+                <section key={c} aria-labelledby={`cat-${c}`} className={c === 'rnd' ? 'border-chalk/15 mt-16 rounded-3xl border border-dashed p-4 sm:p-6' : 'mt-8 first-of-type:mt-6 [&+&]:mt-14'}>
+                  <h2 id={`cat-${c}`} className="flex items-center gap-3 text-xl sm:text-2xl">
+                    <span className="bg-gold h-5 w-1 rounded-full" />
+                    {categories[c].label}
+                  </h2>
+                  <p className="text-chalk/65 mt-2 max-w-2xl text-sm leading-relaxed">{categories[c].blurb}</p>
+                  {c === 'kits' ? (
+                    <div className="mt-5 space-y-8">
+                      <KitCards />
+                      <CompareTable />
+                    </div>
+                  ) : (
+                    grid(shown.filter((p) => p.category === c))
+                  )}
+                </section>
+              ))
             ) : (
-              <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
-                {shown.map((p) => (
-                  <li key={p.slug}>
-                    <ProductCard item={p} summary={summaries.get(p.slug)} />
-                  </li>
-                ))}
-              </ul>
+              grid(shown)
             )}
 
             <p className="text-chalk/40 mt-12 text-[12px]">

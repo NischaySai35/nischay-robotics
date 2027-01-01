@@ -5,7 +5,9 @@ import { useInView } from 'motion/react'
 import { useReducedMotion } from '@/hooks/useEnvironment'
 import { Link } from '@/components/ui/Link'
 import { availabilityLabel, categories, inr, productPath } from '@/content/catalog'
+import { RenderTag } from '@/components/shop/KitParts'
 import { kits, saving, separatePrice } from '@/content/prices'
+import { thumb } from '@/content/thumbs'
 import type { CatalogItem } from '@/content/catalog'
 import type { ReviewSummary } from '@/content/structuredData'
 
@@ -135,7 +137,7 @@ export function NoPhoto({ item, large = false }: { item: CatalogItem; large?: bo
     >
       <span className="text-accent text-[10px] font-bold tracking-[0.2em] uppercase">{availabilityLabel[item.availability]}</span>
       <span className={`font-display text-chalk leading-[1.1] font-bold ${large ? 'text-3xl sm:text-4xl' : 'text-xl'}`}>{title}</span>
-      <span className="flex flex-wrap gap-1.5">
+      <span className={`flex-wrap gap-1.5 ${large ? 'flex' : 'hidden sm:flex'}`}>
         {points.map((p) => (
           <span
             key={p}
@@ -145,7 +147,7 @@ export function NoPhoto({ item, large = false }: { item: CatalogItem; large?: bo
           </span>
         ))}
       </span>
-      <span className={`text-chalk/50 ${large ? 'text-sm' : 'text-[11px]'}`}>Send a photo or a sketch — we design, print and test it.</span>
+      <span className={`text-chalk/50 ${large ? 'text-sm' : 'hidden text-[11px] sm:block'}`}>Send a photo or a sketch — we design, print and test it.</span>
     </span>
   )
 }
@@ -198,7 +200,7 @@ function CardPhotos({ item }: { item: CatalogItem }) {
       {photos.slice(0, reach + 1).map((src, k) => (
         <img
           key={src}
-          src={src}
+          src={thumb(src)}
           alt={k === 0 ? item.name : ''}
           aria-hidden={k === 0 ? undefined : true}
           loading="lazy"
@@ -207,6 +209,7 @@ function CardPhotos({ item }: { item: CatalogItem }) {
           }`}
         />
       ))}
+      <RenderTag src={photos[i]} className="bottom-2 left-3" />
       {n > 1 && (
         <span className="pointer-events-none absolute inset-x-0 bottom-2.5 flex justify-center gap-1">
           {photos.map((src, k) => (

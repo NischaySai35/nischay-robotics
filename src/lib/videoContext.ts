@@ -14,6 +14,6 @@ export const VideoContext = createContext<OpenVideo>(() => {})
 /**
  * Usage:
  *   const play = useVideoPlayer()
- *   play('5Z3qYwFF2VI', 'Shape-changing modular robots')
+ *   play(kitVideo.id, kitVideo.title)
  */
 export const useVideoPlayer = () => useContext(VideoContext)
