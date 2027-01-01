@@ -1,6 +1,6 @@
 // REUSE-CHECKED: download|installer|platform -> nothing existed; data comes from lib/releases.ts.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { software } from '@/content/site'
 import { detectPlatform, PLATFORMS, useLatestRelease } from '@/lib/releases'
@@ -63,28 +63,97 @@ function versionLine(state: ReleaseState): ReactNode {
   )
 }
 
+/* -- Terms tick ------------------------------------------------------------ */
+
+/** Change the date when the app terms change, so everyone is asked again. */
+const TERMS_KEY = 'nr-app-terms'
+const TERMS_VERSION = '2027-01-01'
+const TERMS_PATH = '/policies/app'
+const TICK_PATH = '/software#download'
+
+/** Remembered in this browser only. Ticked once, every download button works directly. */
+function useTermsTick(): [boolean, (v: boolean) => void] {
+  const [agreed, setAgreed] = useState(false)
+  useEffect(() => {
+    try {
+      setAgreed(localStorage.getItem(TERMS_KEY) === TERMS_VERSION)
+    } catch {
+      /* blocked storage: ask each time */
+    }
+  }, [])
+  const set = (v: boolean) => {
+    setAgreed(v)
+    try {
+      if (v) localStorage.setItem(TERMS_KEY, TERMS_VERSION)
+      else localStorage.removeItem(TERMS_KEY)
+    } catch {
+      /* ignore */
+    }
+  }
+  return [agreed, set]
+}
+
+/** A download link once the terms are ticked; before that, a button that points at the tick box. */
+function TermsLink({
+  href,
+  onBlocked,
+  className,
+  newTab,
+  children,
+}: {
+  href: string
+  /** Set = not ticked yet. */
+  onBlocked?: () => void
+  className: string
+  newTab?: boolean
+  children: ReactNode
+}) {
+  if (onBlocked)
+    return (
+      <button type="button" onClick={onBlocked} className={className}>
+        {children}
+      </button>
+    )
+  return (
+    <a href={href} target={newTab ? '_blank' : undefined} rel="noreferrer noopener" className={className}>
+      {children}
+    </a>
+  )
+}
+
 /* -- Primary button -------------------------------------------------------- */
 
-function PrimaryDownload({ state, platform }: { state: ReleaseState; platform: Platform | null }) {
+function PrimaryDownload({
+  state,
+  platform,
+  href,
+  onBlocked,
+}: {
+  state: ReleaseState
+  platform: Platform | null
+  /** Overrides the file link, e.g. to send a first-time visitor to the tick box. */
+  href?: string
+  onBlocked?: () => void
+}) {
   const base =
     'from-sun via-gold to-ember text-onbrand group inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-br px-6 py-3.5 text-sm font-bold shadow-[0_10px_36px_-10px_rgba(255,201,60,0.75)] transition-all duration-300 hover:-translate-y-0.5'
 
   if (!platform) {
     // iPhone, Mac, Linux or unknown: no app to suggest; send them to every file.
     return (
-      <a href={software.releasesUrl} target="_blank" rel="noreferrer noopener" className={base}>
+      <TermsLink href={href ?? software.releasesUrl} newTab={!href} onBlocked={onBlocked} className={base}>
         <DownloadGlyph /> See all downloads
-      </a>
+      </TermsLink>
     )
   }
   const size = sizeFor(state, platform.id)
   return (
-    <a href={hrefFor(state, platform.id)} className={base} rel="noreferrer noopener">
+    <TermsLink href={href ?? hrefFor(state, platform.id)} onBlocked={onBlocked} className={base}>
       <OsIcon os={platform.os} size={17} />
       <span className="whitespace-nowrap">Download for {platform.label}</span>
       {/* Size hidden on phones — it wrapped the button onto three lines. */}
       {size && <span className="hidden font-medium whitespace-nowrap opacity-70 sm:inline">· {size} MB</span>}
-    </a>
+    </TermsLink>
   )
 }
 
@@ -94,6 +163,16 @@ export function DownloadPanel() {
   const state = useLatestRelease()
   const detected = usePlatform()
   const mine = PLATFORMS.find((p) => p.id === detected) ?? null
+  const [agreed, setAgreed] = useTermsTick()
+  const [missed, setMissed] = useState(false)
+  const box = useRef<HTMLInputElement>(null)
+  const onBlocked = agreed
+    ? undefined
+    : () => {
+        setMissed(true)
+        box.current?.focus({ preventScroll: true })
+        box.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      }
 
   return (
     <div className="glass-strong p-6 sm:p-8">
@@ -108,21 +187,54 @@ export function DownloadPanel() {
             </p>
           </div>
           <div className="shrink-0">
-            <PrimaryDownload state={state} platform={mine} />
+            <PrimaryDownload state={state} platform={mine} onBlocked={onBlocked} />
             {mine && <p className="text-chalk/35 mt-2 text-center text-[12px] xl:text-right">Picked for this device</p>}
           </div>
         </div>
 
-        <ul className="mt-7 grid gap-2.5 md:grid-cols-2">
+        <div
+          className={`mt-6 rounded-2xl border px-4 py-3 transition-colors ${
+            missed && !agreed ? 'border-ember bg-ember/[0.08]' : 'border-chalk/15 bg-chalk/[0.03]'
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            <input
+              ref={box}
+              id="app-terms"
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => {
+                setAgreed(e.target.checked)
+                setMissed(false)
+              }}
+              aria-describedby={missed && !agreed ? 'app-terms-missed' : undefined}
+              className="accent-gold mt-0.5 h-5 w-5 shrink-0 cursor-pointer"
+            />
+            <div className="text-sm leading-relaxed">
+              <label htmlFor="app-terms" className="text-chalk cursor-pointer">
+                I have read and agree to the
+              </label>{' '}
+              <a href={TERMS_PATH} target="_blank" rel="noopener" className="text-accent hover:text-sun font-semibold underline">
+                app terms
+              </a>
+              <p className="text-chalk/50 text-[13px]">Free for home, hobby, school and college. Ask us before you sell.</p>
+            </div>
+          </div>
+          <p id="app-terms-missed" role="alert" className="text-chalk text-[13px] font-semibold">
+            {missed && !agreed && <span className="mt-2 block pl-8">Please tick this box first. Then press download again.</span>}
+          </p>
+        </div>
+
+        <ul className="mt-4 grid gap-2.5 md:grid-cols-2">
           {PLATFORMS.map((p) => {
             const size = sizeFor(state, p.id)
             const isMine = p.id === detected
             return (
               <li key={p.id}>
-                <a
+                <TermsLink
                   href={hrefFor(state, p.id)}
-                  rel="noreferrer noopener"
-                  className={`group flex items-center gap-3.5 rounded-2xl border px-4 py-3 transition-colors ${
+                  onBlocked={onBlocked}
+                  className={`group flex w-full items-center gap-3.5 text-left rounded-2xl border px-4 py-3 transition-colors ${
                     isMine ? 'border-gold/50 bg-gold/[0.07]' : 'border-chalk/10 hover:bg-chalk/[0.04]'
                   }`}
                 >
@@ -139,7 +251,7 @@ export function DownloadPanel() {
                   <span className="text-chalk/40 group-hover:text-accent shrink-0 transition-colors">
                     <DownloadGlyph />
                   </span>
-                </a>
+                </TermsLink>
               </li>
             )
           })}
@@ -147,14 +259,14 @@ export function DownloadPanel() {
 
         <div className="mt-6 flex flex-col gap-3 border-t border-chalk/10 pt-5 text-[12px] leading-relaxed sm:flex-row sm:items-start sm:justify-between">
           <p className="text-chalk/45 max-w-2xl">{software.firstLaunch}</p>
-          <a
+          <TermsLink
             href={state.status === 'ready' ? state.pageUrl : software.releasesUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="text-accent hover:text-sun shrink-0 font-semibold"
+            newTab
+            onBlocked={onBlocked}
+            className="text-accent hover:text-sun shrink-0 text-left font-semibold"
           >
             Release notes & all files ↗
-          </a>
+          </TermsLink>
         </div>
       </div>
     </div>
@@ -165,10 +277,12 @@ export function DownloadPanel() {
 
 /**
  * One glass button for the hero. Windows and Android visitors get their file
- * directly (latest release); everyone else goes to the full list.
+ * directly (latest release) once the app terms are ticked; everyone else goes
+ * to the full panel, where the tick box is.
  */
 export function HeroDownloadButton() {
   const state = useLatestRelease()
+  const [agreed] = useTermsTick()
   const detected = usePlatform()
   const mine = PLATFORMS.find((p) => p.id === detected) ?? null
 
@@ -182,9 +296,9 @@ export function HeroDownloadButton() {
     </span>
   )
 
-  if (!mine) {
+  if (!mine || !agreed) {
     return (
-      <a href="/software#download" className={cls}>
+      <a href={TICK_PATH} className={cls}>
         {label}
       </a>
     )
@@ -200,19 +314,20 @@ export function HeroDownloadButton() {
 
 export function DownloadCompact() {
   const state = useLatestRelease()
+  const [agreed] = useTermsTick()
   const detected = usePlatform()
   const mine = PLATFORMS.find((p) => p.id === detected) ?? null
   const others = PLATFORMS.filter((p) => p.id !== mine?.id)
 
   return (
     <div>
-      <PrimaryDownload state={state} platform={mine} />
+      <PrimaryDownload state={state} platform={mine} href={agreed ? undefined : TICK_PATH} />
       <p className="text-chalk/45 mt-3 text-[12px]">{versionLine(state)}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {others.map((p) => (
           <a
             key={p.id}
-            href={hrefFor(state, p.id)}
+            href={agreed ? hrefFor(state, p.id) : TICK_PATH}
             rel="noreferrer noopener"
             className="glass-soft text-chalk/75 hover:text-accent inline-flex items-center gap-2 !rounded-full px-3.5 py-2 text-[12px] font-semibold transition-colors"
           >

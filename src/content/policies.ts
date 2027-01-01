@@ -27,7 +27,7 @@ export const seller = {
 }
 
 export type Policy = {
-  id: 'shipping' | 'returns' | 'warranty' | 'safety' | 'privacy' | 'terms' | 'seller'
+  id: 'shipping' | 'returns' | 'warranty' | 'safety' | 'privacy' | 'terms' | 'app' | 'seller'
   title: string
   summary: string
   sections: readonly { heading: string; body: readonly string[] }[]
@@ -252,7 +252,7 @@ export const policies: readonly Policy[] = [
       {
         heading: 'Cookies and tracking',
         body: [
-          'The site has no advertising or analytics trackers. Your browser stores your theme choice locally. YouTube videos load only when you press play.',
+          'The site has no advertising or analytics trackers. Your browser stores your theme choice and your tick for the app terms. Both stay on your device. YouTube videos load only when you press play.',
         ],
       },
       {
@@ -289,6 +289,50 @@ export const policies: readonly Policy[] = [
       {
         heading: 'Contact',
         body: ['Questions about an order: see Seller details below for every way to reach us.'],
+      },
+    ],
+  },
+  {
+    // The download panel asks for a tick on this page. After a change here, change TERMS_VERSION in DownloadPanel.tsx too.
+    id: 'app',
+    title: 'App terms',
+    summary: 'What you may do with the Tetrobot app, the robot programs and the design files.',
+    sections: [
+      {
+        heading: 'Free to use',
+        body: [
+          'Use them free at home and for hobby projects, learning, school, college and research.',
+          'If you bought a TETROBOT, you may use the app and the robot programs with it anywhere, also in a company.',
+          'Anyone, also a company, may try the app with its demo robot before buying.',
+        ],
+      },
+      {
+        heading: 'Ask us first',
+        body: [
+          `You need written permission from Nischay Robotics before you sell the app, the robot programs, the circuits or the 3D designs, or anything made from them. You also need it to use them in a business without a TETROBOT bought from us. Write to ${contact.email}.`,
+          'Permission counts only when you have it in writing from us. No reply means no permission.',
+        ],
+      },
+      {
+        heading: 'Names and logos',
+        body: [
+          'If you change a design or a program, take the Nischay Robotics and TETROBOT names and logos off your version. People must not think that we made it.',
+        ],
+      },
+      {
+        heading: 'Safety',
+        body: [
+          'The app moves real motors. Read the Safety page before you connect a robot.',
+          'If you are under 18, ask a parent or guardian to read these terms and agree to them for you.',
+        ],
+      },
+      {
+        heading: 'No promise, and your rights',
+        body: [
+          'The app is free and comes as it is. We cannot promise that it has no faults or works on every device.',
+          'This does not change the warranty on a kit you bought from us, or any right the law gives you.',
+          'Parts of the app made by others keep their own licences, and those licences apply to those parts.',
+        ],
       },
     ],
   },

@@ -1,6 +1,6 @@
 {
   "/": {
-    "hash": "9520f7dcd11bbac9",
+    "hash": "f92592074bd7b0d4",
     "date": "2027-01-01"
   },
   "/about": {
@@ -59,33 +59,37 @@
     "hash": "fd39ea5e167b867f",
     "date": "2027-01-01"
   },
+  "/policies/app": {
+    "hash": "751c2e5f0d47bc91",
+    "date": "2027-01-01"
+  },
   "/policies/privacy": {
-    "hash": "14f5349c3e99126a",
-    "date": "2026-12-30"
+    "hash": "fe9a365c6905ed7a",
+    "date": "2027-01-01"
   },
   "/policies/returns": {
-    "hash": "0a05aeeb64a6a034",
-    "date": "2026-12-30"
+    "hash": "f6c9dff2bcbed544",
+    "date": "2027-01-01"
   },
   "/policies/safety": {
-    "hash": "105a6e17e8e81dd7",
-    "date": "2026-12-30"
+    "hash": "7f0acb4a9c87f0bd",
+    "date": "2027-01-01"
   },
   "/policies/seller": {
-    "hash": "14da7537d7e80837",
-    "date": "2026-12-30"
+    "hash": "9eb0b2240eeae71b",
+    "date": "2027-01-01"
   },
   "/policies/shipping": {
-    "hash": "024e9bc0e0c6a06d",
+    "hash": "056e5c9f951ed584",
     "date": "2027-01-01"
   },
   "/policies/terms": {
-    "hash": "027d06bc62f6489d",
-    "date": "2026-12-30"
+    "hash": "3f67e22065e6a380",
+    "date": "2027-01-01"
   },
   "/policies/warranty": {
-    "hash": "7ae51ffa6aade1be",
-    "date": "2026-12-30"
+    "hash": "addca1e674bf87eb",
+    "date": "2027-01-01"
   },
   "/prototypes": {
     "hash": "05593662d27b1ab0",
@@ -176,8 +180,8 @@
     "date": "2027-01-01"
   },
   "/software": {
-    "hash": "2b77f66d3d523aa7",
-    "date": "2026-12-30"
+    "hash": "ce725ce48ff5f566",
+    "date": "2027-01-01"
   },
   "/tetrobot": {
     "hash": "04c6519ccc0bbfb1",
