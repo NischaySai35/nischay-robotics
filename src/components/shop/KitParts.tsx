@@ -2,26 +2,18 @@
 
 import { useEffect, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
+import { CardPhotos, RenderTag } from '@/components/shop/CardPhotos'
 import { Link } from '@/components/ui/Link'
 import { ArrowIcon, Button } from '@/components/ui/primitives'
-import { findProduct, imageAlt, imageNote, inr } from '@/content/catalog'
+import { cardPhotos, findProduct, imageAlt, imageNote, inr } from '@/content/catalog'
 import type { CatalogItem } from '@/content/catalog'
 import { promises } from '@/content/kitPages'
 import { canDrive, kitContents, kitList, kits, partIds, parts, saving, separatePrice, smallToLarge } from '@/content/prices'
 import type { Kit, KitId, PartId } from '@/content/prices'
-import { isRender } from '@/content/renders'
 import { thumb } from '@/content/thumbs'
 import { whatsappOrder, whatsappQuotation } from '@/lib/order'
 
 /* -- Small shared bits ------------------------------------------------------ */
-
-/** On every picture that is a 3D render, so nobody takes it for a photo. */
-export function RenderTag({ src, className = 'bottom-3 left-3' }: { src: string; className?: string }) {
-  if (!isRender(src)) return null
-  return (
-    <span className={`pointer-events-none absolute z-10 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white ${className}`}>Render</span>
-  )
-}
 
 /** Big price, then what the parts cost one by one, then the saving in rupees. */
 export function KitPrice({ kit, large = false }: { kit: Kit; large?: boolean }) {
@@ -55,14 +47,13 @@ function KitCard({ kit }: { kit: Kit }) {
   const item = findProduct(kit.slug)
   if (!item) return null
   const main = kit.id === 'large'
-  const src = item.images[0]
+  const notes = [...new Set(cardPhotos(item).flatMap((src) => imageNote(src, kit.id) ?? []))]
   return (
     <article
       className={`${main ? 'glass-strong ring-gold z-10 ring-2 @3xl:-my-4' : 'glass'} flex flex-col overflow-hidden ${WIDE_ORDER[kit.id]}`}
     >
-      <Link to={`/shop/${kit.slug}`} className="relative block aspect-[4/3] overflow-hidden" aria-label={`See the ${kit.size} kit`}>
-        <img src={thumb(src)} alt={imageAlt[src] ?? kit.name} loading="lazy" width={800} height={600} className="h-full w-full object-cover" />
-        <RenderTag src={src} />
+      <Link to={`/shop/${kit.slug}`} className="group bg-ink relative block aspect-[4/3] overflow-hidden" aria-label={`See the ${kit.size} kit`}>
+        <CardPhotos item={item} />
       </Link>
       <div className={`relative z-10 flex flex-1 flex-col p-5 ${main ? '@3xl:pb-8' : ''}`}>
         <div className="flex min-h-6 items-center">
@@ -94,7 +85,11 @@ function KitCard({ kit }: { kit: Kit }) {
           ))}
         </ul>
         {(kit.notIncluded ?? kit.madeToOrder) && <p className="mt-4 text-[13px] leading-relaxed font-semibold">{kit.notIncluded ?? kit.madeToOrder}</p>}
-        {imageNote(src, kit.id) && <p className="text-chalk/60 mt-3 text-[12px] leading-relaxed">{imageNote(src, kit.id)}</p>}
+        {notes.map((note) => (
+          <p key={note} className="text-chalk/60 mt-3 text-[12px] leading-relaxed">
+            {note}
+          </p>
+        ))}
       </div>
     </article>
   )

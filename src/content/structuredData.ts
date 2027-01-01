@@ -12,7 +12,7 @@
    Relative imports only — the build imports this file too.
    ========================================================================= */
 
-import { PHOTO_COMING_SOON, categories, findProduct, store } from './catalog.ts'
+import { categories, findProduct, store } from './catalog.ts'
 import type { Availability, CatalogItem } from './catalog.ts'
 import { facts, faq, social, trailFor } from './docs.ts'
 import type { Doc } from './docs.ts'
@@ -121,7 +121,7 @@ export function productJsonLd(p: CatalogItem, siteUrl: string, summary?: ReviewS
     '@type': 'Product',
     name: p.name,
     description: [p.short, ...p.description].join(' '),
-    image: p.images.filter((src) => src !== PHOTO_COMING_SOON).map((src) => siteUrl + src),
+    image: p.images.map((src) => siteUrl + src),
     sku: p.sku,
     brand: { '@type': 'Brand', name: p.brand },
     category: categories[p.category].label,

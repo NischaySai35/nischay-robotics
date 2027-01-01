@@ -5,7 +5,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useInView } from 'motion/react'
 import { imageAltFor, imageNote } from '@/content/catalog'
-import { RenderTag } from '@/components/shop/KitParts'
+import { RenderTag } from '@/components/shop/CardPhotos'
 import { NoPhoto } from '@/components/shop/ShopParts'
 import type { CatalogItem } from '@/content/catalog'
 import { thumb } from '@/content/thumbs'
@@ -14,6 +14,8 @@ import { pauseScroll, resumeScroll } from '@/lib/scroll'
 
 /** How long each photo holds before the stage moves on by itself. */
 const ADVANCE_MS = 4000
+/** After someone picks a photo, wait this long before moving on by itself again. */
+const REST_MS = 12000
 /** Horizontal drag, in px, that counts as a swipe. */
 const SWIPE_PX = 40
 const ZOOM = 2.2
@@ -287,7 +289,7 @@ export function ProductGallery({ item }: { item: CatalogItem }) {
   const n = item.images.length
   const [index, setIndex] = useState(0)
   const [hovering, setHovering] = useState(false)
-  /** Once someone picks a photo themselves, stop moving it under them. */
+  /** Someone just picked a photo: hold it, then start moving again. */
   const [touched, setTouched] = useState(false)
   const [lightbox, setLightbox] = useState<null | 'photo' | 'grid'>(null)
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null)
@@ -308,12 +310,18 @@ export function ProductGallery({ item }: { item: CatalogItem }) {
   )
   const { swiped, handlers } = useSwipe(step)
 
-  // Slide on by itself, like a store listing — only while on screen, not hovered, and until someone takes over.
+  // Slide on by itself, like a store listing — only while on screen, not hovered, and not just after someone picked a photo.
   useEffect(() => {
     if (reduced || !inView || hovering || touched || lightbox || n < 2) return
     const id = window.setInterval(() => setIndex((i) => (i + 1) % n), ADVANCE_MS)
     return () => window.clearInterval(id)
   }, [reduced, inView, hovering, touched, lightbox, n])
+
+  useEffect(() => {
+    if (!touched || hovering || lightbox) return
+    const id = window.setTimeout(() => setTouched(false), REST_MS)
+    return () => window.clearTimeout(id)
+  }, [touched, hovering, lightbox, index])
 
   // Warm the next photo so the crossfade never lands on a blank frame.
   useEffect(() => {
@@ -390,7 +398,7 @@ export function ProductGallery({ item }: { item: CatalogItem }) {
             {/* Dots, with the active one filling up while it waits to move on */}
             <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center gap-1.5">
               {item.images.map((img, i) => (
-                <span key={img} className={`relative h-1.5 overflow-hidden rounded-full bg-white/45 transition-all duration-300 ${i === index ? 'w-6' : 'w-1.5'}`}>
+                <span key={img} className={`relative h-1.5 overflow-hidden rounded-full shadow-[0_0_4px_rgb(0_0_0/0.55)] bg-white/45 transition-all duration-300 ${i === index ? 'w-6' : 'w-1.5'}`}>
                   {i === index && (
                     <span
                       key={`${index}-${touched || hovering || reduced}`}

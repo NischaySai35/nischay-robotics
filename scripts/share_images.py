@@ -2,7 +2,7 @@
 
     python scripts/share_images.py
 
-Names, contents and prices come from src/content/prices.ts, so run this again
+Names and prices come from src/content/prices.ts, so run this again
 after changing a kit or a price. The build stops if the pictures are older
 than the prices. Needs Node, Google Chrome and Python's playwright.
 """
@@ -23,7 +23,7 @@ data = json.loads(subprocess.run(
 import * as p from './src/content/prices.ts'
 console.log(JSON.stringify({ facts: p.shareFacts, kits: p.kitList.map((k) => ({
   id: k.id, name: k.name, size: k.size, line: k.line, price: p.rupees(k.price), separate: p.rupees(p.separatePrice(k)),
-  saving: p.rupees(p.saving(k)), contents: p.kitContents(k), note: k.notIncluded ?? k.madeToOrder ?? '',
+  saving: p.rupees(p.saving(k)), note: k.notIncluded ?? k.madeToOrder ?? '',
 })) }))
 """], cwd=ROOT, capture_output=True, text=True, encoding="utf8", check=True).stdout)
 
@@ -47,9 +47,8 @@ h1 {{ font: 700 60px/1.05 SG; margin-top: 34px; letter-spacing: -.02em }}
 .s {{ margin-top: 12px; font-weight: 600 }}
 .u {{ margin-top: 20px; color: #8f5e00; font-weight: 600; font-size: 23px }}
 .ph {{ width: 560px; height: 630px; object-fit: cover }}
-.box {{ width: 470px; background: #ffc93c; padding: 54px 44px; display: flex; flex-direction: column; justify-content: center; font: 600 29px/1.3 IN }}
-.box li {{ list-style: none; padding: 11px 0; border-bottom: 2px solid #17151f22 }}
-.box ul {{ padding: 0 }}
+.bx {{ position: relative; height: 630px }}
+.bx span {{ position: absolute; left: 20px; bottom: 20px; background: #000a; color: #fff; border-radius: 20px; padding: 3px 16px; font: 600 20px IN }}
 .k {{ margin-top: auto; display: grid; gap: 9px }}
 .k div {{ display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 18px; padding: 9px 24px; font: 600 28px IN }}
 .k b {{ font: 700 36px SG, 'Segoe UI' }}
@@ -72,9 +71,9 @@ def kit_card(k, side):
 kits = {k["id"]: k for k in data["kits"]}
 
 
-def box(k):
-    """What is in the box, for kits without a photo that shows exactly their parts."""
-    return "<div class=box><ul>" + "".join(f"<li>{e(c)}</li>" for c in k["contents"] + ["Manual"]) + "</ul></div>"
+def box(kit):
+    """The render of the open box, for kits without a photo that shows exactly their parts."""
+    return "<div class=bx>" + photo(f"public/products/tetrobot-renders/kit-{kit}-box.jpg") + "<span>Render</span></div>"
 
 
 rows = "".join(f"<div class='{'m' if i == 'large' else ''}'><span>{kits[i]['size']}</span><b>{kits[i]['price']}</b></div>" for i in ("small", "large", "mega"))
@@ -82,8 +81,8 @@ pages = {
     "kits": f"<div class=t>{LOGO}<h1>Robot kits you join by hand</h1><div class=l>Rovers, arms and desk lamps.</div><div class=k>{rows}</div><div class=u>nischayrobotics.in</div></div>"
             + photo(V1 + "rover-gripper-camera.jpg"),
     "large": kit_card(kits["large"], photo(V1 + "rover-gripper-camera.jpg")),
-    "mega": kit_card(kits["mega"], box(kits["mega"])),
-    "small": kit_card(kits["small"], box(kits["small"])),
+    "mega": kit_card(kits["mega"], box("mega")),
+    "small": kit_card(kits["small"], box("small")),
 }
 
 OUT.mkdir(parents=True, exist_ok=True)

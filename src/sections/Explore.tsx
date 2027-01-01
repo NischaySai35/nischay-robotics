@@ -1,6 +1,6 @@
 // REUSE-CHECKED: explore|cards|pages grid -> Pillars is a fixed 3-card statement band, not navigation; nothing linked out to pages.
 
-import { RenderTag } from '@/components/shop/KitParts'
+import { RenderTag } from '@/components/shop/CardPhotos'
 import { Link } from '@/components/ui/Link'
 import { ArrowIcon, Reveal, Section, SectionHeading } from '@/components/ui/primitives'
 import { DiscordIcon } from '@/components/ui/SocialIcons'

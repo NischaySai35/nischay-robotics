@@ -185,11 +185,13 @@ const r = renderSrc
 /** A file in public/products/tetrobot-v1/: real photos. */
 const v1 = (file: string) => `/products/tetrobot-v1/${file}`
 
-/** Clean placeholder for a product nobody has photographed yet. Never sent to Google. */
-export const PHOTO_COMING_SOON = v1('photo-coming-soon-mega.jpg')
-
 export const imageAlt: Readonly<Record<string, string>> = {
-  [PHOTO_COMING_SOON]: 'Photo coming soon: Tetrobot Kit V1.0 Mega',
+  [r('kit-large-box.jpg')]: `Tetrobot Kit V1.0 Large in its open box: ${kitContentsText(kits.large)}`,
+  [r('kit-large-box-top.jpg')]: 'Tetrobot Kit V1.0 Large in its open box, seen from above',
+  [r('kit-mega-box.jpg')]: `Tetrobot Kit V1.0 Mega in its open box: ${kitContentsText(kits.mega)}`,
+  [r('kit-mega-box-top.jpg')]: 'Tetrobot Kit V1.0 Mega in its open box, seen from above',
+  [r('kit-small-box.jpg')]: `Tetrobot Kit V1.0 Small in its open box: ${kitContentsText(kits.small)}`,
+  [r('kit-small-box-top.jpg')]: 'Tetrobot Kit V1.0 Small in its open box, seen from above',
   [v1('rover-gripper-camera.jpg')]: 'TETROBOT rover on four mecanum wheels, with the gripper on one end and the camera & light tip on the other',
   [v1('rover-gripper.jpg')]: 'TETROBOT four-wheel rover with its gripper in front',
   [v1('rover-four-wheel.jpg')]: 'TETROBOT Master Box with a mecanum wheel tip on each of its four sides, seen from above',
@@ -221,6 +223,9 @@ export const imageAlt: Readonly<Record<string, string>> = {
   [r('dual-arm-cell.jpg')]: 'Two TETROBOT robot arms with grippers working side by side over a tray of parts',
 }
 
+/** The photos a product card slides through, in order. */
+export const cardPhotos = (item: Pick<CatalogItem, 'images'>) => item.images.slice(0, 4)
+
 export const imageAltFor = (item: Pick<CatalogItem, 'name'>, src: string, n: number) =>
   imageAlt[src] ?? (n === 0 ? item.name : `${item.name}, photo ${n + 1}`)
 
@@ -228,8 +233,8 @@ export const imageAltFor = (item: Pick<CatalogItem, 'name'>, src: string, n: num
  * A line under a photo on a kit page, when the photo shows a build that is not
  * exactly what this kit holds. Keyed by image, then by kit.
  */
-const ARM_PHOTO = (k: Kit) => `Photo: a build with 2 Cylinder Modules. This kit has ${countText('cylinder', k.contents.cylinder)} and ${countText('cuboid', k.contents.cuboid)}.`
-const ROVER_PHOTO = 'Photo: a smaller build. Every part in it is in this kit.'
+const ARM_PHOTO = (k: Kit) => `The robot in the photo has 2 Cylinder Modules. This kit has ${countText('cylinder', k.contents.cylinder)} and ${countText('cuboid', k.contents.cuboid)}.`
+const ROVER_PHOTO = 'The rover in the photo is a smaller build. Every part in it is in this kit.'
 const imageNotes: Readonly<Record<string, Partial<Record<KitId, string>>>> = {
   '/products/tetrobot-lock/arm-gripper.jpg': { large: ARM_PHOTO(kits.large), small: ARM_PHOTO(kits.small) },
   '/products/tetrobot-lock/arm-reach.jpg': { large: ARM_PHOTO(kits.large), small: ARM_PHOTO(kits.small) },
@@ -356,7 +361,9 @@ export const catalog: readonly CatalogItem[] = [
     availability: 'in_stock',
     images: [
       v1('rover-gripper-camera.jpg'),
+      r('kit-large-box.jpg'),
       v1('rover-gripper.jpg'),
+      r('kit-large-box-top.jpg'),
       v1('rover-camera-side.jpg'),
       v1('rover-four-wheel.jpg'),
       v1('rover-long-gripper.jpg'),
@@ -384,8 +391,8 @@ export const catalog: readonly CatalogItem[] = [
   {
     ...kitBase(kits.mega),
     availability: 'made_to_order',
-    // No photo of the Mega kit exists yet. Put the real one first here and delete the placeholder when it does.
-    images: [PHOTO_COMING_SOON, v1('rover-gripper-camera.jpg'), v1('rover-gripper.jpg'), v1('rover-camera-side.jpg'), v1('rover-four-wheel.jpg')],
+    // No photo of the whole Mega kit exists yet, so the render of its box comes first. Put the real one before it when it does.
+    images: [r('kit-mega-box.jpg'), v1('rover-gripper-camera.jpg'), r('kit-mega-box-top.jpg'), v1('rover-gripper.jpg'), v1('rover-camera-side.jpg'), v1('rover-four-wheel.jpg')],
     short: `${kits.mega.line} ${kitContentsText(kits.mega)}. ${kits.mega.madeToOrder}`,
     description: [
       `Tetrobot Kit V1.0 Mega is the biggest TETROBOT kit. In the box: ${kitContentsText(kits.mega)}.`,
@@ -407,7 +414,8 @@ export const catalog: readonly CatalogItem[] = [
   {
     ...kitBase(kits.small),
     availability: 'in_stock',
-    images: ['/products/tetrobot-lock/arm-gripper.jpg', '/products/tetrobot-lock/arm-reach.jpg', '/products/tetrobot-lock/tower-head.jpg', v1('camera-light-tip.jpg'), v1('gripper-tip.jpg'), v1('master-box.jpg')],
+    // The box render comes first: every arm photo shows 2 Cylinder Modules, and this kit has 1.
+    images: [r('kit-small-box.jpg'), '/products/tetrobot-lock/arm-gripper.jpg', r('kit-small-box-top.jpg'), '/products/tetrobot-lock/arm-reach.jpg', '/products/tetrobot-lock/tower-head.jpg', v1('camera-light-tip.jpg'), v1('gripper-tip.jpg'), v1('master-box.jpg')],
     short: `${kits.small.line} ${kitContentsText(kits.small)}. ${kits.small.notIncluded}`,
     description: [
       `Tetrobot Kit V1.0 Small is the starter kit. In the box: ${kitContentsText(kits.small)}.`,
