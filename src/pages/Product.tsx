@@ -14,26 +14,16 @@ import { ProductGallery } from '@/components/shop/ProductGallery'
 import { TrustStrip } from '@/pages/Shop'
 import { Link } from '@/components/ui/Link'
 import { Button, Reveal } from '@/components/ui/primitives'
-import { categories, deliveryLine, freeShippingLine, inr, listed, metaDescription, priceText, store } from '@/content/catalog'
+import { categories, deliveryLineFor, freeShippingLine, inr, listed, metaDescription, priceText, store } from '@/content/catalog'
 import type { CatalogItem, Variant } from '@/content/catalog'
-import { contact, links, seo } from '@/content/site'
+import { kits } from '@/content/prices'
+import { contact, seo } from '@/content/site'
 import { breadcrumbJsonLd, productJsonLd } from '@/content/structuredData'
 import { useJsonLd, usePageMeta } from '@/lib/head'
+import { emailOrder, whatsappAsk, whatsappOrder, whatsappQuotation } from '@/lib/order'
 import { scrollToId } from '@/lib/scroll'
 import { REVIEW_LIMITS, submitReview, summarise, useApprovedReviews } from '@/lib/reviews'
 import { useWaitlist } from '@/lib/waitlistContext'
-
-/** Prefilled WhatsApp message with everything needed to quote or dispatch. */
-const whatsappOrder = (p: CatalogItem, v?: Variant) => {
-  const what = v ? `${p.name} — ${v.label} version (${v.sku}) — ${inr(v.price)}` : `${p.name} (${p.sku})${p.price ? ` — ${inr(p.price)}` : ''}`
-  const lines =
-    p.availability === 'made_to_order'
-      ? [`Hi, I'd like a quote for: ${p.name}`, 'What it should hold / do: ', 'Robot it fits: ']
-      : [`Hi, I'd like to order: ${what}`, 'Quantity: 1']
-  if (p.anyColour) lines.push('Colour: ')
-  lines.push('Delivery pin code: ', `${seo.url}/shop/${p.slug}`)
-  return `${links.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`
-}
 
 /* -- Buy box --------------------------------------------------------------- */
 
@@ -41,7 +31,7 @@ function BuyActions({ item, variant }: { item: CatalogItem; variant?: Variant })
   const join = useWaitlist()
   const c = item.checkout
   const ask = (
-    <Button variant="glass" href={whatsappOrder(item, variant)} external className="w-full sm:w-auto">
+    <Button variant="glass" href={whatsappAsk(item)} external className="w-full sm:w-auto">
       Ask on WhatsApp
     </Button>
   )
@@ -52,7 +42,7 @@ function BuyActions({ item, variant }: { item: CatalogItem; variant?: Variant })
         <Button disabled className="w-full sm:w-auto">
           Out of stock
         </Button>
-        <Button variant="glass" href={whatsappOrder(item, variant)} external className="w-full sm:w-auto">
+        <Button variant="glass" href={whatsappAsk(item)} external className="w-full sm:w-auto">
           Ask when it's back
         </Button>
       </div>
@@ -73,13 +63,13 @@ function BuyActions({ item, variant }: { item: CatalogItem; variant?: Variant })
       )}
       {c.type === 'whatsapp' && (
         <Button href={whatsappOrder(item, variant)} external className="w-full sm:w-auto">
-          {item.availability === 'made_to_order' ? 'Get a quote on WhatsApp' : 'Order on WhatsApp'}
+          {item.price === null ? 'Get a quote on WhatsApp' : 'Order on WhatsApp'}
         </Button>
       )}
       {c.type === 'whatsapp' ? (
         <Button
           variant="glass"
-          href={`mailto:${contact.support}?subject=${encodeURIComponent(`Order: ${item.name}${variant ? ` — ${variant.label}` : ''} (${variant?.sku ?? item.sku})`)}`}
+          href={emailOrder(item, variant)}
           className="w-full sm:w-auto"
         >
           Order by email
@@ -363,15 +353,27 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                 </div>
               </div>
 
+              {item.kit && kits[item.kit].notIncluded && (
+                <p className="border-ember bg-ember/10 mt-5 rounded-2xl border-l-4 px-4 py-3 text-sm font-semibold">{kits[item.kit].notIncluded}</p>
+              )}
+
               <div className="mt-6">
                 <BuyActions item={item} variant={variant} />
+                {(item.kit || item.part) && (
+                  <p className="text-chalk/65 mt-3 text-[13px]">
+                    Buying for a college, lab or company?{' '}
+                    <a href={whatsappQuotation(item)} target="_blank" rel="noreferrer noopener" className="text-accent font-semibold underline">
+                      Ask us for a quotation.
+                    </a>
+                  </p>
+                )}
               </div>
 
               <ul className="text-chalk/60 mt-6 space-y-2 text-[13px]">
                 {[
                   ...(item.availability === 'preorder'
                     ? ['Not shipping yet. Join the waitlist and pay only when your unit is ready']
-                    : [item.price && item.price >= store.shipping.freeAbove ? 'Free shipping' : freeShippingLine, deliveryLine]),
+                    : [item.price && item.price >= store.shipping.freeAbove ? 'Free shipping' : freeShippingLine, deliveryLineFor(item)]),
                   `Country of origin: ${item.countryOfOrigin}`,
                 ].map((line) => (
                   <li key={line} className="flex gap-2.5">
@@ -459,7 +461,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
         </div>
 
         <div className="mt-16">
-          <TrustStrip preorder={item.availability === 'preorder'} />
+          <TrustStrip preorder={item.availability === 'preorder'} delivery={deliveryLineFor(item)} />
         </div>
 
         {more.length > 0 && (

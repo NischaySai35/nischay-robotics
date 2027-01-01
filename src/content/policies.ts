@@ -13,7 +13,8 @@
    you.
    ========================================================================= */
 
-import { store } from './catalog.ts'
+import { deliveryLine, store } from './catalog.ts'
+import { kits, rupees } from './prices.ts'
 import { contact, founder } from './site.ts'
 
 export const seller = {
@@ -34,13 +35,12 @@ export type Policy = {
 
 const s = store.shipping
 const r = store.returns
-const rupees = (n: number) => '₹' + n.toLocaleString('en-IN')
 
 export const policies: readonly Policy[] = [
   {
     id: 'shipping',
     title: 'Shipping policy',
-    summary: `Delivered anywhere in India in ${s.deliveryDays.join('–')} days. Free over ${rupees(s.freeAbove)}.`,
+    summary: `${deliveryLine}. Free over ${rupees(s.freeAbove)}. ${kits.mega.name} is made to order.`,
     sections: [
       {
         heading: 'Where we ship',
@@ -57,6 +57,7 @@ export const policies: readonly Policy[] = [
         heading: 'How long it takes',
         body: [
           `Orders are delivered in ${s.deliveryDays.join('–')} days. That includes building, testing and packing your order, and the courier from Bengaluru.`,
+          `${kits.mega.name} is the exception. ${kits.mega.madeToOrder}`,
           'You get the tracking number by email or WhatsApp as soon as it ships.',
         ],
       },

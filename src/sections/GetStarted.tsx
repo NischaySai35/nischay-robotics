@@ -77,7 +77,7 @@ export function GetStarted() {
                         {lockKit.price ? (
                           <span className="text-gold-grad font-display text-lg font-bold">₹{inr(lockKit.price)}</span>
                         ) : (
-                          'Hub + 3 modules + wheels, gripper & camera-light · build any shape'
+                          'Price on request'
                         )}
                       </p>
                     </div>
@@ -98,7 +98,7 @@ export function GetStarted() {
                         </Link>
                         {p.featured && (
                           <span className="bg-gold text-onbrand rounded-full px-2 py-0.5 text-[9px] font-bold tracking-[0.14em] uppercase">
-                            Best value
+                            R&D
                           </span>
                         )}
                       </p>
@@ -108,7 +108,7 @@ export function GetStarted() {
                             <span className="text-gold-grad font-display text-lg font-bold">₹{inr(p.inr)}</span>
                             {p.usd && <span className="text-chalk/40"> ≈ ${inr(p.usd)}</span>}
                             {p.compareInr && (
-                              <span className="text-chalk/35 ml-2 line-through">₹{inr(p.compareInr)}</span>
+                              <span className="text-chalk/45 ml-2">Three single modules: ₹{inr(p.compareInr)}</span>
                             )}
                           </>
                         ) : (

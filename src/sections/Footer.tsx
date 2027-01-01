@@ -202,7 +202,7 @@ export function Footer() {
             <p className="text-chalk/30">
               © {new Date().getFullYear()} {company.name}. Built at home in Bengaluru.
             </p>
-            <p className="text-chalk/25">TETROBOT Kit V1.0 and SO-101 arms in stock · Shipping across India.</p>
+            <p className="text-chalk/25">Tetrobot kits and SO-101 arms · Shipping across India.</p>
           </div>
         </div>
       </div>

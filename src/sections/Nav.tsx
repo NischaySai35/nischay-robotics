@@ -237,7 +237,7 @@ function ProductsMenu({ onPick }: { onPick: () => void }) {
             Browse all products →
           </Link>
           <Link to="/modules" onClick={onPick} className="text-chalk/60 hover:text-accent font-semibold">
-            Compare modules
+            R&D pre-orders
           </Link>
         </span>
         <button

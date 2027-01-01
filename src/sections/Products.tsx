@@ -62,10 +62,8 @@ function PriceCard({ product }: { product: Product }) {
               </div>
               {product.compareInr && (
                 <p className="text-chalk/40 mt-2 text-xs">
-                  <span className="line-through">₹{inr(product.compareInr)}</span>{' '}
-                  <span className="text-accent/80">
-                    save ₹{inr(product.compareInr - product.inr)} vs four singles
-                  </span>
+                  ₹{inr(product.compareInr)} for three single modules.{' '}
+                  <span className="text-accent/80">You save ₹{inr(product.compareInr - product.inr)}</span>
                 </p>
               )}
             </>

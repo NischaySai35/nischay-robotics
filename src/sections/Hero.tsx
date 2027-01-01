@@ -4,9 +4,13 @@ import { HeroDownloadButton } from '@/components/DownloadPanel'
 import { Link } from '@/components/ui/Link'
 import { Button, ArrowIcon } from '@/components/ui/primitives'
 import { findProduct, inr, productPath } from '@/content/catalog'
-import { company, featuredVideo, hero, links } from '@/content/site'
+import { kitContents, kits } from '@/content/prices'
+import { whatsappOrder } from '@/lib/order'
+import { company, hero, kitVideo, links } from '@/content/site'
 import { navigate } from '@/lib/router'
 import { useVideoPlayer } from '@/lib/videoContext'
+
+const largeKit = findProduct(kits.large.slug)
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -124,16 +128,19 @@ export function Hero() {
           transition={{ duration: 0.9, delay: 0.62, ease: EASE }}
           className="mt-10 flex flex-wrap items-center gap-3"
         >
-          <Button onClick={() => navigate('/shop')}>
-            Shop kits <ArrowIcon />
+          {largeKit && (
+            <Button href={whatsappOrder(largeKit)} external>
+              Order on WhatsApp <ArrowIcon />
+            </Button>
+          )}
+          <Button variant="glass" onClick={() => navigate('/contact')}>
+            Book a demo
           </Button>
           {/* Always the latest release, for the visitor's own OS. */}
           <HeroDownloadButton />
-          {featuredVideo.id && (
-            <Button variant="glass" onClick={() => play(featuredVideo.id!, featuredVideo.title)}>
-              <PlayGlyph /> Watch the demo
-            </Button>
-          )}
+          <Button variant="glass" onClick={() => play(kitVideo.id, kitVideo.title)}>
+            <PlayGlyph /> Watch the demo
+          </Button>
           <Button variant="quiet" href={links.github} external>
             <GithubIcon /> GitHub
           </Button>
@@ -192,12 +199,10 @@ export function Hero() {
    headline's promise, shown with the real kit — with the buy button under it. */
 
 const KIT_SHAPES = [
-  { src: '/products/tetrobot-lock/hero-kit-parts.jpg', label: 'In the box', alt: 'Tetrobot Kit V1.0 parts laid out: the master box, two white-and-teal 2-DOF modules and the gripper tip' },
-  { src: '/products/tetrobot-lock/hero-arm-gripper.jpg', label: 'Robot arm', alt: 'TETROBOT modules joined into a robot arm, bending forward with the gripper tip on the end' },
-  { src: '/products/tetrobot-lock/hero-walker.jpg', label: 'Arch', alt: 'TETROBOT arch: the master box raised on two bent modules' },
-  { src: '/products/tetrobot-lock/hero-crawler.jpg', label: 'Crawler', alt: 'TETROBOT crawler: the master box lying flat with a module on each side' },
-  { src: '/products/tetrobot-lock/hero-tower.jpg', label: 'Tower', alt: 'TETROBOT modules stacked straight up into a tower' },
-  { src: '/products/tetrobot-lock/hero-arm-reach.jpg', label: 'Reaching arm', alt: 'TETROBOT robot arm reaching forward with its gripper open' },
+  { src: '/products/tetrobot-v1/hero-rover.jpg', label: 'Rover with a gripper and a camera', alt: 'TETROBOT rover on four mecanum wheels, with a gripper and the camera & light tip' },
+  { src: '/products/tetrobot-v1/hero-rover-gripper.jpg', label: 'Rover with a gripper', alt: 'TETROBOT four-wheel rover with its gripper in front' },
+  { src: '/products/tetrobot-v1/hero-four-wheel.jpg', label: 'Four-wheel rover', alt: 'TETROBOT Master Box with a mecanum wheel tip on each of its four sides' },
+  { src: '/products/tetrobot-v1/hero-camera.jpg', label: 'Camera robot', alt: 'TETROBOT four-wheel rover from above, with the camera & light tip in front' },
 ] as const
 
 const ADD_ONS = [
@@ -207,7 +212,7 @@ const ADD_ONS = [
 ] as const
 
 function HeroKit() {
-  const kit = findProduct('tetrobot-kit-v1')
+  const kit = largeKit
   const still = useReducedMotion()
   const [i, setI] = useState(0)
 
@@ -268,7 +273,7 @@ function HeroKit() {
             transition={{ duration: 0.35 }}
             className="bg-gold text-onbrand absolute bottom-3 left-3 rounded-full px-3 py-1 text-[11px] font-bold"
           >
-            {i === 0 ? shape.label : `Now: ${shape.label}`}
+            {shape.label}
           </motion.span>
         </AnimatePresence>
 
@@ -284,10 +289,10 @@ function HeroKit() {
       </Link>
 
       <div className="relative z-10 px-2 pt-4 pb-2">
-        <p className="text-accent text-[10px] font-semibold tracking-[0.22em] uppercase">Ships now · one kit, any shape</p>
-        <h2 className="font-display mt-1.5 text-xl leading-tight font-bold">Tetrobot Kit V1.0 Large</h2>
+        <p className="text-accent text-[10px] font-semibold tracking-[0.22em] uppercase">{kits.large.badge}</p>
+        <h2 className="font-display mt-1.5 text-xl leading-tight font-bold">{kits.large.name}</h2>
         <p className="text-chalk/60 mt-1 text-[13px] leading-snug [@media(max-height:700px)]:hidden">
-          Wireless master box + 3 modules + 2 wheels, gripper & camera-light tip. Join by hand, build any shape, control it from the app.
+          {kits.large.line} {kitContents(kits.large).join(', ')}.
         </p>
 
         <div className="mt-4 flex items-center justify-between gap-3">
@@ -304,7 +309,7 @@ function HeroKit() {
             to={productPath(kit)}
             className="from-sun via-gold to-ember text-onbrand inline-flex items-center gap-2 rounded-full bg-gradient-to-br px-5 py-2.5 text-[13px] font-bold shadow-[0_10px_28px_-10px_rgba(255,201,60,0.9)] transition-transform hover:-translate-y-0.5"
           >
-            Buy now <ArrowIcon />
+            See the kit <ArrowIcon />
           </Link>
         </div>
 

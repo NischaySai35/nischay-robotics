@@ -19,12 +19,12 @@ const SORTS: Record<Sort, string> = {
 }
 
 /** The promises every product page repeats — the strip under robu.in's header. Pre-orders promise no delivery or returns. */
-export function TrustStrip({ preorder = false }: { preorder?: boolean }) {
+export function TrustStrip({ preorder = false, delivery = deliveryLine }: { preorder?: boolean; delivery?: string }) {
   const items = [
     ...(preorder
       ? [{ title: 'Not shipping yet', body: 'Join the waitlist and pay only when your unit is ready' }]
       : [
-          { title: freeShippingLine, body: deliveryLine },
+          { title: freeShippingLine, body: delivery },
           { title: `${store.returns.days}-day returns`, body: 'Faulty items replaced or refunded free' },
         ]),
     { title: 'Built & tested in Bengaluru', body: 'Every unit checked before it ships' },
@@ -103,8 +103,8 @@ export function ShopPage() {
             Shop <span className="text-gold-grad">robotics</span>
           </h1>
           <p className="text-chalk/60 mt-4 max-w-2xl text-base leading-relaxed">
-            Robot arms, shape-changing modules and tool tips, built and tested in Bengaluru and delivered anywhere in
-            India. Prices are {store.priceNote.toLowerCase()}.
+            Tetrobot kits, modules and tool tips, and SO-101 robot arms. Built and tested in Bengaluru, delivered anywhere
+            in India. Prices are {store.priceNote.toLowerCase()}.
           </p>
         </Reveal>
 

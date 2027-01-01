@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useInView } from 'motion/react'
 import { useReducedMotion } from '@/hooks/useEnvironment'
 import { Link } from '@/components/ui/Link'
-import { availabilityLabel, categories, discountPct, inr, productPath } from '@/content/catalog'
+import { availabilityLabel, categories, inr, productPath } from '@/content/catalog'
+import { kits, saving, separatePrice } from '@/content/prices'
 import type { CatalogItem } from '@/content/catalog'
 import type { ReviewSummary } from '@/content/structuredData'
 
@@ -91,16 +92,16 @@ export function Price({ item, large = false, exact = false }: { item: CatalogIte
       </span>
     )
   }
-  const off = discountPct(item)
+  const kit = item.kit && kits[item.kit]
   return (
     <span className="flex flex-wrap items-baseline gap-x-2">
       {item.variants && !exact && <span className="text-chalk/50 text-[12px] font-semibold">From</span>}
       <span className={`text-gold-grad font-display font-bold ${large ? 'text-4xl' : 'text-xl'}`}>{inr(item.price)}</span>
-      {off > 0 && item.mrp && (
-        <>
-          <span className={`text-chalk/40 line-through ${large ? 'text-base' : 'text-[12px]'}`}>{inr(item.mrp)}</span>
-          <span className={`text-zest font-bold ${large ? 'text-base' : 'text-[12px]'}`}>{off}% off</span>
-        </>
+      {kit && (
+        <span className={`block w-full ${large ? 'mt-1 text-[15px]' : 'mt-0.5 text-[12px]'}`}>
+          <span className="text-chalk/60 block">{inr(separatePrice(kit))} if bought separately</span>
+          <span className="text-zest block font-bold">You save {inr(saving(kit))}</span>
+        </span>
       )}
     </span>
   )
@@ -218,7 +219,6 @@ function CardPhotos({ item }: { item: CatalogItem }) {
 }
 
 export function ProductCard({ item, summary }: { item: CatalogItem; summary?: ReviewSummary }) {
-  const off = discountPct(item)
   return (
     <Link
       to={productPath(item)}
@@ -231,9 +231,9 @@ export function ProductCard({ item, summary }: { item: CatalogItem; summary?: Re
             {item.variants.map((v) => v.label).join(' · ')}
           </span>
         )}
-        {off > 0 && (
-          <span className="bg-zest absolute top-3 left-3 z-10 rounded-full px-2 py-0.5 text-[11px] font-bold text-white">
-            {off}% off
+        {item.kit && kits[item.kit].badge && (
+          <span className="bg-gold text-onbrand absolute top-3 left-3 z-10 rounded-full px-2.5 py-1 text-[11px] font-bold">
+            {kits[item.kit].badge}
           </span>
         )}
       </span>

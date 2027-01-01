@@ -12,10 +12,11 @@
    Relative imports only — the build imports this file too.
    ========================================================================= */
 
-import { categories, findProduct, store } from './catalog.ts'
+import { PHOTO_COMING_SOON, categories, findProduct, store } from './catalog.ts'
 import type { Availability, CatalogItem } from './catalog.ts'
 import { facts, faq, social, trailFor } from './docs.ts'
 import type { Doc } from './docs.ts'
+import { seo } from './site.ts'
 
 export type ReviewSummary = {
   count: number
@@ -53,12 +54,17 @@ const days = (range: readonly [number, number]) => ({
 const returnPolicyJsonLd = () => ({
   '@type': 'MerchantReturnPolicy',
   applicableCountry: store.shipping.country,
+  returnPolicyCountry: store.shipping.country,
   returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
   merchantReturnDays: store.returns.days,
   returnMethod: 'https://schema.org/ReturnByMail',
   returnFees: store.returns.customerPaysReturnShipping
     ? 'https://schema.org/ReturnFeesCustomerResponsibility'
     : 'https://schema.org/FreeReturn',
+  // /policies/returns: refunds go back in full; a faulty or wrong item costs the buyer nothing to return.
+  refundType: 'https://schema.org/FullRefund',
+  itemCondition: 'https://schema.org/NewCondition',
+  itemDefectReturnFees: 'https://schema.org/FreeReturn',
 })
 
 /**
@@ -87,11 +93,14 @@ function offerJsonLd(p: CatalogItem, siteUrl: string) {
       '@type': 'OfferShippingDetails',
       shippingRate: { '@type': 'MonetaryAmount', value: shippingFeeFor(price), currency: store.currency },
       shippingDestination: { '@type': 'DefinedRegion', addressCountry: store.shipping.country },
-      deliveryTime: {
-        '@type': 'ShippingDeliveryTime',
-        handlingTime: days(store.shipping.handlingDays),
-        transitTime: days(store.shipping.transitDays),
-      },
+      // Made to order: the page promises no delivery time, so Google gets none either.
+      ...(p.availability !== 'made_to_order' && {
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: days(store.shipping.handlingDays),
+          transitTime: days(store.shipping.transitDays),
+        },
+      }),
     },
     hasMerchantReturnPolicy: returnPolicyJsonLd(),
   }
@@ -112,7 +121,7 @@ export function productJsonLd(p: CatalogItem, siteUrl: string, summary?: ReviewS
     '@type': 'Product',
     name: p.name,
     description: [p.short, ...p.description].join(' '),
-    image: p.images.map((src) => siteUrl + src),
+    image: p.images.filter((src) => src !== PHOTO_COMING_SOON).map((src) => siteUrl + src),
     sku: p.sku,
     brand: { '@type': 'Brand', name: p.brand },
     category: categories[p.category].label,
@@ -121,7 +130,9 @@ export function productJsonLd(p: CatalogItem, siteUrl: string, summary?: ReviewS
     offers,
   }
   if (p.gtin) data.gtin = p.gtin
+  // Our own products: we are the manufacturer, so our SKU is the part number.
   if (p.mpn) data.mpn = p.mpn
+  else if (p.brand === 'Nischay Robotics') data.mpn = p.sku
 
   // Ratings ONLY from real, approved, on-page reviews. Google penalises
   // markup that shows ratings the page itself doesn't show.
@@ -195,7 +206,7 @@ export function organizationJsonLd(siteUrl: string) {
     name: 'Nischay Robotics',
     url: `${siteUrl}/`,
     logo: `${siteUrl}/icon-512.png`,
-    image: `${siteUrl}/og-image.jpg`,
+    image: siteUrl + seo.shareImage,
     description: `${facts.maker} ${facts.oneLiner}`,
     email: 'hello@nischayrobotics.in',
     foundingDate: '2026',
@@ -235,7 +246,7 @@ function tetrobotProductJsonLd(siteUrl: string, d: Doc) {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: 'TETROBOT',
-    alternateName: 'Tetrobot Kit V1.0',
+    alternateName: kit.name,
     description: `${facts.oneLiner} ${facts.what}`,
     url: siteUrl + d.path,
     image: [siteUrl + d.image, ...kit.images.map((i) => siteUrl + i)],
@@ -244,6 +255,7 @@ function tetrobotProductJsonLd(siteUrl: string, d: Doc) {
     category: 'Modular robot building kit',
     countryOfOrigin: 'India',
     sku: kit.sku,
+    mpn: kit.sku,
     offers,
   }
 }

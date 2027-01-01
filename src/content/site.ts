@@ -11,6 +11,8 @@
    └────────────────────────────────────────────────────────────────────────┘
    ========================================================================= */
 
+import { kitContentsText, kits, rndPrices, rupees, so101Prices } from './prices.ts'
+
 export const company = {
   name: 'Nischay Robotics',
   short: 'NR',
@@ -55,9 +57,9 @@ export const contact = {
 export const hero = {
   eyebrow: 'Modular shape-changing robotics · Bengaluru',
   titleLines: ['Robots that', 'can be', 'any shape.'],
-  body: 'TETROBOT is Lego for real robots. Join 2-DOF modules, a master box and tool tips by hand into any shape you want — an arm, a rover, a tower, a desk lamp — and control it from an app. Tetrobot Kit V1.0 ships now; a self-reconfiguring generation is in R&D, with a pre-order waitlist.',
+  body: 'TETROBOT is Lego for real robots. Join modules, a Master Box and tool tips by hand into a rover, an arm, a desk lamp or your own shape, and control it from a free app. Three kits: Small, Large and Mega.',
   stats: [
-    { value: 'Kit V1.0', label: 'Small or Large kit · in stock now' },
+    { value: '3 kits', label: 'Small, Large and Mega, all joined by hand' },
     { value: '21', label: 'configurations from one hardware set' },
     { value: '2-DOF', label: 'every module bends and twists — add more for more shapes' },
   ],
@@ -169,6 +171,11 @@ export type Video = {
 
 export const videos: readonly Video[] = [
   {
+    id: 'RQwUj5jST9s',
+    title: 'This is just the START | TETROBOT: One Robot Kit, Any Shape',
+    caption: 'Real TETROBOT V1.0 hardware, joined by hand',
+  },
+  {
     id: '5Z3qYwFF2VI',
     title: 'Shape-changing modular robots',
     caption: 'R&D prototype (not TETROBOT V1): transformable units reconfiguring into new bodies',
@@ -192,8 +199,8 @@ export const videos: readonly Video[] = [
   // TODO: send more IDs as you upload and they slot straight into the grid.
 ] as const
 
-/** The one video to lead with — hero CTA, and the featured tile. */
-export const featuredVideo = videos.find((v) => v.featured) ?? videos[0]
+/** The real TETROBOT V1.0 hardware film: the hero button, the kit pages and /tetrobot. */
+export const kitVideo = { id: 'RQwUj5jST9s', title: 'This is just the START | TETROBOT: One Robot Kit, Any Shape' } as const
 
 /* -- Configurations --------------------------------------------------------
    Every photo below is the SAME two module chains, rebuilt into a different
@@ -348,14 +355,14 @@ export const collaborate = {
 } as const
 
 /* -- Products --------------------------------------------------------------
-   Real prices. Deliberately no invented hardware specs — torque figures,
+   Real prices, from prices.ts. Deliberately no invented hardware specs — torque figures,
    battery life and materials are NOT listed because they are not finalised,
    and publishing numbers that later change is how a hardware company loses
    its first customers. Capability claims below are limited to behaviour that
    is demonstrated in the photographs and videos on this same page.
 
    USD figures are indicative, converted at ~₹95.2/$ (Aug 2026). INR is the
-   price of record — update `usd` here if the rate moves materially.        */
+   price of record — update `usd` in prices.ts if the rate moves materially.        */
 
 export const currency = {
   inrPerUsd: 95.24,
@@ -368,7 +375,7 @@ export type Product = {
   tagline: string
   inr: number | null
   usd: number | null
-  /** Shown struck through, for the kit's per-module saving. */
+  /** What the same modules cost one by one. */
   compareInr?: number
   status: 'waitlist' | 'development'
   statusLabel: string
@@ -384,8 +391,8 @@ export const products: readonly Product[] = [
     slug: 'module',
     name: 'Tetrobot Self-Reconfiguring Module (Pre-order)',
     tagline: 'R&D line, pre-order waitlist. One unit, the smallest thing that changes shape.',
-    inr: 55999,
-    usd: 588,
+    inr: rndPrices.module.inr,
+    usd: rndPrices.module.usd,
     status: 'waitlist',
     statusLabel: 'Pre-order · waitlist',
     summary:
@@ -407,9 +414,9 @@ export const products: readonly Product[] = [
     slug: 'kit',
     name: 'Tetrobot Self-Reconfiguring Kit (Pre-order)',
     tagline: 'R&D line, pre-order waitlist. Three modules, the point where it stops being a demo.',
-    inr: 149999,
-    usd: 1575,
-    compareInr: 55999 * 3,
+    inr: rndPrices.kit.inr,
+    usd: rndPrices.kit.usd,
+    compareInr: rndPrices.module.inr * rndPrices.kit.modules,
     status: 'waitlist',
     statusLabel: 'Pre-order · waitlist',
     summary:
@@ -434,9 +441,9 @@ export const products: readonly Product[] = [
 export const productSection = {
   kicker: 'Modules',
   headline: 'Buy the parts. Build any body.',
-  lead: 'Two product lines. TETROBOT V1 ships today: Tetrobot Kit V1.0 Large is a master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip, all in one box; Tetrobot Kit V1.0 Small is a master box, two cylinder modules and a gripper. You join the parts together by hand, and both are in stock in the shop. The self-reconfiguring modules below are a separate R&D line, open for pre-order on a waitlist only: join it and you will be told if and when they ship.',
+  lead: `These are R&D pre-orders, not TETROBOT V1.0. The self-reconfiguring modules below are a separate research line, open on a waitlist only: join it and you will be told if and when they ship. Looking for the kit you can order now? Tetrobot Kit V1.0 Large is ${rupees(kits.large.price)}: ${kitContentsText(kits.large)}. You join the parts by hand. See it in the shop.`,
   shippingNote:
-    'Built and shipped from Bengaluru to anywhere in India. Orders arrive in 10–14 days.',
+    'The R&D line is not shipping yet. When a unit is ready, it ships from Bengaluru to anywhere in India, and you are asked to pay only then.',
 }
 
 export const waitlist = {
@@ -496,13 +503,13 @@ export const pages = [
     path: '/shop',
     label: 'Shop',
     kicker: 'Shop',
-    blurb: 'Every product in one place: modules, kits and the parts we build with, with prices, stock, reviews and delivery details.',
-    image: '/visuals/cfg-15-thumb.jpg',
+    blurb: 'Tetrobot kits, single modules and tool tips, SO-101 robot arms and the parts we build with, with prices and delivery details.',
+    image: '/products/tetrobot-v1/hero-rover.jpg',
   },
   {
     path: '/modules',
-    label: 'Modules',
-    kicker: 'Modules & pricing',
+    label: 'R&D pre-orders',
+    kicker: 'R&D pre-orders',
     blurb: 'The self-reconfiguring R&D line, open for pre-order on a waitlist: prices, what would ship in the box, and how the waitlist works.',
     image: '/visuals/cfg-09-thumb.jpg',
   },
@@ -524,7 +531,7 @@ export const pages = [
     path: '/prototypes',
     label: 'Prototypes',
     kicker: 'Build videos',
-    blurb: 'The main shape-changing demo, the award-winning modular arm and the prototype where the latch began.',
+    blurb: 'TETROBOT V1.0 on film, the R&D prototype, the award-winning modular arm and where it all started.',
     image: '/visuals/shape-shift-poster.jpg',
   },
   {
@@ -550,8 +557,9 @@ export const pageAt = (path: PageInfo['path']): PageInfo => pages.find((p) => p.
 
 export const seo = {
   title: 'Nischay Robotics — TETROBOT modular robot building blocks',
-  description:
-    'TETROBOT by Nischay Robotics, Bengaluru: modular robot building blocks, Lego for real robots. Join motorised modules by hand into arms, rovers and lamps. Kits for robotics workshops.',
+  description: `TETROBOT: modular robot kits you join by hand into rovers, arms and lamps. Small ${rupees(kits.small.price)}, Large ${rupees(kits.large.price)}, Mega ${rupees(kits.mega.price)}. Built in Bengaluru.`,
+  /** Link-preview picture for pages without their own. Made by scripts/kit_images.py. */
+  shareImage: '/og-image.jpg',
   /** The live domain. Change it here AND in index.html and public/robots.txt
    *  (static files the build copies as-is). The sitemap, product pages and
    *  Merchant feed are generated from this value. */
@@ -563,8 +571,8 @@ export const seo = {
    `id` when the message changes so people who closed the old one see it. */
 
 export const announcement = {
-  id: 'tetrobot-v1-2026-12',
-  text: 'Tetrobot Kit V1.0 in stock — build any shape · SO-101 robot arms from ₹32,999' as string | null,
+  id: 'tetrobot-kits-2027-01',
+  text: `Tetrobot kits from ${rupees(kits.small.price)} · SO-101 robot arms from ${rupees(so101Prices.follower.v7)}` as string | null,
   cta: 'Shop now',
   /** Where the button goes. `null` opens the waitlist form instead. */
   to: '/shop' as string | null,

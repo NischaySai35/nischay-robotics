@@ -24,18 +24,19 @@
    Relative imports only — the build imports this file too.
    ========================================================================= */
 
-import { findProduct, imageAlt, store } from './catalog.ts'
+import { imageAlt, store } from './catalog.ts'
+import { canDrive, countText, kitContentsText, kitList, kits, partIds, parts, rupees, saving, separatePrice } from './prices.ts'
+import type { Kit } from './prices.ts'
 import { renderSrc } from './renders.ts'
-import { contact, links, videos } from './site.ts'
+import { contact, kitVideo, links, videos } from './site.ts'
 
 /* -- Canonical facts --------------------------------------------------------
    Repeated WORD FOR WORD wherever the site states them (pages, FAQ, schema,
    llms.txt). Change a fact here and it changes everywhere.                 */
 
-const kitV1 = findProduct('tetrobot-kit-v1')
-const kitPrice = kitV1?.price ? `₹${kitV1.price.toLocaleString('en-IN')}` : null
-const kitSmall = findProduct('tetrobot-kit-v1-small')
-const kitSmallPrice = kitSmall?.price ? `₹${kitSmall.price.toLocaleString('en-IN')}` : null
+/** One sentence per kit, from prices.ts: contents, price, what it saves, and anything missing. */
+const kitFact = (k: Kit) =>
+  `**${k.size}, ${rupees(k.price)}:** ${kitContentsText(k)}. ${rupees(separatePrice(k))} if bought separately, so you save ${rupees(saving(k))}.${k.notIncluded ? ` ${k.notIncluded}` : ''}${k.madeToOrder ? ` ${k.madeToOrder}` : ''}`
 
 export const social = {
   linkedinCompany: 'https://www.linkedin.com/company/145547922',
@@ -58,7 +59,7 @@ export const facts = {
     'The master box is the brain and the battery: an ESP32-C3 controller and a rechargeable battery that power and control every module and tool tip joined to it.',
   connector:
     'Modules join by hand, and power and data flow through the connectors automatically — there are no cables to plug in.',
-  tips: 'Tool tips give a build its job: a gripper, a mecanum wheel, and a camera + light tip (an ESP32-CAM camera and 16 colour LEDs, which also work as a desk light).',
+  tips: 'Tool tips give a build its job: the Gripper Tip, the Mecanum Wheel Tip, and the Camera & Light Tip (an ESP32-CAM camera and 16 colour LEDs, which also work as a desk light).',
   app:
     'You control TETROBOT from the free Tetrobot app for Windows and Android. It shows the shape you built, gives every joint its own slider (half a turn of bend, a full turn of twist), and plays saved poses back as a motion.',
   manual:
@@ -71,14 +72,12 @@ export const facts = {
   audience:
     'TETROBOT is for robotics workshops and labs in schools and colleges, students, makers, R&D teams, and demos and exhibitions.',
   builds:
-    'Demo builds include a pick-and-place arm, a two-wheeled rover, a wheeled rover with a gripper arm, and an adjustable desk lamp.',
+    'Builds include a pick-and-place arm, a rover on two or four wheels, a rover with a gripper and a camera, and an adjustable desk lamp.',
   milestones: [
     '2nd place at TechGium by L&T Technology Services, with a solo-built modular robotic arm.',
   ],
   offer: `Robotics workshop companies, schools and colleges can rent TETROBOT kits per workshop or buy them. To book a demo or rent kits, email ${contact.email} or use the form at nischayrobotics.in/contact.`,
-  kit: kitPrice
-    ? `Tetrobot Kit V1.0 Large — the master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip — is ${kitPrice}${kitSmallPrice ? `; Tetrobot Kit V1.0 Small — the master box, two cylinder modules and a gripper — is ${kitSmallPrice}` : ''}. Prices include taxes; shipped from Bengaluru anywhere in India.`
-    : 'Tetrobot Kit V1.0 comes in two sizes: Large (the master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip) and Small (the master box, two cylinder modules and a gripper). Both ship from Bengaluru anywhere in India.',
+  kit: `Tetrobot Kit V1.0 comes in three sizes. ${kitList.map((k) => `${k.size} is ${rupees(k.price)}: ${kitContentsText(k)}.`).join(' ')} Prices include all taxes. We ship from Bengaluru to anywhere in India.`,
   vision: 'The long-term vision is a palm-sized shape-changing robot for everyday tasks.',
   rd: 'Separately from TETROBOT V1, Nischay Robotics is researching a self-reconfiguring generation of modules. It is an R&D line, open only for pre-order on a waitlist, and is not shipping.',
 } as const
@@ -104,6 +103,8 @@ export type Block =
   | { qa: readonly { q: string; a: string }[] }
   | { facts: readonly (readonly [string, string])[] }
   | { form: 'contact' }
+  /** The three kits with prices, and the comparison table under them. Content comes from prices.ts. */
+  | { kits: 'compare' }
 
 export type DocSection = { id: string; label: string; blocks: readonly Block[] }
 
@@ -139,13 +140,15 @@ const shape = (name: string) => {
 }
 
 const IMG = {
-  kit: { src: '/products/tetrobot-lock/kit-parts.jpg', alt: 'Tetrobot Kit V1.0 parts laid out on the floor: the master box, two white-and-teal 2-DOF modules and the gripper tip' },
+  kit: { src: '/products/tetrobot-lock/kit-parts.jpg', alt: 'TETROBOT V1.0 parts standing on the floor: the Master Box, two Cylinder Modules and the Gripper Tip' },
+  rover: { src: '/products/tetrobot-v1/rover-gripper-camera.jpg', alt: imageAlt['/products/tetrobot-v1/rover-gripper-camera.jpg'] },
+  roverGripper: { src: '/products/tetrobot-v1/rover-gripper.jpg', alt: imageAlt['/products/tetrobot-v1/rover-gripper.jpg'] },
+  roverCross: { src: '/products/tetrobot-v1/rover-four-wheel.jpg', alt: imageAlt['/products/tetrobot-v1/rover-four-wheel.jpg'] },
+  roverCamera: { src: '/products/tetrobot-v1/rover-camera-side.jpg', alt: imageAlt['/products/tetrobot-v1/rover-camera-side.jpg'] },
   arm: { src: '/products/tetrobot-lock/arm-gripper.jpg', alt: 'TETROBOT modules joined into a robot arm, bending forward with the gripper tip on the end' },
   armReach: { src: '/products/tetrobot-lock/arm-reach.jpg', alt: 'TETROBOT robot arm reaching forward with its gripper open, ready to pick something up' },
-  walker: { src: '/products/tetrobot-lock/walker.jpg', alt: 'TETROBOT arch: the master box raised on two bent modules' },
   line: { src: '/products/tetrobot-lock/line.jpg', alt: 'TETROBOT master box with a module straightened out on each side, all in one line' },
   bend: { src: '/products/tetrobot-lock/bend.jpg', alt: 'TETROBOT master box with a module bent down on each side' },
-  crawler: { src: '/products/tetrobot-lock/crawler.jpg', alt: 'TETROBOT crawler: the master box lying flat with a module joined to each side' },
   modules: { src: '/products/tetrobot-lock/modules.jpg', alt: 'TETROBOT modules and the gripper tip standing separately, ready to be joined' },
   tower: { src: '/products/tetrobot-lock/tower.jpg', alt: 'TETROBOT modules stacked straight up into a tall tower' },
   towerHead: { src: '/products/tetrobot-lock/tower-head.jpg', alt: 'TETROBOT modules stacked into a column with a tool tip on top, the shape of a desk lamp' },
@@ -159,6 +162,18 @@ const STEPS_COMING_SOON =
 const v1Video = videos.find((v) => v.id === 'uAA7hWnqpAw')
 const techgiumVideo = videos.find((v) => v.id === '7i2y1PvKCtw')
 const rdVideo = videos.find((v) => v.featured)
+
+/** A picture and name for a single part, as a card that opens its shop page. */
+const partCard = (id: (typeof partIds)[number], body: string) => ({
+  title: `${parts[id].name}, ${rupees(parts[id].price)}`,
+  body,
+  to: `/shop/${parts[id].slug}`,
+  src: parts[id].image,
+  alt: imageAlt[parts[id].image],
+})
+
+/** Which kits have the parts for a build. */
+const kitsFor = (needs: (k: Kit) => boolean) => kitList.filter(needs).map((k) => `[${k.size}](/shop/${k.slug})`).join(', ')
 
 /** Setup every build guide starts with. */
 const SETUP_STEPS = [
@@ -175,8 +190,10 @@ function guide(g: {
   description: string
   h1: string
   lead: string
-  img: { src: string; alt: string }
+  img: { src: string; alt: string; caption?: string }
   about: string
+  /** Which kit to get for it. */
+  kit: string
 }): Doc {
   return {
     path: g.path,
@@ -191,7 +208,7 @@ function guide(g: {
     image: g.img.src,
     imageAlt: g.img.alt,
     sections: [
-      { id: 'what', label: 'What you build', blocks: [{ p: g.about }, { image: g.img }] },
+      { id: 'what', label: 'What you build', blocks: [{ p: g.about }, { p: g.kit }, { image: g.img }] },
       { id: 'setup', label: 'Before you start', blocks: [{ steps: SETUP_STEPS }] },
       { id: 'steps', label: 'Build steps', blocks: [{ p: STEPS_COMING_SOON }] },
     ],
@@ -206,14 +223,18 @@ export const faq: readonly { q: string; a: string }[] = [
   { q: 'Is TETROBOT self-reconfiguring?', a: `No. ${facts.manual}` },
   { q: 'How do TETROBOT modules connect?', a: `${facts.connector} Every module has identical universal connector faces, so any module joins any other module, the master box or a tool tip. We don't publish the connector's internal design.` },
   { q: 'What is inside a TETROBOT module?', a: facts.module },
-  { q: 'What is the TETROBOT master box?', a: `${facts.master} It is the one central box every build connects back to.` },
+  { q: 'What is the TETROBOT Master Box?', a: `${facts.master} Every build connects back to it. Every kit has one, and it is also [sold on its own](/shop/${parts.masterBox.slug}) for ${rupees(parts.masterBox.price)}.` },
   { q: 'What tool tips are available?', a: `${facts.tips} See prices in the [shop](/shop).` },
   { q: 'What can I build with TETROBOT?', a: `${facts.builds} Step-by-step guides are on the [build page](/build).` },
   { q: 'How do I control TETROBOT?', a: `${facts.app} There is no app for iPhone or iPad.` },
   { q: 'Do I need to know how to code?', a: 'No. In the Tetrobot app you move every joint with a slider and play saved poses back as a motion, without writing code.' },
   { q: 'Who is TETROBOT for?', a: facts.audience },
-  { q: 'How do I buy or rent TETROBOT?', a: `${facts.offer} You can also buy Tetrobot Kit V1.0 directly in the [shop](/shop/tetrobot-kit-v1).` },
-  { q: 'How much does TETROBOT cost?', a: `${facts.kit} Extra modules and tool tips are sold separately. Rental per workshop and bulk kit pricing are quoted on request — [contact us](/contact).` },
+  { q: 'How do I buy or rent TETROBOT?', a: `${facts.offer} You can also order a kit directly in the [shop](/shop), on WhatsApp or by email.` },
+  { q: 'How much does TETROBOT cost?', a: `${facts.kit} Single parts: ${partIds.map((id) => `${parts[id].name} ${rupees(parts[id].price)}`).join(', ')}. Rental per workshop and bulk kit pricing are quoted on request: [contact us](/contact).` },
+  { q: 'Which TETROBOT kit should I buy?', a: `Most people should take the [Large kit](/shop/${kits.large.slug}). ${kits.large.line} Take [Small](/shop/${kits.small.slug}) if you only want to try TETROBOT with an arm or a camera lamp. Take [Mega](/shop/${kits.mega.slug}) if you are a lab or a team that wants to build bigger.` },
+  { q: 'Can the Small kit drive?', a: `No. ${kits.small.notIncluded} You can add [Mecanum Wheel Tips](/shop/${parts.wheel.slug}) later, or take the [Large kit](/shop/${kits.large.slug}), which has ${countText('wheel', kits.large.contents.wheel)}.` },
+  { q: 'Can I add more parts to my kit later?', a: 'Yes. Every new module works with the kit you already have. Modules and tool tips are sold one by one in the [shop](/shop).' },
+  { q: 'How long does delivery take?', a: `Small, Large and single parts are delivered anywhere in India in ${store.shipping.deliveryDays.join('–')} days. Mega: ${kits.mega.madeToOrder} Shipping is free on every kit.` },
   { q: 'Can I book a TETROBOT demo for my school, college or workshop?', a: `Yes. Tell us about your workshop, lab or event on the [contact page](/contact) or email ${contact.email}.` },
   { q: 'What warranty does TETROBOT have?', a: `${store.kitWarrantyMonths} months from delivery on the motors and electronics of kits, modules and tool tips. See [what is covered](/policies/warranty).` },
   { q: 'What age is TETROBOT for?', a: `Age ${store.kitMinAge} and above. It is lab equipment, not a toy. Read the [safety page](/policies/safety) before you switch it on.` },
@@ -235,17 +256,17 @@ export const docs: readonly Doc[] = [
     kind: 'product',
     title: 'TETROBOT — Modular Robot Building Blocks | Nischay Robotics',
     description:
-      'TETROBOT is Lego for real robots: motorised modules join by hand, power and data flow to one master box. Build arms, rovers and lamps. Made in Bengaluru.',
+      `TETROBOT is Lego for real robots: modules join by hand into arms, rovers and lamps. Three kits: Small ${rupees(kits.small.price)}, Large ${rupees(kits.large.price)}, Mega ${rupees(kits.mega.price)}.`,
     h1: 'TETROBOT: modular robot building blocks',
     lead: facts.what,
-    image: IMG.arm.src,
-    imageAlt: IMG.arm.alt,
+    image: IMG.rover.src,
+    imageAlt: IMG.rover.alt,
     sections: [
       {
         id: 'what',
         label: 'What it is',
         blocks: [
-          { image: { ...IMG.kit, caption: 'Tetrobot Kit V1.0 parts: the master box, modules and the gripper.' } },
+          { image: { ...IMG.rover, caption: 'A TETROBOT V1.0 rover with four wheels, a gripper and a camera. You can build it with the Large kit.' } },
           { p: `${facts.oneLiner} It has four kinds of part, and every build uses the same ones:` },
           {
             ul: [
@@ -281,23 +302,24 @@ export const docs: readonly Doc[] = [
           { p: facts.tips },
           {
             cards: [
-              { title: 'Gripper', body: 'Turns the end of a chain into a hand that picks things up. Included in both Tetrobot Kit V1.0 sizes, or sold on its own.', to: '/shop/tetrobot-v1-gripper-tip', ...shape('parts/gripper-tip-front') },
-              { title: 'Mecanum wheel', body: 'A driven wheel tip, so a build can roll: rovers, carts and wheeled arms.', to: '/shop/tetrobot-v1-wheel-tip', ...shape('parts/wheel-tip-mecanum-front') },
-              { title: 'Camera + light', body: 'An ESP32-CAM camera and 16 colour LEDs on the end of a build. It also works as a desk light.', to: '/shop/tetrobot-v1-camera-light-tip', ...shape('parts/camera-light-tip-front') },
+              partCard('gripper', 'Turns the end of a chain into a hand that picks things up. In every kit, and sold on its own.'),
+              partCard('wheel', `A wheel with its own motor, so a build can drive. In the ${kitList.filter(canDrive).map((k) => k.size).join(' and ')} kits, and sold one by one.`),
+              partCard('camera', 'An ESP32-CAM camera and 16 colour LEDs on the end of a build. It also works as a desk light. In every kit.'),
             ],
           },
         ],
       },
       {
         id: 'builds',
-        label: 'Demo builds',
+        label: 'What you can build',
         blocks: [
           { p: facts.builds },
           {
             cards: [
               { title: 'Pick-and-place arm', body: 'Modules joined into an arm, gripper on the end.', to: '/build/pick-and-place-arm', ...IMG.arm },
-              { title: 'Two-wheeled rover', body: 'A rover on mecanum wheel tips.', to: '/build/two-wheel-rover', ...IMG.crawler },
-              { title: 'Wheeled rover with a gripper arm', body: 'The rover with a gripper arm.', to: '/build/two-wheel-rover', ...IMG.line },
+              { title: 'Rover', body: 'The Master Box with a wheel on each side.', to: '/build/two-wheel-rover', ...IMG.roverCross },
+              { title: 'Rover with a gripper', body: 'Four wheels to drive, and a gripper in front.', to: '/build/two-wheel-rover', ...IMG.roverGripper },
+              { title: 'Camera robot', body: 'A rover with the Camera & Light Tip, so it sees where it goes.', to: '/how-it-works', ...IMG.roverCamera },
               { title: 'Adjustable desk lamp', body: 'A tall build with the camera + light tip on top.', to: '/build/desk-lamp', ...IMG.towerHead },
             ],
           },
@@ -321,7 +343,8 @@ export const docs: readonly Doc[] = [
         id: 'videos',
         label: 'Videos',
         blocks: [
-          // V1 demo first; the two after it are earlier prototypes. Add more V1 build videos here as they go up.
+          { video: { ...kitVideo, caption: 'Real TETROBOT V1.0 hardware, joined by hand.' } },
+          // V1 demo next; the two after it are earlier prototypes. Add more V1 build videos here as they go up.
           ...(v1Video?.id
             ? [{ video: { id: v1Video.id, title: v1Video.title, caption: 'The TETROBOT V1 demo: one modular robot kit, joined by hand into different shapes.' } }]
             : []),
@@ -336,19 +359,18 @@ export const docs: readonly Doc[] = [
       },
       {
         id: 'buy',
-        label: 'Buy or rent',
+        label: 'Kits and prices',
         blocks: [
+          { kits: 'compare' },
           { p: facts.offer },
-          { p: `${facts.kit} [See the Large kit](/shop/tetrobot-kit-v1) or [the Small kit](/shop/tetrobot-kit-v1-small) in the shop.` },
           {
             facts: [
-              ['Large kit', 'Master box, 2 cylinder modules, 1 cuboid module, 2 wheel tips, gripper, camera & light tip, manual'],
-              ['Small kit', 'Master box, 2 cylinder modules, gripper, manual'],
               ['Controller', 'ESP32-C3 in the master box'],
               ['Actuators', '2 × ST3215 serial bus servos per module (twist + bend)'],
               ['Joining', 'By hand; power and data pass through the connectors'],
               ['Control', 'Tetrobot app for Windows and Android'],
               ['Ships from', 'Bengaluru, to anywhere in India'],
+              ['Warranty', `${store.kitWarrantyMonths} months on motors and electronics`],
             ],
           },
         ],
@@ -446,9 +468,9 @@ export const docs: readonly Doc[] = [
         blocks: [
           {
             cards: [
-              { title: 'Build a 2-wheel rover', body: 'A rover on mecanum wheel tips, and the same rover with a gripper arm.', to: '/build/two-wheel-rover', ...IMG.crawler },
-              { title: 'Make a desk lamp', body: 'An adjustable desk lamp with the camera + light tip, aimed from the app.', to: '/build/desk-lamp', ...IMG.towerHead },
-              { title: 'Pick-and-place arm', body: 'A robot arm with the gripper tip that picks something up and puts it down.', to: '/build/pick-and-place-arm', ...IMG.arm },
+              { title: 'Build a 2-wheel rover', body: 'A rover on mecanum wheel tips, and the same rover with a gripper arm. Needs wheels: Large or Mega kit.', to: '/build/two-wheel-rover', ...IMG.roverGripper },
+              { title: 'Make a desk lamp', body: 'An adjustable desk lamp with the Camera & Light Tip, aimed from the app. Works with every kit.', to: '/build/desk-lamp', ...IMG.towerHead },
+              { title: 'Pick-and-place arm', body: 'A robot arm with the Gripper Tip that picks something up and puts it down. Works with every kit.', to: '/build/pick-and-place-arm', ...IMG.arm },
             ],
           },
         ],
@@ -469,6 +491,7 @@ export const docs: readonly Doc[] = [
     h1: 'Build a pick-and-place robot arm',
     lead: 'TETROBOT modules joined into a robot arm with the gripper tip, to pick an object up and put it somewhere else.',
     img: IMG.arm,
+    kit: `**Kits with the parts for an arm:** ${kitsFor((k) => k.contents.gripper > 0)}.`,
     about: 'A pick-and-place arm is one of the TETROBOT demo builds: modules joined by hand into an arm, with the gripper tip on the end. You pose it with the joint sliders in the app and play the poses back as a motion.',
   }),
   guide({
@@ -479,7 +502,8 @@ export const docs: readonly Doc[] = [
       'Build guide: a two-wheeled TETROBOT rover with mecanum wheel tips, plus the wheeled rover with a gripper arm. Full steps coming soon.',
     h1: 'Build a 2-wheel rover',
     lead: 'A TETROBOT that rolls on mecanum wheel tips — and the same rover with a gripper arm on top.',
-    img: IMG.crawler,
+    img: { ...IMG.roverGripper, caption: 'Photo: a rover with four wheels and the gripper, built from the Large kit.' },
+    kit: `**Kits with wheels:** ${kitsFor(canDrive)}. ${kits.small.size}: ${kits.small.notIncluded}`,
     about: 'The two-wheeled rover and the wheeled rover with a gripper arm are TETROBOT demo builds. Both use the mecanum wheel tip; the second adds the gripper.',
   }),
   guide({
@@ -491,6 +515,7 @@ export const docs: readonly Doc[] = [
     h1: 'Make a desk lamp',
     lead: 'TETROBOT modules built into a tall shape with the camera + light tip on top: an adjustable desk lamp you aim from the app.',
     img: IMG.towerHead,
+    kit: `**Kits with the Camera & Light Tip:** ${kitsFor((k) => k.contents.camera > 0)}.`,
     about: 'The adjustable desk lamp is a TETROBOT demo build. The camera + light tip carries an ESP32-CAM camera and 16 colour LEDs, and also works as a desk light.',
   }),
 
@@ -505,15 +530,15 @@ export const docs: readonly Doc[] = [
       'Where TETROBOT fits: robotics workshops, school and college labs, students and makers, R&D teams, and demos and exhibitions. Rent per workshop or buy kits.',
     h1: 'Where TETROBOT fits',
     lead: facts.audience,
-    image: IMG.walker.src,
-    imageAlt: IMG.walker.alt,
+    image: IMG.roverGripper.src,
+    imageAlt: IMG.roverGripper.alt,
     sections: [
       {
         id: 'workshops',
         label: 'Robotics workshops',
         blocks: [
           { p: 'For companies that run robotics workshops in schools and colleges, one set of TETROBOT parts covers many sessions: an arm in one, a rover in the next, a lamp after that. Groups build different robots from the same kit, and the kit goes back in the box at the end — no wiring to undo.' },
-          { p: 'Kits can be rented per workshop or bought. [Book a demo](/contact) to see one.' },
+          { p: `Kits can be rented per workshop or bought. The [Large kit](/shop/${kits.large.slug}), ${rupees(kits.large.price)}, covers the arm, the rover and the lamp. [Book a demo](/contact) to see one.` },
         ],
       },
       {
@@ -521,13 +546,14 @@ export const docs: readonly Doc[] = [
         label: 'School & college labs',
         blocks: [
           { p: 'A robotics lab gets real actuators (ST3215 serial bus servos), a real controller (ESP32-C3) and an app students can use on day one. The same kit teaches joints and degrees of freedom, kinematics, and planning a movement as a sequence of poses — then gets rebuilt for the next batch.' },
+          { p: `The [Large kit](/shop/${kits.large.slug}), ${rupees(kits.large.price)}, suits most colleges. Labs that want bigger builds or two grippers can take [Mega](/shop/${kits.mega.slug}), ${rupees(kits.mega.price)}.` },
         ],
       },
       {
         id: 'students-makers',
         label: 'Students & makers',
         blocks: [
-          { p: 'Build a robot without designing a chassis, printing brackets or wiring a harness. Start from the [build guides](/build), then make a shape nobody has tried. Extra modules and tool tips are in the [shop](/shop).' },
+          { p: 'Build a robot without designing a chassis, printing brackets or wiring a harness. Start from the [build guides](/build), then make a shape nobody has tried. Want to try TETROBOT first? The [Small kit](/shop/tetrobot-kit-v1-small) makes an arm or a camera lamp. Extra modules and tool tips are in the [shop](/shop).' },
         ],
       },
       {
@@ -683,7 +709,7 @@ export const docs: readonly Doc[] = [
       {
         id: 'next',
         label: 'What is next',
-        blocks: [{ p: facts.offer }, { p: facts.vision }],
+        blocks: [{ p: facts.offer }, { p: facts.kit }, { p: facts.vision }],
       },
     ],
   },
@@ -797,6 +823,7 @@ export function docToText(d: Doc, siteUrl: string): string {
       else if ('cards' in b) lines.push(b.cards.map((x) => `- ${x.title}: ${plain(x.body, siteUrl)}`).join('\n'))
       else if ('facts' in b) lines.push(b.facts.map(([k, v]) => `- ${k}: ${v}`).join('\n'))
       else if ('qa' in b) lines.push(b.qa.map((x) => `Q: ${x.q}\nA: ${plain(x.a, siteUrl)}`).join('\n\n'))
+      else if ('kits' in b) lines.push(kitList.map((k) => `- ${plain(kitFact(k), siteUrl)}`).join('\n'))
       else if ('video' in b) lines.push(`Video: ${b.video.title} — https://www.youtube.com/watch?v=${b.video.id} (${b.video.caption})`)
     }
     if (lines.length) out.push('', `### ${s.label}`, '', lines.join('\n\n'))

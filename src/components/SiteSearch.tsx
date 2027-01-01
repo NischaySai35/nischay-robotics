@@ -113,7 +113,7 @@ function buildIndex(): Entry[] {
 /** Shown before anything is typed — the things most people come for. */
 const QUICK = [
   'Shop',
-  'Modules',
+  'R&D pre-orders',
   'Download the Tetrobot app — free',
   'Join the waitlist',
   'Pricing',

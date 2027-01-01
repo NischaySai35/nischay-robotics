@@ -2,6 +2,7 @@
 
 /* ============================================================================
    SHOP CATALOG — every product the site sells, and the store's policies.
+   Prices and kit contents are in prices.ts; this file adds photos and text.
 
    ┌────────────────────────────────────────────────────────────────────────┐
    │  TO ADD A PRODUCT: copy the EXAMPLE block at the bottom of `catalog`,  │
@@ -21,6 +22,8 @@
    ========================================================================= */
 
 import { products as moduleProducts } from './site.ts'
+import { canDrive, countText, kitContents, kitContentsText, kits, moduleCount, parts, rupees, servoPrice, so101Prices } from './prices.ts'
+import type { Kit, KitId, PartId } from './prices.ts'
 import { renderSrc } from './renders.ts'
 
 /* -- Store policies ---------------------------------------------------------
@@ -61,32 +64,30 @@ export const store = {
   },
 } as const
 
-const rupees = (n: number) => '₹' + n.toLocaleString('en-IN')
-
-export const SHOP_DESCRIPTION =
-  'Buy Tetrobot Kit V1.0, Small or Large — a modular robot that locks into any shape — plus extra 2-DOF modules and tool tips, plus assembled SO-101 robot arms for LeRobot from Nischay Robotics, Bengaluru. Prices include all taxes; delivered across India.'
+export const SHOP_DESCRIPTION = `Tetrobot Kit V1.0 Small ${rupees(kits.small.price)}, Large ${rupees(kits.large.price)} and Mega ${rupees(kits.mega.price)}, single modules and tool tips, and SO-101 robot arms. Built in Bengaluru, delivered across India.`
 
 export const freeShippingLine = `Free shipping on orders over ${rupees(store.shipping.freeAbove)}`
 export const deliveryLine = `Delivered anywhere in India in ${store.shipping.deliveryDays.join('–')} days, shipped from Bengaluru`
 
 /* -- Types ----------------------------------------------------------------- */
 
-export type CategoryId = 'arms' | 'modules' | 'kits' | 'components' | 'tools' | 'accessories'
+export type CategoryId = 'arms' | 'modules' | 'kits' | 'components' | 'tools' | 'accessories' | 'rnd'
 
 export const categories: Record<CategoryId, { label: string; blurb: string }> = {
-  kits: { label: 'Tetrobot kits', blurb: 'Everything needed to build any shape, in one box.' },
-  modules: { label: 'Tetrobot modules', blurb: 'Extra modules to make your robot bigger.' },
+  kits: { label: 'Tetrobot kits', blurb: 'Everything in one box. You join the parts by hand.' },
+  modules: { label: 'Tetrobot modules & Master Box', blurb: 'Add parts to your kit, or start your own set.' },
   accessories: { label: 'Tool tips & accessories', blurb: 'Grippers, wheels, camera & light tips and custom end effectors.' },
   arms: { label: 'Robotic arms', blurb: 'Assembled, calibrated arms ready for teleoperation and AI.' },
   components: { label: 'Components', blurb: 'Motors, boards and parts we use and trust.' },
   tools: { label: 'Tools', blurb: 'For building and repairing robots.' },
+  rnd: { label: 'R&D pre-orders', blurb: 'The self-reconfiguring research line. Not TETROBOT V1.0, and not shipping yet: join the waitlist.' },
 }
 
 /**
  * - in_stock       → can be bought now
  * - out_of_stock   → listed, but not buyable right now
  * - preorder       → coming soon; visitors join the waitlist
- * - made_to_order  → built to the customer's spec; price on request
+ * - made_to_order  → built after you order; `price: null` means a quote per design
  */
 export type Availability = 'in_stock' | 'out_of_stock' | 'preorder' | 'made_to_order'
 
@@ -126,8 +127,6 @@ export type CatalogItem = {
   sku: string
   /** Rupees, including all taxes. `null` = price not announced / on request. */
   price: number | null
-  /** Optional higher "was" price, shown struck through. Must be a real past price. */
-  mrp?: number
   /**
    * Versions at different prices, CHEAPEST FIRST. `price` above must equal the
    * first one's price: cards, search and Google show it as "From ₹…", and the
@@ -139,13 +138,21 @@ export type CatalogItem = {
   /** Shown in place of a photo when `images` is empty. */
   noPhoto?: { title: string; points: readonly string[] }
   availability: Availability
+  /** Shown in place of the delivery-time promise, e.g. for made-to-order products. */
+  stockNote?: string
   checkout: Checkout
+  /** Set on TETROBOT V1.0 kits: the page gets the kit layout, with contents and saving from prices.ts. */
+  kit?: KitId
+  /** Set on single TETROBOT V1.0 parts. */
+  part?: PartId
   /**
    * First image is the main one (card + Google): a real photo when there is
    * one, a render only if there isn't. Then 2nd–3rd: the best renders, then
    * the other real photos, then the remaining renders. At least 800px wide.
    */
   images: readonly string[]
+  /** 1200×630 picture for WhatsApp, LinkedIn and other link previews. Defaults to the first image. */
+  shareImage?: string
   /** One sentence. Shown on cards and in Google results. */
   short: string
   description: readonly string[]
@@ -175,13 +182,32 @@ export type CatalogItem = {
    "<product name>, photo N".                                                */
 
 const r = renderSrc
+/** A file in public/products/tetrobot-v1/: real photos, plus pictures made by scripts/kit_images.py. */
+const v1 = (file: string) => `/products/tetrobot-v1/${file}`
+
+/** Clean placeholder for a product nobody has photographed yet. Never sent to Google. */
+export const PHOTO_COMING_SOON = v1('photo-coming-soon-mega.jpg')
+
 export const imageAlt: Readonly<Record<string, string>> = {
-  [r('kit-large-box.jpg')]: 'Tetrobot Kit V1.0 Large box, open: the master box, modules, two wheel tips, the gripper and the camera & light tip, each in its own foam slot',
-  [r('kit-large-box-top.jpg')]: 'Tetrobot Kit V1.0 Large box seen from above, with every part in its foam slot',
-  [r('kit-layout.jpg')]: 'Tetrobot Kit V1.0 Large parts standing on their own: two cylinder modules, the cuboid module, a wheel tip, the gripper and the camera & light tip',
-  [r('kit-layout-top.jpg')]: 'Tetrobot Kit V1.0 Large parts laid out, seen from above',
-  [r('kit-small-box.jpg')]: 'Tetrobot Kit V1.0 Small box, open: the master box, two cylinder modules and the gripper in foam slots',
-  [r('kit-small-box-top.jpg')]: 'Tetrobot Kit V1.0 Small box seen from above, with its four parts in foam slots',
+  [PHOTO_COMING_SOON]: 'Photo coming soon: Tetrobot Kit V1.0 Mega',
+  [v1('kit-large-contents.jpg')]: `What is in Tetrobot Kit V1.0 Large: ${kitContentsText(kits.large)}`,
+  [v1('kit-mega-contents.jpg')]: `What is in Tetrobot Kit V1.0 Mega: ${kitContentsText(kits.mega)}`,
+  [v1('kit-small-contents.jpg')]: `What is in Tetrobot Kit V1.0 Small: ${kitContentsText(kits.small)}`,
+  [v1('rover-gripper-camera.jpg')]: 'TETROBOT rover on four mecanum wheels, with the gripper on one end and the camera & light tip on the other',
+  [v1('rover-gripper.jpg')]: 'TETROBOT four-wheel rover with its gripper in front',
+  [v1('rover-four-wheel.jpg')]: 'TETROBOT Master Box with a mecanum wheel tip on each of its four sides, seen from above',
+  [v1('rover-camera-side.jpg')]: 'TETROBOT rover with the camera & light tip on its side',
+  [v1('rover-long-gripper.jpg')]: 'TETROBOT rover with wheels at both ends and the gripper reaching out',
+  [v1('rover-camera-front.jpg')]: 'TETROBOT four-wheel rover from above, with the camera & light tip in front',
+  [v1('camera-light-tip.jpg')]: 'Tetrobot V1.0 Camera & Light Tip: the camera lens above a 4 × 4 grid of LEDs',
+  [v1('gripper-tip.jpg')]: 'Tetrobot V1.0 Gripper Tip standing on its own, with two white fingers',
+  [v1('mecanum-wheel-tip.jpg')]: 'Tetrobot V1.0 Mecanum Wheel Tip on a robot, showing its black rollers',
+  [v1('master-box.jpg')]: 'Tetrobot V1.0 Master Box with a part joined on each of its four sides and its power switch on top',
+  [v1('cuboid-module.jpg')]: 'Tetrobot V1.0 Cuboid Module in the middle of a robot, with parts joined on all sides',
+  ['/products/tetrobot-lock/arm-gripper.jpg']: 'TETROBOT robot arm bending forward, with the gripper on the end',
+  ['/products/tetrobot-lock/arm-reach.jpg']: 'TETROBOT robot arm reaching out with its gripper open',
+  ['/products/tetrobot-lock/tower-head.jpg']: 'TETROBOT modules standing tall on the Master Box with a tool tip on top',
+  ['/products/tetrobot-lock/module-single.jpg']: 'Tetrobot V1.0 Cylinder Module standing on its own',
   [r('mecanum-rover-front.jpg')]: 'TETROBOT rover on four wheel tips, with a gripper on the end of a module at the front',
   [r('mecanum-rover-top.jpg')]: 'TETROBOT four-wheeled rover with a gripper, seen from above',
   [r('mecanum-omni-cross.jpg')]: 'TETROBOT master box with a wheel tip on each of its four sides, making a cross-shaped rover',
@@ -201,6 +227,23 @@ export const imageAlt: Readonly<Record<string, string>> = {
 export const imageAltFor = (item: Pick<CatalogItem, 'name'>, src: string, n: number) =>
   imageAlt[src] ?? (n === 0 ? item.name : `${item.name}, photo ${n + 1}`)
 
+/**
+ * A line under a photo on a kit page, when the photo shows a build that is not
+ * exactly what this kit holds. Keyed by image, then by kit.
+ */
+const ARM_PHOTO = (k: Kit) => `Photo: a build with 2 Cylinder Modules. This kit has ${countText('cylinder', k.contents.cylinder)} and ${countText('cuboid', k.contents.cuboid)}.`
+const ROVER_PHOTO = 'Photo: a smaller build. Every part in it is in this kit.'
+const imageNotes: Readonly<Record<string, Partial<Record<KitId, string>>>> = {
+  '/products/tetrobot-lock/arm-gripper.jpg': { large: ARM_PHOTO(kits.large), small: ARM_PHOTO(kits.small) },
+  '/products/tetrobot-lock/arm-reach.jpg': { large: ARM_PHOTO(kits.large), small: ARM_PHOTO(kits.small) },
+  '/products/tetrobot-lock/tower-head.jpg': { large: ARM_PHOTO(kits.large), small: ARM_PHOTO(kits.small) },
+  [v1('rover-gripper-camera.jpg')]: { mega: ROVER_PHOTO },
+  [v1('rover-gripper.jpg')]: { mega: ROVER_PHOTO },
+  [v1('rover-camera-side.jpg')]: { mega: ROVER_PHOTO },
+  [v1('rover-four-wheel.jpg')]: { mega: ROVER_PHOTO },
+}
+export const imageNote = (src: string, kit?: KitId) => (kit ? imageNotes[src]?.[kit] : undefined)
+
 const mod = (slug: string) => moduleProducts.find((p) => p.slug === slug)!
 const tetrobotSpecs = [
   ['Control', 'Wireless, from the Tetrobot runtime'],
@@ -213,13 +256,9 @@ const kit = mod('kit')
 const SO101_CREDIT =
   'SO-101 is an open-source design by TheRobotStudio and Hugging Face (Apache-2.0); product photos are from that project. Built, calibrated and sold by Nischay Robotics.'
 
-/* SO-101 PRICING RULE (user, 2026-12-20): every SO-101 product is priced at a
-   50% profit margin or better (price = at least 2 x everything it costs to
-   make and ship), and above every other Indian seller. Each arm comes in a
-   7.4V and a 12V version; the 7.4V one is cheaper and is the default.
-   Keep: pair < 2 x single arm, and assembled = DIY kit + assembly charge.
-   Prices end in 999 or 499.                                                 */
-const so101Voltage = (sku: string, v7: number, v12: number): readonly Variant[] => [
+/* Each SO-101 arm comes in a 7.4V and a 12V version; the 7.4V one is cheaper
+   and is the default. Prices: prices.ts.                                     */
+const so101Voltage = (sku: string, { v7, v12 }: { v7: number; v12: number }): readonly Variant[] => [
   {
     label: '7.4V',
     price: v7,
@@ -241,6 +280,46 @@ const V1_SPECS = [
   ['Warranty', `${store.kitWarrantyMonths} months on motors and electronics`],
   ['Age', `${store.kitMinAge} and above. Lab equipment, not a toy`],
 ] as const
+
+const NEEDS_MASTER_BOX = ['Needs', 'A Tetrobot V1.0 Master Box, which powers and controls it. Every kit has one'] as const
+
+/** Said the same way on every kit page. */
+const JOIN_TEXT =
+  'You join the parts by hand. Every part has the same connector face, so any part fits any other part. Power and data pass through the connectors, so there are no wires to plug.'
+const APP_TEXT =
+  'Switch the Master Box on, join its Wi-Fi and open the free Tetrobot app on a Windows computer or an Android phone or tablet. The app shows the shape you built, gives every joint its own slider, and plays saved poses back as a motion.'
+
+/** What every kit product shares; all of it from prices.ts. */
+const kitBase = (k: Kit) => ({
+  slug: k.slug,
+  name: k.name,
+  brand: 'Nischay Robotics',
+  category: 'kits' as const,
+  kit: k.id,
+  sku: k.sku,
+  price: k.price,
+  checkout: { type: 'whatsapp' as const },
+  ...(k.madeToOrder && { stockNote: k.madeToOrder }),
+  inBox: [...kitContents(k), 'Manual: connecting parts, Wi-Fi setup and first steps'],
+  countryOfOrigin: 'India',
+})
+
+const kitSpecs = (k: Kit): (readonly [string, string])[] => [
+  ['Version', 'Tetrobot V1.0, joined by hand'],
+  ['In the kit', kitContentsText(k)],
+  ['Can it drive?', canDrive(k) ? `Yes, on ${countText('wheel', k.contents.wheel)}` : (k.notIncluded ?? 'No')],
+  ['Controller', 'ESP32-C3 on the Master Box’s own PCB'],
+  ['Connection', 'Wi-Fi, from the Tetrobot app'],
+  ['Power', 'Rechargeable battery in the Master Box'],
+  ['Master Box faces', '4 connectors, one on each side'],
+  ['Modules', '2 degrees of freedom each — twist and bend (2 × ST3215 serial bus servos)'],
+  ['Module types', 'Cylinder: 2 connector faces. Cuboid: 4 connector faces, so parts join on any of its 4 sides'],
+  ['Joint range', 'Bend: half a turn (180°). Twist: a full turn (360°)'],
+  ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
+  ['App', 'Tetrobot app for Windows and Android (no iPhone or iPad app)'],
+  ['Programming', 'Open — program any shape the way you want'],
+  ...V1_SPECS,
+]
 
 const SO101_ASSEMBLED_PROMISES = [
   'Assembled, calibrated and tested in LeRobot — we send you the test video before dispatch',
@@ -267,307 +346,243 @@ const SO101_SPECS = [
 ] as const
 
 export const catalog: readonly CatalogItem[] = [
-  /* -- Tetrobot Kit V1.0 — TETROBOT V1, joined by hand, shipping now --------
-     The hub (the "master box") holds the ESP32-C3 controller and battery.
-     Every module is 2-DOF (twist + bend, 2 × ST3215). Any module joins any
-     module, the hub or a tool tip, by hand; power and data pass through.
+  /* -- TETROBOT V1.0 — joined by hand, on sale now ---------------------------
+     Prices and kit contents: prices.ts. The Master Box holds the ESP32-C3
+     controller and battery. Every module is 2-DOF (twist + bend, 2 × ST3215).
+     Any module joins any module, the Master Box or a tool tip, by hand; power
+     and data pass through.
      PATENT: never describe HOW the connector locks or releases, or its
-     contact layout — only what it does. The hub is sold only inside a kit.
-     Two kits: Large (the main one, slug tetrobot-kit-v1) and Small.
-     PRICING RULE: parts bought one by one cost ~10% more than the kit they
-     come in (the master box isn't sold alone, so it isn't even counted):
-       Small: 2 cylinder + gripper                          = 37,497 vs 33,999 (+10%)
-       Large: 2 cylinder + cuboid + 2 wheels + gripper + camera = 67,993 vs 59,999 (+13%)
-     Cylinder module 16,999; cuboid = cylinder + 2,000 (user, 2026-12-12).
-     Prices end in 999 or 499. Re-check both sums when any price changes.     */
+     contact layout — only what it does.                                      */
   {
-    slug: 'tetrobot-kit-v1',
-    name: 'Tetrobot Kit V1.0 Large — Master Box + 3 Modules + Wheels, Gripper & Camera-Light Tip',
-    brand: 'Nischay Robotics',
-    category: 'kits',
-    sku: 'NR-TB-V1-KIT',
-    price: 59999,
-    mrp: 64999,
+    ...kitBase(kits.large),
     availability: 'in_stock',
-    checkout: { type: 'whatsapp' },
     images: [
+      v1('rover-gripper-camera.jpg'),
+      v1('rover-gripper.jpg'),
+      v1('rover-camera-side.jpg'),
+      v1('rover-four-wheel.jpg'),
+      v1('rover-long-gripper.jpg'),
+      v1('rover-camera-front.jpg'),
       '/products/tetrobot-lock/arm-gripper.jpg',
-      r('kit-large-box.jpg'),
-      r('kit-layout.jpg'),
-      '/products/tetrobot-lock/kit-parts.jpg',
-      '/products/tetrobot-lock/walker.jpg',
-      '/products/tetrobot-lock/line.jpg',
-      '/products/tetrobot-lock/arm-reach.jpg',
-      r('kit-large-box-top.jpg'),
-      r('kit-layout-top.jpg'),
-      r('parts/master-box.jpg'),
     ],
-    short: 'TETROBOT, Lego for real robots, all in one box: a master box, three modules (two cylinder, one cuboid), two wheel tips, a gripper and a camera & light tip that join by hand into any shape — an arm, a rover, a tower, a desk lamp — controlled from the free Tetrobot app.',
+    short: `${kits.large.line} ${kitContentsText(kits.large)}. Join the parts by hand into a rover, an arm, a desk lamp or your own shape.`,
     description: [
-      'Tetrobot Kit V1.0 Large is the full TETROBOT kit, a modular robot you rebuild by hand. The master box (the hub) is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable battery. Join modules and tool tips onto any of its four sides, or onto each other, and the same parts become a robot arm, a rover, a tower or a shape nobody has tried yet.',
-      'Every part has identical universal connector faces, so any part joins any other part by hand. Power and data pass through the connectors to the master box automatically, so there are no wires to plug. Taking a build apart is just as quick.',
-      'Every master box has its own ID. Switch it on, join its Wi-Fi and open the free Tetrobot app on a Windows computer or an Android phone or tablet. The app shows the shape you built, gives every joint its own slider, and plays saved poses back as a motion. Every module carries two ST3215 serial bus servos — twist and bend — so each module you add makes the robot more capable.',
-      'Everything comes in one box: two cylinder modules, a cuboid module, two motor-driven mecanum wheel tips, a gripper and a camera & light tip (ESP32-CAM + 16 colour LEDs), so you can build an arm that picks things up, a rover that drives, or a lamp that sees, straight away.',
-      'Want a bigger robot? Add extra V1.0 modules and tool tips at any time. More module designs are on the way.',
+      `Tetrobot Kit V1.0 Large is the main TETROBOT kit. In the box: ${kitContentsText(kits.large)}.`,
+      'Four Mecanum Wheel Tips make it drive. The Gripper Tip picks things up. The Camera & Light Tip lets it see. Take the parts off and the same kit becomes an arm or a desk lamp.',
+      JOIN_TEXT,
+      APP_TEXT,
     ],
     highlights: [
-      'Build any shape — arm, rover, tower, desk lamp and more',
-      'Join by hand, take apart by hand: rebuild in minutes',
-      'Power and data flow through the connectors: no wiring',
-      'Wireless master box: ESP32-C3 and battery, with its own Wi-Fi',
-      'Free app for Windows and Android: a slider for every joint, and motions you save and replay',
-      'Every module is 2-DOF — bend and twist',
-      'Two motor-driven mecanum wheel tips included, so the robot can drive',
-      'Gripper included, so the robot can pick things up',
-      'Camera & light tip included (ESP32-CAM + 16 colour LEDs): the robot can see, or be a desk lamp',
-      'Program it however you want',
+      'Drives on four Mecanum Wheel Tips',
+      'Picks things up with the Gripper Tip',
+      'Sees with the Camera & Light Tip (ESP32-CAM and 16 colour LEDs)',
+      `${moduleCount(kits.large)} modules, each one bends and twists`,
+      'Join by hand, no wiring. Rebuild it any time',
+      'Free app for Windows and Android',
     ],
-    specs: [
-      ['Version', 'Tetrobot V1.0 (manual shape-changing)'],
-      ['In the kit', 'Master box (hub), 2 cylinder modules, 1 cuboid module, 2 mecanum wheel tips, gripper, camera & light tip'],
-      ['Controller', 'ESP32-C3 on the master box’s own PCB'],
-      ['Connection', 'Wi-Fi, from the Tetrobot app'],
-      ['Power', 'Rechargeable battery in the master box'],
-      ['Master box faces', '4 connectors, one on each side'],
-      ['Modules', '2 degrees of freedom each — twist and bend (2 × ST3215 serial bus servos)'],
-      ['Module types', 'Cylinder: 2 connector faces · Cuboid: 4 connector faces, so parts join on any of its 4 sides'],
-      ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
-      ['App', 'Tetrobot app for Windows and Android (no iPhone or iPad app)'],
-      ['Joint range', 'Bend: half a turn (180°). Twist: a full turn (360°)'],
-      ['Programming', 'Open — program any shape the way you want'],
-      ...V1_SPECS,
-    ],
-    inBox: [
-      '1 × Tetrobot V1.0 master box (controller, battery, unique ID)',
-      '2 × Tetrobot V1.0 cylinder modules',
-      '1 × Tetrobot V1.0 cuboid module',
-      '2 × Tetrobot V1.0 mecanum wheel tips (motor driven)',
-      '1 × Tetrobot V1.0 gripper',
-      '1 × Tetrobot V1.0 camera & light tip (ESP32-CAM + 16 colour LEDs)',
-      'Manual — connecting parts, Wi-Fi setup and first steps',
-    ],
-    countryOfOrigin: 'India',
+    specs: kitSpecs(kits.large),
     featured: true,
   },
   {
-    slug: 'tetrobot-kit-v1-small',
-    name: 'Tetrobot Kit V1.0 Small — Master Box + 2 Cylinder Modules + Gripper',
-    brand: 'Nischay Robotics',
-    category: 'kits',
-    sku: 'NR-TB-V1-KIT-S',
-    price: 33999,
-    availability: 'in_stock',
-    checkout: { type: 'whatsapp' },
-    images: [
-      '/products/tetrobot-lock/kit-parts.jpg',
-      r('kit-small-box.jpg'),
-      r('kit-small-box-top.jpg'),
-      '/products/tetrobot-lock/arm-gripper.jpg',
-      '/products/tetrobot-lock/walker.jpg',
-      '/products/tetrobot-lock/arm-reach.jpg',
-      r('parts/master-box.jpg'),
-    ],
-    short: 'The starter TETROBOT: a master box, two cylinder modules and a gripper that join by hand into an arm, a tower or a shape of your own — controlled from the free Tetrobot app.',
+    ...kitBase(kits.mega),
+    availability: 'made_to_order',
+    // No photo of the Mega kit exists yet. Put the real one first here and delete the placeholder when it does.
+    images: [PHOTO_COMING_SOON, v1('rover-gripper-camera.jpg'), v1('rover-gripper.jpg'), v1('rover-camera-side.jpg'), v1('rover-four-wheel.jpg')],
+    short: `${kits.mega.line} ${kitContentsText(kits.mega)}. ${kits.mega.madeToOrder}`,
     description: [
-      'Tetrobot Kit V1.0 Small is the starter version of TETROBOT, the modular robot you rebuild by hand. The master box (the hub) is the brain and the battery: inside it are the controller board, an ESP32-C3 and a rechargeable battery. Join the two cylinder modules and the gripper onto its sides, or onto each other, and build a robot arm that picks things up, a tower, or a shape nobody has tried yet.',
-      'Every part has identical universal connector faces, so any part joins any other part by hand. Power and data pass through the connectors to the master box automatically, so there are no wires to plug.',
-      'Every master box has its own ID. Switch it on, join its Wi-Fi and open the free Tetrobot app on a Windows computer or an Android phone or tablet. The app shows the shape you built, gives every joint its own slider, and plays saved poses back as a motion.',
-      'Want more? Add extra V1.0 modules, wheel tips and the camera & light tip at any time, or start with Tetrobot Kit V1.0 Large, which has them all in one box.',
+      `Tetrobot Kit V1.0 Mega is the biggest TETROBOT kit. In the box: ${kitContentsText(kits.mega)}.`,
+      `It has ${moduleCount(kits.mega)} modules, ${kits.mega.contents.wheel} Mecanum Wheel Tips and ${kits.mega.contents.gripper} Gripper Tips, so a lab or a team can build longer arms, wider rovers and shapes with two grippers.`,
+      JOIN_TEXT,
+      APP_TEXT,
     ],
     highlights: [
-      'Build an arm, a tower and more',
-      'Join by hand, take apart by hand: rebuild in minutes',
-      'Power and data flow through the connectors: no wiring',
-      'Wireless master box: ESP32-C3 and battery, with its own Wi-Fi',
-      'Free app for Windows and Android: a slider for every joint, and motions you save and replay',
-      'Gripper included, so the robot can pick things up',
-      'Grows with you: add modules and tool tips any time',
+      `${moduleCount(kits.mega)} modules: ${countText('cuboid', kits.mega.contents.cuboid)} and ${countText('cylinder', kits.mega.contents.cylinder)}`,
+      `${countText('wheel', kits.mega.contents.wheel)}, so it drives`,
+      `${countText('gripper', kits.mega.contents.gripper)}`,
+      'Sees with the Camera & Light Tip (ESP32-CAM and 16 colour LEDs)',
+      'Join by hand, no wiring. Rebuild it any time',
+      'Free app for Windows and Android',
     ],
-    specs: [
-      ['Version', 'Tetrobot V1.0 (manual shape-changing)'],
-      ['In the kit', 'Master box (hub), 2 cylinder modules, gripper'],
-      ['Controller', 'ESP32-C3 on the master box’s own PCB'],
-      ['Connection', 'Wi-Fi, from the Tetrobot app'],
-      ['Power', 'Rechargeable battery in the master box'],
-      ['Master box faces', '4 connectors, one on each side'],
-      ['Modules', '2 cylinder modules, 2 degrees of freedom each — twist and bend (2 × ST3215 serial bus servos), 2 connector faces each'],
-      ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
-      ['App', 'Tetrobot app for Windows and Android (no iPhone or iPad app)'],
-      ['Joint range', 'Bend: half a turn (180°). Twist: a full turn (360°)'],
-      ['Programming', 'Open — program any shape the way you want'],
-      ...V1_SPECS,
-    ],
-    inBox: [
-      '1 × Tetrobot V1.0 master box (controller, battery, unique ID)',
-      '2 × Tetrobot V1.0 cylinder modules',
-      '1 × Tetrobot V1.0 gripper',
-      'Manual — connecting parts, Wi-Fi setup and first steps',
-    ],
-    countryOfOrigin: 'India',
-  },
-  {
-    // Kept the original slug (/shop/tetrobot-v1-module) so existing links still work.
-    slug: 'tetrobot-v1-module',
-    name: 'Tetrobot V1.0 Cylinder Module — 2-DOF, 2 Connectors',
-    brand: 'Nischay Robotics',
-    category: 'modules',
-    sku: 'NR-TB-V1-MOD',
-    price: 16999,
-    availability: 'in_stock',
-    checkout: { type: 'whatsapp' },
-    images: ['/products/tetrobot-lock/module-single.jpg', r('parts/cylinder-module.jpg')],
-    short: 'An extra cylinder module: 2-DOF (twist + bend, two ST3215 servos) with 2 connector faces — more reach, more legs, taller shapes.',
-    description: [
-      'The cylinder module adds two degrees of freedom — twist and bend, from two ST3215 serial bus servos — to your robot. It has two connector faces, so it joins into a chain: onto the master box, another module or a tool tip. Use it to make a longer arm, more legs or a taller tower, and take it off again just as easily.',
-      'Buy as many as your build needs. Every V1.0 module fits every other V1.0 part. Need a part that branches out to the side? See the cuboid module, with four connector faces.',
-    ],
-    highlights: ['2 degrees of freedom — twist and bend', '2 connector faces: builds chains, arms and legs', 'Joins the master box, other modules and tool tips by hand', 'Power and signal pass through the connector'],
-    specs: [
-      ['Version', 'Tetrobot V1.0'],
-      ['Type', 'Cylinder module'],
-      ['Degrees of freedom', '2 — twist and bend'],
-      ['Servos', '2 × ST3215 serial bus servos'],
-      ['Connector faces', '2'],
-      ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
-      ['Needs', 'Tetrobot Kit V1.0 (the master box powers and controls it)'],
-      ...V1_SPECS,
-    ],
-    inBox: ['1 × Tetrobot V1.0 cylinder module (2-DOF)'],
-    countryOfOrigin: 'India',
+    specs: kitSpecs(kits.mega),
     featured: true,
   },
   {
-    slug: 'tetrobot-v1-cuboid-module',
+    ...kitBase(kits.small),
+    availability: 'in_stock',
+    images: ['/products/tetrobot-lock/arm-gripper.jpg', '/products/tetrobot-lock/arm-reach.jpg', '/products/tetrobot-lock/tower-head.jpg', v1('camera-light-tip.jpg'), v1('gripper-tip.jpg'), v1('master-box.jpg')],
+    short: `${kits.small.line} ${kitContentsText(kits.small)}. ${kits.small.notIncluded}`,
+    description: [
+      `Tetrobot Kit V1.0 Small is the starter kit. In the box: ${kitContentsText(kits.small)}.`,
+      `Put the Gripper Tip on the end and it is an arm. Swap it for the Camera & Light Tip and it is a camera lamp. ${kits.small.notIncluded}`,
+      JOIN_TEXT,
+      APP_TEXT,
+    ],
+    highlights: [
+      'Build an arm that picks things up',
+      'Build a camera lamp that you aim from the app',
+      `${moduleCount(kits.small)} modules, each one bends and twists`,
+      'Join by hand, no wiring. Rebuild it any time',
+      'Free app for Windows and Android',
+      'Add wheels and more modules later',
+    ],
+    specs: kitSpecs(kits.small),
+    featured: true,
+  },
+  {
+    slug: parts.cuboid.slug,
     name: 'Tetrobot V1.0 Cuboid Module — 2-DOF, 4 Connectors',
     brand: 'Nischay Robotics',
     category: 'modules',
-    sku: 'NR-TB-V1-MOD-C',
-    price: 18999,
+    part: 'cuboid',
+    sku: parts.cuboid.sku,
+    price: parts.cuboid.price,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
-    images: [r('parts/cuboid-module.jpg')],
-    short: 'An extra cuboid module: 2-DOF (twist + bend, two ST3215 servos) with 4 connector faces, so parts join on any of its 4 sides — for shapes that branch out.',
+    images: [v1('cuboid-module.jpg'), r('parts/cuboid-module.jpg'), v1('rover-camera-front.jpg')],
+    short: 'An extra Cuboid Module: 2-DOF (twist + bend, two ST3215 servos) with 4 connector faces, so parts join on any of its 4 sides. For shapes that branch out.',
     description: [
-      'The cuboid module adds two degrees of freedom — twist and bend, from two ST3215 serial bus servos — and four connector faces. Parts can join on any of its four sides, so one module can carry a leg on each side, a pair of wheels or a second arm: shapes that branch out instead of just growing longer.',
-      'It joins by hand onto the master box, other modules and tool tips, and every V1.0 module fits every other V1.0 part.',
+      'The Cuboid Module adds two degrees of freedom — twist and bend, from two ST3215 serial bus servos — and four connector faces. Parts can join on any of its four sides, so one module can carry a leg on each side, a pair of wheels or a second arm: shapes that branch out instead of just growing longer.',
+      'It joins by hand onto the Master Box, other modules and tool tips, and every V1.0 module fits every other V1.0 part.',
     ],
     highlights: ['2 degrees of freedom — twist and bend', '4 connector faces: parts join on any of its 4 sides', 'Builds shapes that branch out — legs, wheels, extra arms', 'Power and signal pass through the connector'],
     specs: [
       ['Version', 'Tetrobot V1.0'],
-      ['Type', 'Cuboid module'],
+      ['Type', 'Cuboid Module'],
       ['Degrees of freedom', '2 — twist and bend'],
       ['Servos', '2 × ST3215 serial bus servos'],
       ['Connector faces', '4, one on each side'],
       ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
-      ['Needs', 'Tetrobot Kit V1.0 (the master box powers and controls it)'],
+      NEEDS_MASTER_BOX,
       ...V1_SPECS,
     ],
-    inBox: ['1 × Tetrobot V1.0 cuboid module (2-DOF)'],
+    inBox: ['1 × Tetrobot V1.0 Cuboid Module (2-DOF)'],
     countryOfOrigin: 'India',
   },
   {
-    slug: 'tetrobot-v1-wheel-tip',
+    // Kept the original slug (/shop/tetrobot-v1-module) so existing links still work.
+    slug: parts.cylinder.slug,
+    name: 'Tetrobot V1.0 Cylinder Module — 2-DOF, 2 Connectors',
+    brand: 'Nischay Robotics',
+    category: 'modules',
+    part: 'cylinder',
+    sku: parts.cylinder.sku,
+    price: parts.cylinder.price,
+    availability: 'in_stock',
+    checkout: { type: 'whatsapp' },
+    images: ['/products/tetrobot-lock/module-single.jpg', r('parts/cylinder-module.jpg')],
+    short: 'An extra Cylinder Module: 2-DOF (twist + bend, two ST3215 servos) with 2 connector faces. More reach, more legs, taller shapes.',
+    description: [
+      'The Cylinder Module adds two degrees of freedom — twist and bend, from two ST3215 serial bus servos — to your robot. It has two connector faces, so it joins into a chain: onto the Master Box, another module or a tool tip. Use it to make a longer arm, more legs or a taller tower, and take it off again just as easily.',
+      'Buy as many as your build needs. Every V1.0 module fits every other V1.0 part. Need a part that branches out to the side? See the Cuboid Module, with four connector faces.',
+    ],
+    highlights: ['2 degrees of freedom — twist and bend', '2 connector faces: builds chains, arms and legs', 'Joins the Master Box, other modules and tool tips by hand', 'Power and signal pass through the connector'],
+    specs: [
+      ['Version', 'Tetrobot V1.0'],
+      ['Type', 'Cylinder Module'],
+      ['Degrees of freedom', '2 — twist and bend'],
+      ['Servos', '2 × ST3215 serial bus servos'],
+      ['Connector faces', '2'],
+      ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
+      NEEDS_MASTER_BOX,
+      ...V1_SPECS,
+    ],
+    inBox: ['1 × Tetrobot V1.0 Cylinder Module (2-DOF)'],
+    countryOfOrigin: 'India',
+  },
+  {
+    slug: parts.masterBox.slug,
+    name: 'Tetrobot V1.0 Master Box — Controller and Battery',
+    brand: 'Nischay Robotics',
+    category: 'modules',
+    part: 'masterBox',
+    sku: parts.masterBox.sku,
+    price: parts.masterBox.price,
+    availability: 'in_stock',
+    checkout: { type: 'whatsapp' },
+    images: [v1('master-box.jpg'), r('parts/master-box.jpg'), v1('rover-four-wheel.jpg')],
+    short: 'The brain and the battery of TETROBOT: an ESP32-C3 controller and a rechargeable battery in one box, with a connector on each of its 4 sides.',
+    description: [
+      'The Master Box is the brain and the battery of every TETROBOT build. It powers and controls every module and tool tip joined to it, over its own Wi-Fi, from the free Tetrobot app.',
+      'Every Tetrobot Kit V1.0 already has one. Buy another to run a second robot at the same time, or to start your own set part by part. The Master Box has no moving joints: it needs modules and tool tips to become a robot.',
+    ],
+    highlights: ['ESP32-C3 controller and rechargeable battery in one box', '4 connector faces, one on each side', 'Its own Wi-Fi and its own ID, so two robots do not mix', 'Powers and controls every part joined to it'],
+    specs: [
+      ['Version', 'Tetrobot V1.0'],
+      ['Controller', 'ESP32-C3 on the Master Box’s own PCB'],
+      ['Connection', 'Wi-Fi, from the Tetrobot app'],
+      ['Power', 'Rechargeable battery inside'],
+      ['Connector faces', '4, one on each side'],
+      ['Connector', 'Identical universal faces; join by hand; power and data pass through'],
+      ['Fits', 'All Tetrobot V1.0 modules and tool tips'],
+      ...V1_SPECS,
+    ],
+    inBox: ['1 × Tetrobot V1.0 Master Box (controller, battery, unique ID)'],
+    countryOfOrigin: 'India',
+  },
+  {
+    slug: parts.wheel.slug,
     name: 'Tetrobot V1.0 Mecanum Wheel Tip — Motor Driven',
     brand: 'Nischay Robotics',
     category: 'accessories',
-    sku: 'NR-TB-V1-WHEEL',
-    price: 4499,
+    part: 'wheel',
+    sku: parts.wheel.sku,
+    price: parts.wheel.price,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
-    // No real photo of the tip on its own yet: renders of the tip first, then builds that use it.
-    images: [
-      r('parts/wheel-tip-mecanum-front.jpg'),
-      r('parts/wheel-tip-mecanum-side.jpg'),
-      r('mecanum-rover-front.jpg'),
-      r('mecanum-omni-cross.jpg'),
-      r('mecanum-rover-top.jpg'),
-    ],
-    short: 'A motor-driven mecanum wheel that joins your robot so it can drive — make a car, a rover, or anything that rolls.',
+    images: [v1('mecanum-wheel-tip.jpg'), r('parts/wheel-tip-mecanum-front.jpg'), r('parts/wheel-tip-mecanum-side.jpg'), v1('rover-four-wheel.jpg'), v1('rover-gripper.jpg')],
+    short: 'A motor-driven mecanum wheel that joins your robot so it can drive. Make a car, a rover, or anything that rolls. Sold one by one.',
     description: [
-      'The wheel tip is a mecanum wheel with its own motor. It joins a module or the master box like any other part, taking power and signal through the connector. Add wheels and your robot drives: build a car, a rover or a rolling shape of your own, and program how it moves.',
+      'The Mecanum Wheel Tip is a mecanum wheel with its own motor. It joins a module or the Master Box like any other part, taking power and signal through the connector. Add wheels and your robot drives: build a car, a rover or a rolling shape of your own, and program how it moves.',
+      'The price is for one wheel. A four-wheel rover needs four.',
     ],
     highlights: ['Motor-driven mecanum wheel', 'Joins by hand like a module — no wiring', 'Make cars, rovers and rolling robots'],
-    specs: [['Version', 'Tetrobot V1.0'], ['Wheel', 'Mecanum'], ['Drive', 'Built-in motor'], ['Fits', 'Tetrobot Kit V1.0 master box and modules'], ...V1_SPECS],
-    inBox: ['1 × mecanum wheel tip'],
+    specs: [['Version', 'Tetrobot V1.0'], ['Wheel', 'Mecanum'], ['Drive', 'Built-in motor'], ['Sold as', '1 wheel'], ['Fits', 'Tetrobot V1.0 Master Box and modules'], ...V1_SPECS],
+    inBox: ['1 × Mecanum Wheel Tip'],
     countryOfOrigin: 'India',
   },
   {
-    slug: 'tetrobot-v1-camera-light-tip',
-    name: 'Tetrobot V1.0 Camera & Light Tip — ESP32-CAM + 16 Colour LEDs',
-    brand: 'Nischay Robotics',
-    category: 'accessories',
-    sku: 'NR-TB-V1-CAMLIGHT',
-    price: 2499,
-    availability: 'in_stock',
-    checkout: { type: 'whatsapp' },
-    // No real photo of the tip on its own yet: renders of the tip first, then a build that uses it.
-    images: [r('parts/camera-light-tip-front.jpg'), r('parts/camera-light-tip-top.jpg'), r('mecanum-rover-side.jpg')],
-    short: 'An ESP32-CAM camera and 16 colour LEDs in one tip: your robot can see, and it also works as a desk light.',
-    description: [
-      'The camera & light tip joins the end of your robot like any other part. It carries an ESP32-CAM camera and 16 colour LEDs, so the robot can see where it points and light it up.',
-      'Build a tall shape and it becomes an adjustable desk light that points where you want.',
-    ],
-    highlights: ['ESP32-CAM camera', '16 colour LEDs', 'Also works as an adjustable desk light'],
-    specs: [['Version', 'Tetrobot V1.0'], ['Camera', 'ESP32-CAM'], ['Light', '16 colour (RGB) LEDs'], ['Fits', 'Tetrobot Kit V1.0 master box and modules'], ...V1_SPECS],
-    inBox: ['1 × camera & light tip (ESP32-CAM + 16 colour LEDs)'],
-    countryOfOrigin: 'India',
-  },
-  {
-    slug: 'tetrobot-v1-gripper-tip',
+    slug: parts.gripper.slug,
     name: 'Tetrobot V1.0 Gripper Tip',
     brand: 'Nischay Robotics',
     category: 'accessories',
-    sku: 'NR-TB-V1-GRIP',
-    price: 3499,
+    part: 'gripper',
+    sku: parts.gripper.sku,
+    price: parts.gripper.price,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
-    images: [r('parts/gripper-tip-front.jpg'), r('parts/gripper-tip-side.jpg')],
-    short: 'A gripper that joins the end of your robot so it can pick things up — turn any chain of modules into an arm.',
+    images: [v1('gripper-tip.jpg'), r('parts/gripper-tip-front.jpg'), r('parts/gripper-tip-side.jpg'), v1('rover-gripper.jpg')],
+    short: 'A gripper that joins the end of your robot so it can pick things up. It turns any chain of modules into an arm.',
     description: [
-      'The gripper tip joins the end of your robot like any other part, taking power and signal through the connector. Put it on the end of a chain of modules and the build becomes a robot arm that picks things up.',
-      'Both Tetrobot V1.0 kits include one gripper. Buy another to give a second arm a hand, or to replace a lost one.',
+      'The Gripper Tip joins the end of your robot like any other part, taking power and signal through the connector. Put it on the end of a chain of modules and the build becomes a robot arm that picks things up.',
+      `Gripper Tips in the kits: Small ${kits.small.contents.gripper}, Large ${kits.large.contents.gripper}, Mega ${kits.mega.contents.gripper}. Buy another to give your robot a second hand.`,
     ],
     highlights: ['Turns the end of a build into a hand', 'Joins by hand like a module — no wiring', 'Make arms, pick-and-place builds and more'],
-    specs: [['Version', 'Tetrobot V1.0'], ['Fits', 'Tetrobot Kit V1.0 master box and modules'], ...V1_SPECS],
-    inBox: ['1 × gripper tip'],
+    specs: [['Version', 'Tetrobot V1.0'], ['Fits', 'Tetrobot V1.0 Master Box and modules'], ...V1_SPECS],
+    inBox: ['1 × Gripper Tip'],
+    countryOfOrigin: 'India',
+  },
+  {
+    slug: parts.camera.slug,
+    name: 'Tetrobot V1.0 Camera & Light Tip — ESP32-CAM + 16 Colour LEDs',
+    brand: 'Nischay Robotics',
+    category: 'accessories',
+    part: 'camera',
+    sku: parts.camera.sku,
+    price: parts.camera.price,
+    availability: 'in_stock',
+    checkout: { type: 'whatsapp' },
+    images: [v1('camera-light-tip.jpg'), r('parts/camera-light-tip-front.jpg'), r('parts/camera-light-tip-top.jpg'), v1('rover-camera-side.jpg')],
+    short: 'An ESP32-CAM camera and 16 colour LEDs in one tip: your robot can see, and it also works as a desk light.',
+    description: [
+      'The Camera & Light Tip joins the end of your robot like any other part. It carries an ESP32-CAM camera and 16 colour LEDs, so the robot can see where it points and light it up.',
+      'Build a tall shape and it becomes an adjustable desk light that points where you want.',
+    ],
+    highlights: ['ESP32-CAM camera', '16 colour LEDs', 'Also works as an adjustable desk light'],
+    specs: [['Version', 'Tetrobot V1.0'], ['Camera', 'ESP32-CAM'], ['Light', '16 colour (RGB) LEDs'], ['Fits', 'Tetrobot V1.0 Master Box and modules'], ...V1_SPECS],
+    inBox: ['1 × Camera & Light Tip (ESP32-CAM + 16 colour LEDs)'],
     countryOfOrigin: 'India',
   },
 
-  /* -- Self-reconfiguring R&D line — PRE-ORDER / waitlist only, not TETROBOT V1 (prices in site.ts `products`) */
-  {
-    slug: 'tetrobot-module',
-    name: 'Tetrobot Self-Reconfiguring Module — Pre-order (R&D)',
-    brand: 'Nischay Robotics',
-    category: 'modules',
-    sku: 'NR-MODULE',
-    price: module_.inr,
-    availability: 'preorder',
-    checkout: { type: 'waitlist', product: 'module' },
-    images: ['/visuals/cfg-15.jpg', '/visuals/cfg-17.jpg', '/visuals/cfg-06.jpg'],
-    short: module_.tagline,
-    description: [module_.summary],
-    highlights: module_.bestFor,
-    specs: [['Status', module_.statusLabel], ...tetrobotSpecs],
-    inBox: module_.includes,
-    countryOfOrigin: 'India',
-  },
-  {
-    slug: 'tetrobot-kit',
-    name: 'Tetrobot Self-Reconfiguring Kit, 3 Modules — Pre-order (R&D)',
-    brand: 'Nischay Robotics',
-    category: 'kits',
-    sku: 'NR-KIT3',
-    price: kit.inr,
-    availability: 'preorder',
-    checkout: { type: 'waitlist', product: 'kit' },
-    images: ['/visuals/cfg-09.jpg', '/visuals/cfg-18.jpg', '/visuals/cfg-14.jpg', '/visuals/cfg-05.jpg'],
-    short: kit.tagline,
-    description: [kit.summary],
-    highlights: kit.bestFor,
-    specs: [['Modules', '3'], ['Status', kit.statusLabel], ...tetrobotSpecs],
-    inBox: kit.includes,
-    countryOfOrigin: 'India',
-  },
   {
     slug: 'custom-tool-tips',
     name: 'Custom Tool Tips',
@@ -606,8 +621,8 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-LF',
-    price: 63999,
-    variants: so101Voltage('NR-SO101-LF', 63999, 70999),
+    price: so101Prices.leaderFollower.v7,
+    variants: so101Voltage('NR-SO101-LF', so101Prices.leaderFollower),
     variantLabel: 'Servo voltage',
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
@@ -641,8 +656,8 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-F',
-    price: 32999,
-    variants: so101Voltage('NR-SO101-F', 32999, 36499),
+    price: so101Prices.follower.v7,
+    variants: so101Voltage('NR-SO101-F', so101Prices.follower),
     variantLabel: 'Servo voltage',
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
@@ -676,8 +691,8 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-LF-DIY',
-    price: 58999,
-    variants: so101Voltage('NR-SO101-LF-DIY', 58999, 65999),
+    price: so101Prices.diyLeaderFollower.v7,
+    variants: so101Voltage('NR-SO101-LF-DIY', so101Prices.diyLeaderFollower),
     variantLabel: 'Servo voltage',
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
@@ -712,8 +727,8 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-F-DIY',
-    price: 29999,
-    variants: so101Voltage('NR-SO101-F-DIY', 29999, 33499),
+    price: so101Prices.diyFollower.v7,
+    variants: so101Voltage('NR-SO101-F-DIY', so101Prices.diyFollower),
     variantLabel: 'Servo voltage',
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
@@ -748,7 +763,7 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'components',
     sku: 'NR-SO101-PRINT-LF',
-    price: 6999,
+    price: so101Prices.printedPair,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Leader.webp', '/products/so101/SO101_Follower.webp'],
@@ -779,7 +794,7 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Nischay Robotics',
     category: 'components',
     sku: 'NR-SO101-PRINT-1',
-    price: 3999,
+    price: so101Prices.printedSingle,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp', '/products/so101/SO101_Leader.webp'],
@@ -807,7 +822,7 @@ export const catalog: readonly CatalogItem[] = [
     brand: 'Waveshare',
     category: 'components',
     sku: 'NR-ST3215-12V',
-    price: 4999,
+    price: servoPrice,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/st3215/st3215-front.jpg', '/products/st3215/st3215-back.jpg', '/products/st3215/st3215-horn.jpg', '/products/st3215/st3215-inside.jpg'],
@@ -834,6 +849,42 @@ export const catalog: readonly CatalogItem[] = [
     countryOfOrigin: 'China',
   },
 
+  /* -- Self-reconfiguring R&D line — PRE-ORDER / waitlist only, not TETROBOT V1 (prices in prices.ts) */
+  {
+    slug: 'tetrobot-module',
+    name: 'Tetrobot Self-Reconfiguring Module — Pre-order (R&D)',
+    brand: 'Nischay Robotics',
+    category: 'rnd',
+    sku: 'NR-MODULE',
+    price: module_.inr,
+    availability: 'preorder',
+    checkout: { type: 'waitlist', product: 'module' },
+    images: ['/visuals/cfg-15.jpg', '/visuals/cfg-17.jpg', '/visuals/cfg-06.jpg'],
+    short: module_.tagline,
+    description: [module_.summary],
+    highlights: module_.bestFor,
+    specs: [['Status', module_.statusLabel], ...tetrobotSpecs],
+    inBox: module_.includes,
+    countryOfOrigin: 'India',
+  },
+  {
+    slug: 'tetrobot-kit',
+    name: 'Tetrobot Self-Reconfiguring Kit, 3 Modules — Pre-order (R&D)',
+    brand: 'Nischay Robotics',
+    category: 'rnd',
+    sku: 'NR-KIT3',
+    price: kit.inr,
+    availability: 'preorder',
+    checkout: { type: 'waitlist', product: 'kit' },
+    images: ['/visuals/cfg-09.jpg', '/visuals/cfg-18.jpg', '/visuals/cfg-14.jpg', '/visuals/cfg-05.jpg'],
+    short: kit.tagline,
+    description: [kit.summary],
+    highlights: kit.bestFor,
+    specs: [['Modules', '3'], ['Status', kit.statusLabel], ...tetrobotSpecs],
+    inBox: kit.includes,
+    countryOfOrigin: 'India',
+  },
+
   /* EXAMPLE — copy this block (without the comment marks) to add a product.
   {
     slug: 'mg996r-servo-motor',
@@ -842,7 +893,6 @@ export const catalog: readonly CatalogItem[] = [
     category: 'components',
     sku: 'NR-MG996R',
     price: 349,
-    mrp: 399,
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
     images: ['/products/mg996r-servo-motor/1.jpg', '/products/mg996r-servo-motor/2.jpg'],
@@ -874,11 +924,15 @@ export const priceText = (p: Pick<CatalogItem, 'price' | 'variants'>) =>
 export const metaDescription = (p: CatalogItem) => {
   const cost = priceText(p)
   const priced = cost ? `${cost[0].toUpperCase()}${cost.slice(1)}, ${store.priceNote.toLowerCase()}.` : ''
+  if (p.kit) {
+    const k = kits[p.kit]
+    return `${k.name}: ${kitContentsText(k)}. ${priced} ${k.notIncluded ?? k.madeToOrder ?? k.line}`
+  }
   return `${p.short} ${priced} ${p.availability === 'preorder' ? 'Not shipping yet.' : 'Ships from Bengaluru across India.'}`
 }
 
-export const discountPct = (p: CatalogItem) =>
-  p.price && p.mrp && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0
+/** What to call a product's delivery, next to the buy button. */
+export const deliveryLineFor = (p: Pick<CatalogItem, 'stockNote'>) => p.stockNote ?? deliveryLine
 
 export const availabilityLabel: Record<Availability, string> = {
   in_stock: 'In stock',

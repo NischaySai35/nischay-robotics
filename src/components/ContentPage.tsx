@@ -9,6 +9,7 @@ import { YouTubeThumb } from '@/components/YouTubeThumb'
 import { PlayBadge } from '@/components/VideoPlayer'
 import { cta, posts, publishedDocs } from '@/content/docs'
 import type { Block, Doc } from '@/content/docs'
+import { kitContentsText, kitList, rupees, saving, separatePrice } from '@/content/prices'
 import { contact } from '@/content/site'
 import { seo } from '@/content/site'
 import { docJsonLd } from '@/content/structuredData'
@@ -183,6 +184,27 @@ function BlockView({ block }: { block: Block }) {
           </div>
         ))}
       </dl>
+    )
+  if ('kits' in block)
+    return (
+      <div className="grid gap-5 md:grid-cols-3">
+        {kitList.map((k) => (
+          <Link key={k.id} to={`/shop/${k.slug}`} className="glass group flex flex-col p-6">
+            <span className="relative z-10 flex flex-1 flex-col">
+              {k.badge && <span className="bg-gold text-onbrand mb-3 w-fit rounded-full px-2.5 py-1 text-[11px] font-bold">{k.badge}</span>}
+              <span className="font-display text-lg font-bold">{k.name}</span>
+              <span className="text-gold-grad font-display mt-2 text-3xl font-bold">{rupees(k.price)}</span>
+              <span className="text-chalk/60 mt-1 text-[13px]">{rupees(separatePrice(k))} if bought separately</span>
+              <span className="text-zest text-[13px] font-bold">You save {rupees(saving(k))}</span>
+              <span className="text-chalk/65 mt-4 text-sm leading-relaxed">{kitContentsText(k)}.</span>
+              {(k.notIncluded ?? k.madeToOrder) && <span className="mt-3 text-[13px] font-semibold">{k.notIncluded ?? k.madeToOrder}</span>}
+              <span className="text-chalk/70 group-hover:text-accent mt-auto inline-flex items-center gap-2 pt-4 text-sm font-semibold">
+                See the {k.size} kit <ArrowIcon />
+              </span>
+            </span>
+          </Link>
+        ))}
+      </div>
     )
   if ('form' in block) return <ContactForm />
   return null

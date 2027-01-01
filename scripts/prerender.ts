@@ -50,6 +50,8 @@ type Route = {
   description: string
   image?: string
   imageAlt?: string
+  /** The image is a 1200×630 share card, like the site's own. */
+  card?: boolean
   jsonLd?: Record<string, object>
   priority: number
   ogType?: 'website' | 'article' | 'product'
@@ -158,8 +160,9 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
       path: `/shop/${p.slug}`,
       title: `${p.name}${price} | Nischay Robotics`,
       description: metaDescription(p),
-      image: p.images[0],
+      image: p.shareImage ?? p.images[0],
       imageAlt: p.name,
+      card: Boolean(p.shareImage),
       priority: 0.8,
       ogType: 'product',
       jsonLd: {
@@ -211,8 +214,8 @@ function render(base: string, r: Route, body = '') {
     html = setMeta(html, 'property', 'og:image', seo.url + r.image)
     html = setMeta(html, 'name', 'twitter:image', seo.url + r.image)
     if (r.imageAlt) html = setMeta(html, 'property', 'og:image:alt', r.imageAlt)
-    // The site card is 1200×630; product photos aren't, so drop the fixed size.
-    html = html.replace(/\s*<meta property="og:image:(width|height)" content="\d+" \/>/g, '')
+    // The share cards are 1200×630; product photos aren't, so drop the fixed size.
+    if (!r.card) html = html.replace(/\s*<meta property="og:image:(width|height)" content="\d+" \/>/g, '')
   }
   html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, r.noindex ? '' : `<link rel="canonical" href="${url}" />`)
   html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`)
@@ -271,7 +274,6 @@ export function merchantFeed(items: readonly CatalogItem[]) {
   const x = esc
   const entries = items.filter(isShoppable).map((p) => {
     const price = p.price as number
-    const onSale = p.mrp && p.mrp > price
     const lines = [
       `<g:id>${x(p.sku)}</g:id>`,
       `<g:title>${x(p.name)}</g:title>`,
@@ -280,8 +282,7 @@ export function merchantFeed(items: readonly CatalogItem[]) {
       `<g:image_link>${seo.url}${p.images[0]}</g:image_link>`,
       ...p.images.slice(1, 10).map((i) => `<g:additional_image_link>${seo.url}${i}</g:additional_image_link>`),
       `<g:availability>${p.availability}</g:availability>`,
-      `<g:price>${money(onSale ? (p.mrp as number) : price)}</g:price>`,
-      ...(onSale ? [`<g:sale_price>${money(price)}</g:sale_price>`] : []),
+      `<g:price>${money(price)}</g:price>`,
       `<g:brand>${x(p.brand)}</g:brand>`,
       `<g:condition>new</g:condition>`,
       ...(p.gtin ? [`<g:gtin>${x(p.gtin)}</g:gtin>`] : []),
@@ -316,7 +317,7 @@ function llmsTxt() {
     const d = publishedDocs.find((x) => x.path === path)
     return d ? `- [${d.h1}](${u(d.path)}): ${d.description}` : ''
   }
-  const v1 = listed.filter((p) => p.slug.startsWith('tetrobot-kit-v1') || p.slug.startsWith('tetrobot-v1-'))
+  const v1 = listed.filter((p) => p.kit || p.part)
   return `# Nischay Robotics
 
 > ${facts.oneLiner} ${facts.maker}
@@ -382,7 +383,8 @@ function llmsFullTxt() {
     [
       `### ${p.name}`,
       `URL: ${u(`/shop/${p.slug}`)}`,
-      `Price: ${p.variants ? p.variants.map((v) => `${v.label} ₹${v.price.toLocaleString('en-IN')}`).join(', ') + ' (inclusive of all taxes)' : p.price ? `₹${p.price.toLocaleString('en-IN')} (inclusive of all taxes)` : 'on request'} · ${availabilityLabel[p.availability]}`,
+      `Price: ${p.variants ? p.variants.map((v) => `${v.label} ₹${v.price.toLocaleString('en-IN')}`).join(', ') + ' (inclusive of all taxes)' : p.price ? `₹${p.price.toLocaleString('en-IN')} (inclusive of all taxes)` : 'on request'} · ${availabilityLabel[p.availability]}${p.stockNote ? ` (${p.stockNote})` : ''}`,
+      ...(p.inBox.length ? [`In the box: ${p.inBox.join('; ')}`] : []),
       '',
       p.short,
       '',

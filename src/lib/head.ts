@@ -32,7 +32,7 @@ export function usePageMeta({
   description: string
   path: string
   noindex?: boolean
-  /** Site-relative social-card image. Defaults to the site's og-image.jpg. */
+  /** Site-relative social-card image. Defaults to seo.shareImage. */
   image?: string
 }) {
   useEffect(() => {
@@ -43,7 +43,7 @@ export function usePageMeta({
     setMeta('property', 'og:description', description)
     setMeta('property', 'og:url', url)
     setMeta('name', 'robots', noindex ? 'noindex' : 'index, follow')
-    setMeta('property', 'og:image', seo.url + (image ?? '/og-image.jpg'))
+    setMeta('property', 'og:image', seo.url + (image ?? seo.shareImage))
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) {

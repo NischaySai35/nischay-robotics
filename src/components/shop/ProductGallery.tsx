@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useInView } from 'motion/react'
-import { imageAltFor } from '@/content/catalog'
+import { imageAltFor, imageNote } from '@/content/catalog'
 import { NoPhoto } from '@/components/shop/ShopParts'
 import type { CatalogItem } from '@/content/catalog'
 import { useReducedMotion } from '@/hooks/useEnvironment'
@@ -424,6 +424,8 @@ export function ProductGallery({ item }: { item: CatalogItem }) {
           </button>
         )}
       </div>
+
+      {imageNote(src, item.kit) && <p className="text-chalk/70 mt-2 text-[13px]">{imageNote(src, item.kit)}</p>}
 
       {n > 1 && (
         <div ref={thumbsRef} className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
