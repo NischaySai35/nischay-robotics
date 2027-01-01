@@ -4,7 +4,10 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "products/tetrobot-renders/cobra-shape.jpg",
+      "products/tetrobot-renders/mecanum-wheel-closeup.jpg",
+      "products/tetrobot-renders/rover-arm.jpg"
     ],
     "cleanUrls": true,
     "rewrites": [
@@ -16,12 +19,56 @@
     ],
     "redirects": [
       {
-        "//": "nischayrobotics.in (Netlify) is the main site. Every path here 301s to the same path there, so Google indexes one copy.",
-        "source": "/:path*",
-        "destination": "https://nischayrobotics.in/:path*",
+        "//": "Pages that were renamed. Permanent, so Google and old links move over.",
+        "source": "/shop/tetrobot-developer-kit",
+        "destination": "/shop/tetrobot-kit",
         "type": 301
       },
-      { "source": "/", "destination": "https://nischayrobotics.in/", "type": 301 }
+      {
+        "source": "/shop/tetrobot-tool-tips",
+        "destination": "/shop/custom-tool-tips",
+        "type": 301
+      },
+      {
+        "source": "/shop/tetrobot-gripper-tip",
+        "destination": "/shop/custom-tool-tips",
+        "type": 301
+      },
+      {
+        "source": "/shop/tetrobot-wheel-tip",
+        "destination": "/shop/custom-tool-tips",
+        "type": 301
+      },
+      {
+        "source": "/shop/tetrobot-lock-kit",
+        "destination": "/shop/tetrobot-kit-v1",
+        "type": 301
+      },
+      {
+        "source": "/shop/tetrobot-lock-module",
+        "destination": "/shop/tetrobot-v1-module",
+        "type": 301
+      },
+      {
+        "source": "/shop/tetrobot-lock-wheel-tip",
+        "destination": "/shop/tetrobot-v1-wheel-tip",
+        "type": 301
+      },
+      {
+        "source": "/shop/tetrobot-lock-camera-light-tip",
+        "destination": "/shop/tetrobot-v1-camera-light-tip",
+        "type": 301
+      },
+      {
+        "source": "/download",
+        "destination": "/software#download",
+        "type": 301
+      },
+      {
+        "source": "/downloads",
+        "destination": "/software#download",
+        "type": 301
+      }
     ],
     "headers": [
       {
@@ -53,8 +100,28 @@
             "value": "no-cache"
           }
         ]
+      },
+      {
+        "//": "Product photos get replaced under the same name, so browsers check for a new copy.",
+        "source": "/products/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/*.txt",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain; charset=utf-8"
+          }
+        ]
       }
-    ]
+    ],
+    "trailingSlash": false
   },
   "firestore": {
     "rules": "firestore.rules",

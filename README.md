@@ -181,31 +181,18 @@ Firestore"** extension is the next step. It needs the **Blaze** plan.
 
 ---
 
-## Hosting: Firebase or Netlify?
+## Hosting: Firebase
 
-**Recommendation — Firebase Hosting**, since you're already using Firebase for
-data:
+The site is hosted on Firebase Hosting (free Spark plan), in the same project as
+the data. Publish with:
 
 ```bash
-npm run build
-firebase deploy
+npm run deploy
 ```
 
-One project, one CLI, one dashboard. Your site's domain is automatically an
-authorised domain for Google sign-in, so `/#/admin` just works. `firebase.json`
-in this repo is already configured — `dist/` as the web root, SPA rewrites, and
-cache headers (immutable for fingerprinted assets, revalidate for `index.html`).
-
-**Netlify works too** — build `npm run build`, publish `dist`. Two things to
-remember if you go that way:
-
-1. Add your Netlify domain under **Firebase → Authentication → Settings →
-   Authorized domains**, or Google sign-in on `/#/admin` fails.
-2. Set the `VITE_FIREBASE_*` values in Netlify's environment variables — they're
-   compiled at build time, so a missing one silently falls back to email mode.
-
-Either way the Firestore database and rules live in Firebase. Hosting is the
-only thing you're choosing between.
+A git push does not publish. `firebase.json` holds the redirects for renamed
+pages and the cache headers. Do not add a redirect from web.app to
+nischayrobotics.in there: both are the same site, so it would loop.
 
 ---
 
