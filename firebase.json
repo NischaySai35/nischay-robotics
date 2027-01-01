@@ -92,8 +92,8 @@
         ]
       },
       {
-        "//": "index.html must always be revalidated or deploys go unnoticed.",
-        "source": "/index.html",
+        "//": "Pages (addresses without a dot) are checked for a new copy every time, so new prices show at once.",
+        "regex": "^/[^.]*$",
         "headers": [
           {
             "key": "Cache-Control",
