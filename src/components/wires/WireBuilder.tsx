@@ -1,5 +1,7 @@
 // REUSE-CHECKED: custom order form|builder -> WaitlistModal collects emails for the R&D line and Product.tsx needs a fixed product; a wire is described by plugs, pins, length and quantity, and goes to WhatsApp like every other order.
 
+import { holdPage } from '@/lib/fresh'
+import { Part } from '@/components/ui/Part'
 import { Suspense, lazy, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Upcoming } from '@/components/ui/Upcoming'
@@ -358,13 +360,15 @@ function Builder({ start }: { start: WireStart }) {
       <div className="bg-ink border-chalk/10 sticky top-[68px] z-20 rounded-t-3xl border-b px-5 pt-3 pb-3 sm:top-[76px]">
         <div className="mx-auto h-32 w-full max-w-4xl sm:h-44 lg:h-56">
           {flat ? still : (
-            <Suspense fallback={still}>
-              <Cable3D
-                look={{ a, b, pins: left, pinsB: right, map, maleA: maleA && !!a?.genders, maleB: maleB && !!b?.genders, wire, colours }}
-                label={`3D picture: ${a?.label ?? 'no plug yet'} to ${b?.label ?? 'no plug yet'}${cm ? `, ${cm} cm` : ''}. Drag to turn.`}
-                onFail={() => setFlat(true)}
-              />
-            </Suspense>
+            <Part quiet fallback={still}>
+              <Suspense fallback={still}>
+                <Cable3D
+                  look={{ a, b, pins: left, pinsB: right, map, maleA: maleA && !!a?.genders, maleB: maleB && !!b?.genders, wire, colours }}
+                  label={`3D picture: ${a?.label ?? 'no plug yet'} to ${b?.label ?? 'no plug yet'}${cm ? `, ${cm} cm` : ''}. Drag to turn.`}
+                  onFail={() => setFlat(true)}
+                />
+              </Suspense>
+            </Part>
           )}
         </div>
         <div className="text-chalk/60 mx-auto flex max-w-md items-center gap-3" aria-live="polite">
@@ -481,6 +485,7 @@ export function WireMaker() {
   const [start, setStart] = useState<WireStart | null>(null)
 
   useEffect(() => {
+    if (start) holdPage()
     if (start) scrollToId('wire-builder', 92)
   }, [start])
 

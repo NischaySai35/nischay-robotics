@@ -37,6 +37,7 @@ import type { CatalogItem } from '../src/content/catalog.ts'
 import { docToText, facts, faq, plain, posts, publishedDocs, social } from '../src/content/docs.ts'
 import { policies } from '../src/content/policies.ts'
 import { ACCOUNTS_LIVE } from '../src/content/switches.ts'
+import { keepOldAssets } from './keep-assets.ts'
 import { contact, pages, seo } from '../src/content/site.ts'
 import { print } from '../src/content/print.ts'
 import { wires } from '../src/content/wires.ts'
@@ -534,6 +535,9 @@ export function prerender(): Plugin {
           render(base, { path: '/account', title: 'My account — Nischay Robotics', description: 'My account', priority: 0, noindex: true }),
         )
       }
+
+      // KEEP_FROM: another address to take them from, for a test on this computer.
+      await keepOldAssets(outDir, process.env.KEEP_FROM ?? seo.url)
 
       const sorted = Object.fromEntries(Object.entries(lastmod).sort(([a], [b]) => a.localeCompare(b)))
       await writeFile(LASTMOD_FILE, JSON.stringify(sorted, null, 2) + '\n')

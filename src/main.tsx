@@ -9,6 +9,9 @@ import 'lenis/dist/lenis.css'
 
 import './index.css'
 import App from './App.tsx'
+import { watchParts } from '@/lib/fresh'
+
+watchParts()
 
 // #root already holds this page's server-rendered HTML (scripts/prerender.ts)
 // so crawlers that don't run JavaScript see the full text. createRoot (not

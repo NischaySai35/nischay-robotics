@@ -1,5 +1,6 @@
 // REUSE-CHECKED: admin orders|order list|backup -> pages/Admin.tsx shows the waitlist and ReviewModeration the reviews; nothing listed orders or customers, and nothing made a backup file.
 
+import { Part } from '@/components/ui/Part'
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { findProduct, inr } from '@/content/catalog'
 import {
@@ -183,9 +184,11 @@ function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?
               {files !== 'arrived' && <span className="text-chalk/55 mt-1 block text-[12px]">Look in your mail for: {order.orderNo}</span>}
             </label>
             {!job ? null : opened ? (
-              <Suspense fallback={<p className="text-chalk/60 text-[13px]">Loading the 3D view…</p>}>
-                <PrintReview order={order} job={job} files={opened} onPrice={correct} />
-              </Suspense>
+              <Part>
+                <Suspense fallback={<p className="text-chalk/60 text-[13px]">Loading the 3D view…</p>}>
+                  <PrintReview order={order} job={job} files={opened} onPrice={correct} />
+                </Suspense>
+              </Part>
             ) : (
               <label className={`${pill} focus-within:ring-gold/60 cursor-pointer justify-self-start focus-within:ring-2`}>
                 Choose the zip from the mail: see it in 3D, check the price
