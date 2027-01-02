@@ -1,3 +1,4 @@
+import { Part, UpdateNotice } from '@/components/ui/Part'
 import { lazy, Suspense, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Aurora } from '@/components/background/Aurora'
@@ -98,9 +99,11 @@ const ROUTES: Record<string, () => ReactNode> = {
   ...(printOpen && { [print.path]: () => <PrintPage /> }),
   ...(accountsOpen && {
     [accountPath]: () => (
-      <Suspense fallback={<main className="text-chalk/40 relative z-10 min-h-[70vh] px-5 pt-36 text-sm">Loading…</main>}>
-        <Account />
-      </Suspense>
+      <Part fallback={<main className="min-h-[70vh]" />}>
+        <Suspense fallback={<main className="text-chalk/40 relative z-10 min-h-[70vh] px-5 pt-36 text-sm">Loading…</main>}>
+          <Account />
+        </Suspense>
+      </Part>
     ),
   }),
   '/modules': () => <ModulesPage />,
@@ -155,15 +158,19 @@ export default function App() {
       {!isAdmin && <PhotoMosaic />}
 
       {tier !== 'none' && !isAdmin && (
-        <Suspense fallback={null}>
-          <DropletField tier={tier} isDark={isDark} />
-        </Suspense>
+        <Part quiet>
+          <Suspense fallback={null}>
+            <DropletField tier={tier} isDark={isDark} />
+          </Suspense>
+        </Part>
       )}
 
       {isAdmin ? (
-        <Suspense fallback={<div className="relative z-10 p-10 text-sm text-chalk/40">Loading…</div>}>
-          <Admin />
-        </Suspense>
+        <Part>
+          <Suspense fallback={<div className="relative z-10 p-10 text-sm text-chalk/40">Loading…</div>}>
+            <Admin />
+          </Suspense>
+        </Part>
       ) : (
         <WaitlistProvider>
           <VideoProvider>
@@ -178,6 +185,7 @@ export default function App() {
           </VideoProvider>
         </WaitlistProvider>
       )}
+      <UpdateNotice />
     </>
   )
 }

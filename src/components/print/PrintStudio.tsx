@@ -1,5 +1,6 @@
 // REUSE-CHECKED: upload|dropzone|calculator -> WireBuilder builds a cable from choices; here the price comes from slicing the customer's own 3D file.
 
+import { Part as SafePart } from '@/components/ui/Part'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -17,6 +18,7 @@ import type { PrintJob } from '@/lib/print/job'
 import { whatsappPrint, whatsappPrintHelp } from '@/lib/print/order'
 import type { FileSupports, SliceChoice, Supports } from '@/lib/print/params'
 import type { Sliced } from '@/lib/print/slice'
+import { holdPage, keepFiles, onReload, reloadIfOld, reloadNow, takeFiles } from '@/lib/fresh'
 import { scrollToId } from '@/lib/scroll'
 
 // three.js, the slicer and the file readers load only when somebody adds a file.
@@ -173,6 +175,8 @@ export function PrintStudio() {
   const [picked, setPicked] = useState<string | null>(null)
   const [reading, setReading] = useState<string | null>(null)
   const [problems, setProblems] = useState<string[]>([])
+  /** These files wait because a part of the page did not load. */
+  const [stuck, setStuck] = useState<readonly File[]>([])
   const [over, setOver] = useState(false)
   const [material, setMaterial] = useState<MaterialId>('pla')
   const [colour, setColour] = useState('yellow')
@@ -213,14 +217,18 @@ export function PrintStudio() {
 
   const addFiles = async (files: FileList | readonly File[] | null) => {
     if (!files?.length || reading) return
+    holdPage()
     setProblems([])
+    setStuck([])
     setSent(false)
     const first = !parts.length
     for (const file of Array.from(files)) {
       setReading(file.name)
       try {
         const { FileProblem, loadFile, splitBodies } = await import('@/lib/print/load')
-        void import('@/lib/print/slice').then((m) => m.warmUp())
+        void import('@/lib/print/slice').then((m) => m.warmUp()).catch(() => {})
+        // Here already when the order button is pressed, also if the site is updated in between.
+        if (printOrdersOpen) void import('@/components/account/OrderDialog').catch(() => {})
         try {
           const made = (await loadFile(file)).map((p, i) => ({ ...makePart(file, { part: i, body: null }, p.name, p.mesh, p.supports), qty: p.count }))
           setParts((all) => [...all, ...made])
@@ -233,12 +241,26 @@ export function PrintStudio() {
           setProblems((all) => [...all, e instanceof FileProblem ? e.message : `We could not read ${file.name}. Try saving it again as STL or STEP, or send it to us on WhatsApp.`])
         }
       } catch {
-        setProblems((all) => [...all, 'The page could not load its tools. Check your internet and try again.'])
+        const all = [...new Set([...parts.map((p) => p.source), ...files])]
+        const saved = await keepFiles(all).then(() => true, () => false)
+        if (saved && (await reloadIfOld(!parts.length))) return
+        setStuck(all)
+        break
       }
     }
     setReading(null)
     if (first) requestAnimationFrame(() => scrollToId('print-tool', 84))
   }
+
+  const now = useRef({ parts, stuck, addFiles })
+  useEffect(() => {
+    now.current = { parts, stuck, addFiles }
+  })
+  // After a reload for a new version the customer's files are still here.
+  useEffect(() => {
+    void takeFiles().then((files) => now.current.addFiles(files))
+    return onReload(() => keepFiles([...new Set([...now.current.parts.map((p) => p.source), ...now.current.stuck])]))
+  }, [])
 
   /* Weighing: one part after the other. A change stops the running one and starts again with what is missing. */
 
@@ -436,13 +458,20 @@ export function PrintStudio() {
       void addFiles(e.dataTransfer.files)
     },
   }
-  const trouble = problems.length > 0 && (
+  const trouble = stuck.length > 0 ? (
+    <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#e5484d] px-4 py-3 text-sm font-semibold">
+      <p className="min-w-0 flex-1 basis-56">The page could not open your {stuck.length === 1 ? 'file' : 'files'} yet. Check your internet, then try again. You don't need to choose {stuck.length === 1 ? 'it' : 'them'} again.</p>
+      <button type="button" onClick={() => void reloadNow()} className={`${primary} !py-3 !text-sm`}>
+        Try again
+      </button>
+    </div>
+  ) : problems.length > 0 && (
     <div role="alert" className="mt-4 rounded-2xl border-2 border-[#e5484d] px-4 py-3 text-sm font-semibold">
       {problems.map((p, i) => (
         <p key={i}>{p}</p>
       ))}
       <a href={whatsappPrintHelp()} target="_blank" rel="noreferrer noopener" className="text-accent mt-1.5 inline-block py-1 underline underline-offset-4">
-        Send it on WhatsApp
+        Ask us for help
       </a>
     </div>
   )
@@ -476,9 +505,11 @@ export function PrintStudio() {
       {/* Left: the picture and the parts */}
       <div className="min-w-0 p-4 sm:p-6">
         <div className="bg-chalk/[0.04] relative h-72 overflow-hidden rounded-2xl sm:h-96">
-          <Suspense fallback={<p className="text-chalk/60 flex h-full items-center justify-center text-sm">Loading the 3D view…</p>}>
-            <PrintScene shown={shown} beds={scene.beds} height={scene.height} zoom={zoom} isDark={isDark} onPick={setPicked} />
-          </Suspense>
+          <SafePart>
+            <Suspense fallback={<p className="text-chalk/60 flex h-full items-center justify-center text-sm">Loading the 3D view…</p>}>
+              <PrintScene shown={shown} beds={scene.beds} height={scene.height} zoom={zoom} isDark={isDark} onPick={setPicked} />
+            </Suspense>
+          </SafePart>
           <div className="absolute top-3 right-3 flex flex-col gap-1.5">
             {([['+', 'Closer', 1.3], ['−', 'Further', 1 / 1.3]] as const).map(([sign, label, k]) => (
               <button key={sign} type="button" aria-label={label} onClick={() => setZoom((z) => Math.min(6, Math.max(0.5, z * k)))} className="border-chalk/15 bg-ink hover:border-accent h-11 w-11 rounded-xl border text-xl font-semibold">
@@ -778,9 +809,11 @@ export function PrintStudio() {
       {/* On top of the whole page: inside <main> the menu bar would cover it. */}
       {ordering &&
         createPortal(
-          <Suspense fallback={null}>
-            <OrderDialog print={ordering} onClose={() => setOrdering(null)} />
-          </Suspense>,
+          <SafePart onFail={() => setOrdering(null)}>
+            <Suspense fallback={null}>
+              <OrderDialog print={ordering} onClose={() => setOrdering(null)} />
+            </Suspense>
+          </SafePart>,
           document.body,
         )}
 
