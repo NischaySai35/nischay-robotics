@@ -286,7 +286,7 @@ export function AddMoreLater() {
 /* -- Phone: price and order button that stay on screen ---------------------- */
 
 /** Hidden while the page's own buy buttons are on screen, so there is never a double. */
-export function StickyBuyBar({ kit, item, buttons }: { kit: Kit; item: CatalogItem; buttons: readonly RefObject<HTMLElement | null>[] }) {
+export function StickyBuyBar({ label, price, item, variant, buttons }: { label: string; price: number; item: CatalogItem; variant?: Variant; buttons: readonly RefObject<HTMLElement | null>[] }) {
   const [show, setShow] = useState(false)
   useEffect(() => {
     const visible = new Set<Element>()
@@ -309,10 +309,10 @@ export function StickyBuyBar({ kit, item, buttons }: { kit: Kit; item: CatalogIt
     >
       <div className="flex items-center justify-between gap-3">
         <span className="min-w-0">
-          <span className="text-chalk/65 block text-[11px]">{kit.size} kit</span>
-          <span className="font-display block text-xl leading-tight font-bold">{inr(kit.price)}</span>
+          <span className="text-chalk/65 block truncate text-[11px]">{label}</span>
+          <span className="font-display block text-xl leading-tight font-bold">{inr(price)}</span>
         </span>
-        <OrderNow item={item} className="!px-5" />
+        <OrderNow item={item} variant={variant} className="shrink-0 !px-5" />
       </div>
     </div>
   )

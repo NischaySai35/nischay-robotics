@@ -27,6 +27,7 @@ import { TetrobotPage } from '@/sections/Tetrobot'
 import { PrototypesPage } from '@/sections/Prototypes'
 import { CompanyPage } from '@/sections/Founder'
 import { Footer } from '@/sections/Footer'
+import { BackToTop } from '@/components/shop/Recent'
 import { ShopPage } from '@/pages/Shop'
 import { ProductPage } from '@/pages/Product'
 import { PolicyPage } from '@/pages/Policy'
@@ -181,6 +182,7 @@ export default function App() {
             <div key={path}>{page()}</div>
             <CtaBand />
             <Footer />
+            <BackToTop />
             </OrderProvider>
           </VideoProvider>
         </WaitlistProvider>

@@ -258,7 +258,7 @@ export function KitPage({ item, kit, crumbs, reviews }: { item: CatalogItem; kit
 
         <div className="mt-16 sm:mt-20">{reviews}</div>
       </div>
-      <StickyBuyBar kit={kit} item={item} buttons={buttons} />
+      <StickyBuyBar label={`${kit.size} kit`} price={kit.price} item={item} buttons={buttons} />
     </main>
   )
 }

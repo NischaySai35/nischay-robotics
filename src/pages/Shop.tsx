@@ -4,13 +4,14 @@ import { Fragment, useMemo, useState } from 'react'
 import { DepartmentButtons, SectionTiles, UpcomingList } from '@/components/shop/DepartmentButtons'
 import { CompareTable, KitCards } from '@/components/shop/KitParts'
 import { ProductCard } from '@/components/shop/ShopParts'
+import { RecentlyViewed } from '@/components/shop/Recent'
 import { PrintCard } from '@/components/print/PrintCard'
 import { WiresCard } from '@/components/wires/WiresCard'
 import { useReviewSummaries } from '@/lib/reviews'
 import { Link } from '@/components/ui/Link'
 import { Reveal } from '@/components/ui/primitives'
-import { SHOP_DESCRIPTION, categories, freeShippingLine, listed, shopDeliveryLine, store } from '@/content/catalog'
-import type { CatalogItem, CategoryId } from '@/content/catalog'
+import { SHOP_DESCRIPTION, availabilityLabel, categories, freeShippingLine, listed, shopDeliveryLine, store } from '@/content/catalog'
+import type { Availability, CatalogItem, CategoryId } from '@/content/catalog'
 import { printOpen } from '@/content/print'
 import { findDepartment, tileNames } from '@/content/departments'
 import { SHOP_TITLE_TEXT, links } from '@/content/site'
@@ -66,6 +67,12 @@ const productWords = new Map(
   ]),
 )
 
+/** Every way a product can be had: its own, and each version's (one servo version is in stock, the others on backorder). */
+const stockOf = (p: CatalogItem): readonly Availability[] => [...new Set([p.availability, ...(p.variants ?? []).flatMap((v) => v.availability ?? [])])]
+
+/** The order of the "Show" buttons. Only those that fit a product on the page are shown. */
+const STOCK_ORDER: readonly Availability[] = ['in_stock', 'backorder', 'made_to_order', 'preorder', 'out_of_stock']
+
 /** Our two services are cards, not products: the words that should bring each card up. */
 const WIRES_WORDS = hay('tetro wires custom wire cable plug connector crimp harness extension jst xh ph gh xt30 xt60 servo cable st3215 so-101')
 /** Its own names: only these put the wires card above the products. */
@@ -80,6 +87,7 @@ export function ShopPage() {
   const { hash } = useLocation()
   const [sort, setSort] = useState<Sort>('featured')
   const [query, setQuery] = useState('')
+  const [stock, setStock] = useState<Availability | ''>('')
   const q = plain(query)
   const match = useMemo(() => matcher(query), [query])
   // A search always looks through the whole shop, whatever button was on.
@@ -98,13 +106,15 @@ export function ShopPage() {
 
   const pick = (id: string) => {
     setQuery('')
+    setStock('')
     navigate(id ? `/shop#${id}` : '/shop', { replace: true })
     // Tapped from far down the page: go back up to where the new list starts.
     const top = document.getElementById('shop-list')?.getBoundingClientRect().top ?? 0
     if (top < 0) scrollToId('shop-list', 110)
   }
 
-  const shown = useMemo(() => {
+  /** What fits the button and the search, before the "Show" choice: its buttons count from this. */
+  const fitting = useMemo(() => {
     const score = new Map<string, number>()
     const list = listed.filter((p) => {
       if (!sections.includes(p.category)) return false
@@ -115,6 +125,19 @@ export function ShopPage() {
       if (fits) score.set(p.slug, fits + (match(words.name) ? 100 : 0))
       return fits > 0
     })
+    return { list, score }
+  }, [sections, match])
+
+  const stockChoices = useMemo(
+    () => STOCK_ORDER.map((a) => ({ id: a, count: fitting.list.filter((p) => stockOf(p).includes(a)).length })).filter((c) => c.count > 0),
+    [fitting],
+  )
+  /** A choice that no longer fits anything (after a new search) counts as "All". */
+  const stockOn = stockChoices.some((c) => c.id === stock) ? stock : ''
+
+  const shown = useMemo(() => {
+    const { score } = fitting
+    const list = stockOn ? fitting.list.filter((p) => stockOf(p).includes(stockOn)) : fitting.list
     const price = (n: number | null, empty: number) => n ?? empty
     if (sort === 'price-asc') return [...list].sort((a, b) => price(a.price, Infinity) - price(b.price, Infinity))
     if (sort === 'price-desc') return [...list].sort((a, b) => price(b.price, -1) - price(a.price, -1))
@@ -122,10 +145,10 @@ export function ShopPage() {
       return [...list].sort((a, b) => (summaries.get(b.slug)?.average ?? 0) - (summaries.get(a.slug)?.average ?? 0))
     // Searching: the best fit comes first.
     return match ? [...list].sort((a, b) => score.get(b.slug)! - score.get(a.slug)!) : list
-  }, [sections, sort, match, summaries])
+  }, [fitting, stockOn, sort, match, summaries])
 
   /** Opened fresh, the shop reads in sections: kits, modules, tips, the rest, then the R&D line on its own. */
-  const browsing = sort === 'featured' && !q
+  const browsing = sort === 'featured' && !q && !stockOn
   const place = category ? categories[category].label : department?.label
   const sorts = (Object.keys(SORTS) as Sort[]).filter((s) => s !== 'rating' || summaries.size > 0)
 
@@ -248,6 +271,25 @@ export function ShopPage() {
               </label>
             </div>
 
+            {stockChoices.length > 1 && (
+              <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Show by availability">
+                <span className="text-chalk/60 shrink-0 text-[13px]">Show</span>
+                {[{ id: '' as const, count: fitting.list.length }, ...stockChoices].map((c) => (
+                  <button
+                    key={c.id || 'all'}
+                    type="button"
+                    aria-pressed={stockOn === c.id}
+                    onClick={() => setStock(c.id)}
+                    className={`min-h-9 shrink-0 rounded-full border px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                      stockOn === c.id ? 'border-gold bg-gold/20 text-chalk' : 'border-chalk/15 text-chalk/70 hover:border-chalk/40 hover:text-chalk'
+                    }`}
+                  >
+                    {c.id ? availabilityLabel[c.id] : 'All'} <span className="text-chalk/50 font-medium">{c.count}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {department && <SectionTiles department={department} category={category} onPick={pick} />}
 
             {wiresFirst && <WiresCard />}
@@ -273,8 +315,12 @@ export function ShopPage() {
                   </h2>
                   <p className={`text-chalk/65 mt-2 max-w-2xl text-sm leading-relaxed ${sections.length === 1 ? 'sm:hidden' : ''}`}>{categories[c].blurb}</p>
                   {c === 'kits' ? (
-                    <div className="mt-5 space-y-8">
-                      <KitCards />
+                    <div className="@container mt-5 space-y-8">
+                      {/* Three tall cards side by side need room. With less, the kits are small cards like the rest, so the whole shop fits a few screens. */}
+                      <div className="hidden @3xl:block">
+                        <KitCards />
+                      </div>
+                      <div className="@3xl:hidden">{grid(shown.filter((p) => p.category === c))}</div>
                       <CompareTable />
                     </div>
                   ) : (
@@ -291,6 +337,8 @@ export function ShopPage() {
 
             {!wiresFirst && <WiresCard />}
             {printOpen && !printFit && <PrintCard />}
+
+            <RecentlyViewed className="mt-12" />
 
             <div className="mt-12">
               <TrustStrip />

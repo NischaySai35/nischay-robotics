@@ -1,6 +1,6 @@
 // REUSE-CHECKED: product page|gallery|reviews form -> WaitlistModal is the only form (signups); ConfigGallery is a photo lightbox. A product detail page with reviews is new.
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   Price,
@@ -11,7 +11,8 @@ import {
 } from '@/components/shop/ShopParts'
 import { KitPage } from '@/components/shop/KitPage'
 import { UpcomingOptions } from '@/components/shop/UpcomingOptions'
-import { KitSavesMore, Promises, QuotationLink } from '@/components/shop/KitParts'
+import { KitSavesMore, Promises, QuotationLink, StickyBuyBar } from '@/components/shop/KitParts'
+import { RecentlyViewed, ShareButton, useSeen } from '@/components/shop/Recent'
 import { ProductGallery } from '@/components/shop/ProductGallery'
 import { TrustStrip } from '@/pages/Shop'
 import { Link } from '@/components/ui/Link'
@@ -370,6 +371,12 @@ export function ProductPage({ item }: { item: CatalogItem }) {
       ]
     : item.specs
   const pick = (i: number) => setPicked({ slug: item.slug, i })
+  useSeen(item.slug)
+  /** The page's own order buttons: while they are on screen, the phone's order bar stays away. */
+  const buy = useRef<HTMLDivElement>(null)
+  const buyButtons = useMemo(() => [buy], [])
+  /** Only what can be ordered with one press and has a price gets the bar. */
+  const barPrice = chosen.checkout.type === 'whatsapp' && chosen.availability !== 'out_of_stock' && chosen.availability !== 'preorder' ? chosen.price : null
   /** The technical facts a buyer looks for first. The full table is further down. */
   const mainSpecs = specs.filter(([k]) => k !== (item.variantLabel ?? 'Version') && k !== 'Warranty' && k !== 'Age').slice(0, 6)
   const compare = (item.variants?.length ?? 0) > 2
@@ -442,6 +449,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                   <RatingLine summary={summary ?? undefined} />
                 </button>
                 <span className="text-chalk/55 text-[13px]">SKU {chosen.sku}</span>
+                <ShareButton title={item.name} path={`/shop/${item.slug}`} />
               </div>
               <p className="text-chalk/70 mt-4 text-base leading-relaxed">{item.short}</p>
 
@@ -491,7 +499,9 @@ export function ProductPage({ item }: { item: CatalogItem }) {
               </div>
 
               <div className="mt-6">
-                <BuyActions item={chosen} variant={variant} />
+                <div ref={buy}>
+                  <BuyActions item={chosen} variant={variant} />
+                </div>
                 {item.part && (
                   <div className="mt-5">
                     <Promises />
@@ -661,7 +671,10 @@ export function ProductPage({ item }: { item: CatalogItem }) {
             </ul>
           </section>
         )}
+
+        <RecentlyViewed not={item.slug} className="mt-16" />
       </div>
+      {barPrice !== null && <StickyBuyBar label={variant ? `${item.name} · ${variant.label}` : item.name} price={barPrice} item={chosen} variant={variant} buttons={buyButtons} />}
     </main>
   )
 }
