@@ -4,14 +4,15 @@ import { useEffect, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { CardPhotos, RenderTag } from '@/components/shop/CardPhotos'
 import { Link } from '@/components/ui/Link'
-import { ArrowIcon, Button } from '@/components/ui/primitives'
+import { ArrowIcon } from '@/components/ui/primitives'
 import { cardPhotos, findProduct, imageAlt, imageNote, inr } from '@/content/catalog'
 import type { CatalogItem, Variant } from '@/content/catalog'
 import { promises } from '@/content/kitPages'
 import { canDrive, kitContents, kitList, kits, partIds, parts, saving, separatePrice, smallToLarge } from '@/content/prices'
 import type { Kit, KitId, PartId } from '@/content/prices'
 import { thumb } from '@/content/thumbs'
-import { whatsappOrder, whatsappQuotation } from '@/lib/order'
+import { OrderNow } from '@/components/account/OrderNow'
+import { whatsappQuotation } from '@/lib/order'
 
 /* -- Small shared bits ------------------------------------------------------ */
 
@@ -69,9 +70,7 @@ function KitCard({ kit }: { kit: Kit }) {
           <KitPrice kit={kit} />
         </div>
         <div className="mt-5 flex flex-col gap-2">
-          <Button href={whatsappOrder(item)} external variant={main ? 'primary' : 'glass'} className={`w-full ${main ? '!py-3.5 !text-[15px]' : ''}`}>
-            Order on WhatsApp
-          </Button>
+          <OrderNow item={item} look={main ? 'primary' : 'glass'} className={`w-full ${main ? '!py-3.5 !text-[15px]' : ''}`} />
           <Link to={`/shop/${kit.slug}`} className="text-chalk/70 hover:text-accent inline-flex items-center justify-center gap-2 py-2 text-[13px] font-semibold transition-colors">
             See the {kit.size} kit <ArrowIcon />
           </Link>
@@ -313,9 +312,7 @@ export function StickyBuyBar({ kit, item, buttons }: { kit: Kit; item: CatalogIt
           <span className="text-chalk/65 block text-[11px]">{kit.size} kit</span>
           <span className="font-display block text-xl leading-tight font-bold">{inr(kit.price)}</span>
         </span>
-        <Button href={whatsappOrder(item)} external className="!px-5">
-          Order on WhatsApp
-        </Button>
+        <OrderNow item={item} className="!px-5" />
       </div>
     </div>
   )

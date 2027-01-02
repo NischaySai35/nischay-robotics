@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Wordmark } from '@/components/ui/Logo'
 import { ADMIN_EMAIL, isFirebaseConfigured } from '@/lib/firebase.config'
 import { ReviewModeration } from '@/pages/ReviewModeration'
+import { accountsOpen } from '@/lib/account/types'
+
+const AdminOrders = lazy(() => import('@/components/account/AdminOrders'))
 
 /* ============================================================================
    Waitlist admin — the thing that replaces the notebook.
@@ -286,6 +289,12 @@ export default function Admin() {
             </div>
           )}
         </header>
+
+        {accountsOpen && email === ADMIN_EMAIL && (
+          <Suspense fallback={null}>
+            <AdminOrders />
+          </Suspense>
+        )}
 
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <h1 className="text-[clamp(1.8rem,4vw,2.6rem)]">Waitlist</h1>

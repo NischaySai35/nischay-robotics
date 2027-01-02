@@ -1,0 +1,274 @@
+// REUSE-CHECKED: order window|checkout|dialog -> WaitlistModal is the only pop-up window (its frame is copied here); an order needs sign-in, an address and a saved record, which nothing did.
+
+import { useEffect, useState } from 'react'
+import { AddressForm, Labelled, Problem, ProfileForm } from '@/components/account/forms'
+import { Button } from '@/components/ui/primitives'
+import { Link } from '@/components/ui/Link'
+import { inr, store } from '@/content/catalog'
+import type { CatalogItem, Variant } from '@/content/catalog'
+import { whatsappPlaced } from '@/lib/account/orderContext'
+import type { SignedIn } from '@/lib/account/store'
+import {
+  LIMITS, accountPath, addressLines, discountOf, emptyAddress, noAccountRecord, showPhone, totals,
+} from '@/lib/account/types'
+import type { AccountRecord, Address, Customer, Order, OrderItem } from '@/lib/account/types'
+import { accountStore, field, message, quiet } from '@/lib/account/ui'
+import { whatsappAsk } from '@/lib/order'
+import { pauseScroll, resumeScroll } from '@/lib/scroll'
+
+/* ============================================================================
+   The order window: sign in → name and mobile → address → place the order.
+
+   A returning customer sees only the last step. The order is saved first, with
+   its number; then WhatsApp opens with that number so the order is confirmed
+   the way it always was.
+   ========================================================================= */
+
+type State =
+  | { at: 'loading' }
+  | { at: 'signed-out' }
+  | { at: 'ready'; user: SignedIn; customer: Customer | null; record: AccountRecord }
+
+export default function OrderDialog({ item, variant, onClose }: { item: CatalogItem; variant?: Variant; onClose: () => void }) {
+  const [state, setState] = useState<State>({ at: 'loading' })
+  const [problem, setProblem] = useState<string | null>(null)
+  const [qty, setQty] = useState(1)
+  const [note, setNote] = useState('')
+  /** Which saved address; -1 while a new one is being typed. */
+  const [pick, setPick] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [placed, setPlaced] = useState<Order | null>(null)
+
+  useEffect(() => {
+    pauseScroll()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      resumeScroll()
+    }
+  }, [onClose])
+
+  useEffect(() => {
+    let stop: (() => void) | undefined
+    let live = true
+    accountStore().then((s) => {
+      if (!live) return
+      stop = s.watchUser(async (user) => {
+        if (!live) return
+        if (!user) return setState({ at: 'signed-out' })
+        try {
+          const customer = await s.loadCustomer(user.uid)
+          const record = customer ? await s.loadAccountRecord(user.uid) : noAccountRecord
+          if (live) setState({ at: 'ready', user, customer, record })
+        } catch (e) {
+          if (live) {
+            setProblem(message(e))
+            setState({ at: 'signed-out' })
+          }
+        }
+      })
+    })
+    return () => {
+      live = false
+      stop?.()
+    }
+  }, [])
+
+  const unitPrice = (variant ? variant.price : item.price) ?? 0
+  const line: OrderItem = { sku: variant?.sku ?? item.sku, slug: item.slug, name: item.name, variant: variant?.label ?? '', qty, unitPrice }
+  const ready = state.at === 'ready' ? state : null
+  const customer = ready?.customer ?? null
+  const money = totals([line], ready ? discountOf(ready.record) : 0)
+  const address: Address | undefined = customer?.addresses[pick]
+  const typing = !!customer && (pick === -1 || customer.addresses.length === 0)
+
+  const signIn = async () => {
+    setProblem(null)
+    try {
+      await (await accountStore()).signInWithGoogle()
+    } catch (e) {
+      setProblem(message(e))
+    }
+  }
+
+  const addAddress = async (a: Address) => {
+    if (!ready || !customer) return
+    const next = { ...customer, addresses: [...customer.addresses, a].slice(-LIMITS.addresses) }
+    await (await accountStore()).saveCustomer(ready.user, next, customer)
+    setState({ ...ready, customer: next })
+    setPick(next.addresses.length - 1)
+  }
+
+  const place = async () => {
+    if (!ready || !customer || !address || busy) return
+    setBusy(true)
+    setProblem(null)
+    try {
+      setPlaced(await (await accountStore()).placeOrder(ready.user, customer, { items: [line], address, note }))
+    } catch (e) {
+      setProblem(message(e))
+    }
+    setBusy(false)
+  }
+
+  return (
+    <div className="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto p-4 py-10 sm:items-center" role="dialog" aria-modal="true" aria-label={`Order ${item.name}`}>
+      <button type="button" aria-label="Close" onClick={onClose} className="fixed inset-0 cursor-default bg-black/85 backdrop-blur-xl" />
+      <div className="glass-strong relative z-10 w-full max-w-lg p-6 sm:p-9">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="glass-soft text-chalk/70 hover:text-accent absolute top-5 right-5 z-10 flex h-8 w-8 items-center justify-center !rounded-full transition-colors"
+        >
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        </button>
+
+        <div className="relative z-10">
+          {placed ? (
+            <div className="py-2 text-center">
+              <h3 className="text-2xl">Order saved</h3>
+              <p className="text-chalk/55 mt-3 text-sm">Your order number</p>
+              <p className="text-gold-grad font-display mt-1 text-3xl font-bold tracking-tight select-all">{placed.orderNo}</p>
+              <p className="text-chalk/65 mx-auto mt-4 max-w-sm text-sm leading-relaxed">
+                One step left: send it to us on WhatsApp. We confirm it there and tell you how to pay {inr(placed.total)}.
+              </p>
+              <div className="mt-6 flex flex-col items-center gap-3">
+                <Button href={whatsappPlaced(placed)} external className="w-full sm:w-auto">
+                  Send on WhatsApp
+                </Button>
+                <Link to={accountPath} className={quiet}>
+                  See my orders
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className="text-chalk/45 text-[11px] font-semibold tracking-[0.18em] uppercase">Your order</p>
+              <h3 className="mt-1 pr-10 text-xl leading-snug">
+                {item.name}
+                {variant && <span className="text-chalk/55">, {variant.label}</span>}
+              </h3>
+              <p className="text-chalk/60 mt-1 text-sm">
+                {inr(unitPrice)} each · {store.priceNote.toLowerCase()}
+              </p>
+
+              {state.at === 'loading' && <p className="text-chalk/45 mt-8 text-sm">Loading…</p>}
+
+              {state.at === 'signed-out' && (
+                <div className="mt-6">
+                  <p className="text-chalk/65 text-sm leading-relaxed">
+                    Sign in with Google to order. One tap, no new password. Your address is saved for next time and you can follow the order.
+                  </p>
+                  <div className="mt-5 flex flex-wrap items-center gap-4">
+                    <Button onClick={signIn}>Sign in with Google</Button>
+                    <a href={whatsappAsk(item)} target="_blank" rel="noreferrer noopener" className={quiet}>
+                      Ask a question on WhatsApp
+                    </a>
+                  </div>
+                  <Problem>{problem}</Problem>
+                </div>
+              )}
+
+              {ready && !customer && (
+                <div className="mt-6">
+                  <p className="text-chalk/50 mb-4 text-[13px]">Signed in as {ready.user.email}. One step, only this time:</p>
+                  <ProfileForm user={ready.user} customer={null} onSaved={(c) => setState({ ...ready, customer: c })} />
+                </div>
+              )}
+
+              {ready && customer && (
+                <div className="mt-6 grid gap-5">
+                  <div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="text-chalk/75 text-[13px] font-medium">Deliver to</p>
+                      {!typing && customer.addresses.length < LIMITS.addresses && (
+                        <button type="button" className={quiet} onClick={() => setPick(-1)}>
+                          New address
+                        </button>
+                      )}
+                    </div>
+                    {typing ? (
+                      <div className="mt-3">
+                        <AddressForm
+                          value={emptyAddress(customer.name)}
+                          onSave={addAddress}
+                          onCancel={customer.addresses.length ? () => setPick(0) : undefined}
+                        />
+                      </div>
+                    ) : (
+                      <ul className="mt-2 grid gap-2">
+                        {customer.addresses.map((a, i) => (
+                          <li key={i}>
+                            <label className={`glass-soft flex cursor-pointer gap-3 p-3.5 ${i === pick ? 'ring-gold/70 ring-2' : ''}`}>
+                              <input type="radio" name="address" className="accent-gold relative z-10 mt-1" checked={i === pick} onChange={() => setPick(i)} />
+                              <span className="relative z-10 text-[13px] leading-relaxed">
+                                {a.label && <span className="text-chalk/45 block text-[11px] font-semibold uppercase">{a.label}</span>}
+                                {addressLines(a).join(', ')}
+                              </span>
+                            </label>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  {!typing && (
+                    <>
+                      <div className="grid gap-3 sm:grid-cols-[110px_1fr]">
+                        <Labelled label="Quantity">
+                          <input
+                            className={field}
+                            type="number"
+                            inputMode="numeric"
+                            min={1}
+                            max={LIMITS.qty}
+                            value={qty}
+                            onChange={(e) => setQty(Math.min(LIMITS.qty, Math.max(1, Math.round(Number(e.target.value)) || 1)))}
+                          />
+                        </Labelled>
+                        <Labelled label={item.anyColour ? 'Colour or note' : 'Note'} hint="optional">
+                          <input className={field} value={note} onChange={(e) => setNote(e.target.value)} maxLength={LIMITS.note} />
+                        </Labelled>
+                      </div>
+
+                      <dl className="border-chalk/10 grid grid-cols-[1fr_auto] gap-y-1.5 border-t pt-4 text-sm">
+                        <dt className="text-chalk/60">
+                          {qty} × {inr(unitPrice)}
+                        </dt>
+                        <dd className="text-right">{inr(money.subtotal)}</dd>
+                        {money.discount > 0 && (
+                          <>
+                            <dt className="text-chalk/60">Your discount, {money.discountPercent}%</dt>
+                            <dd className="text-right">− {inr(money.discount)}</dd>
+                          </>
+                        )}
+                        <dt className="text-chalk/60">Shipping</dt>
+                        <dd className="text-right">{money.shipping ? inr(money.shipping) : 'Free'}</dd>
+                        <dt className="pt-1 font-semibold">Total</dt>
+                        <dd className="font-display pt-1 text-right text-lg font-bold">{inr(money.total)}</dd>
+                      </dl>
+
+                      <div>
+                        <Button onClick={busy ? undefined : place} disabled={busy} className="w-full !py-3.5 !text-[15px]">
+                          {busy ? 'Saving your order…' : 'Place order'}
+                        </Button>
+                        <Problem>{problem}</Problem>
+                        <p className="text-chalk/45 mt-3 text-[12px] leading-relaxed">
+                          No payment now. We confirm on WhatsApp ({showPhone(customer.phone)}) and then tell you how to pay. You can cancel until we confirm.
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

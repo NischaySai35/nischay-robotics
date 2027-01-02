@@ -6,6 +6,7 @@ import { ChannelIconView, DiscordIcon } from '@/components/ui/SocialIcons'
 import { hasPriceRange, inr, listed, productPath } from '@/content/catalog'
 import { announcement, channels, contact, links } from '@/content/site'
 import { wires } from '@/content/wires'
+import { accountPath, accountsOpen } from '@/lib/account/types'
 import { useLocation } from '@/lib/router'
 import { scrollToTop } from '@/lib/scroll'
 import { useWaitlist } from '@/lib/waitlistContext'
@@ -383,6 +384,7 @@ const MOBILE_GROUPS = [
       { path: '/company', label: 'Company & partnerships' },
       { path: '/contact', label: 'Book a demo / Rent kits' },
       { path: '/community', label: 'Community' },
+      ...(accountsOpen ? [{ path: accountPath, label: 'My account and orders' }] : []),
     ],
   },
 ]

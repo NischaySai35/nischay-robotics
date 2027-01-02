@@ -6,6 +6,7 @@ import { Filters } from '@/components/svg/Filters'
 import { Link } from '@/components/ui/Link'
 import { VideoProvider } from '@/components/VideoPlayer'
 import { WaitlistProvider } from '@/components/WaitlistModal'
+import { OrderProvider } from '@/components/account/OrderProvider'
 import { seo } from '@/content/site'
 import { useRenderTier } from '@/hooks/useEnvironment'
 import { usePageMeta } from '@/lib/head'
@@ -33,6 +34,7 @@ import { WiresPage } from '@/pages/Wires'
 import { findProduct } from '@/content/catalog'
 import { print, printOpen } from '@/content/print'
 import { findPolicy } from '@/content/policies'
+import { accountPath, accountsOpen } from '@/lib/account/types'
 import { findDoc } from '@/content/docs'
 import { ContentPage, CtaBand } from '@/components/ContentPage'
 
@@ -46,6 +48,9 @@ const DropletField = lazy(() =>
 // The admin view drags in Firebase Auth and Firestore. Only ever loaded when
 // somebody actually opens /#/admin.
 const Admin = lazy(() => import('@/pages/Admin'))
+
+// My account drags in the same Firebase code, and only for people who open it.
+const Account = lazy(() => import('@/pages/Account'))
 
 /** The home page: the original hero and statements, then a card per page. */
 function Home() {
@@ -91,6 +96,13 @@ const ROUTES: Record<string, () => ReactNode> = {
   '/shop': () => <ShopPage />,
   '/tetro-wires': () => <WiresPage />,
   ...(printOpen && { [print.path]: () => <PrintPage /> }),
+  ...(accountsOpen && {
+    [accountPath]: () => (
+      <Suspense fallback={<main className="text-chalk/40 relative z-10 min-h-[70vh] px-5 pt-36 text-sm">Loading…</main>}>
+        <Account />
+      </Suspense>
+    ),
+  }),
   '/modules': () => <ModulesPage />,
   '/shapes': () => <ShapesPage />,
   '/software': () => <TetrobotPage />,
@@ -155,12 +167,14 @@ export default function App() {
       ) : (
         <WaitlistProvider>
           <VideoProvider>
+            <OrderProvider>
             <Nav />
             {/* Keyed by path so each page mounts fresh: entrance animations
                 replay and per-page state never leaks between pages. */}
             <div key={path}>{page()}</div>
             <CtaBand />
             <Footer />
+            </OrderProvider>
           </VideoProvider>
         </WaitlistProvider>
       )}
