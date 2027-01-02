@@ -30,19 +30,48 @@ export const servoPack = {
   body: 'Fits ST3215 and STS3215 serial bus servos, the ones used in SO-101 robot arms. 3 wires, with a plug on both ends.',
 }
 
-/** `look` picks the drawing in the preview. `pins` is set when the plug always has the same number of wires. */
-export type Plug = { id: string; label: string; look: 'white' | 'black' | 'yellow' | 'bare' | 'unknown'; pins?: number }
+/** `look` picks the drawing. `pins` is set when the plug always has the same number of wires. */
+export type Plug = {
+  id: string
+  label: string
+  /** Two short lines for the tile. */
+  short: string
+  sub: string
+  look: 'white' | 'black' | 'yellow' | 'bare' | 'unknown'
+  pins?: number
+  /** Comes in two kinds: with metal pins (male) or with holes (female). */
+  genders?: boolean
+  /** Printed on the plug instead of 1, 2. */
+  marks?: readonly string[]
+}
 
 export const plugs: readonly Plug[] = [
-  { id: 'st3215', label: 'ST3215 servo plug', look: 'white', pins: 3 },
-  { id: 'xh', label: 'JST XH (2.5 mm)', look: 'white' },
-  { id: 'ph', label: 'JST PH (2.0 mm)', look: 'white' },
-  { id: 'gh', label: 'JST GH (1.25 mm)', look: 'white' },
-  { id: 'servo', label: 'Hobby servo plug', look: 'black', pins: 3 },
-  { id: 'xt30', label: 'XT30', look: 'yellow', pins: 2 },
-  { id: 'xt60', label: 'XT60', look: 'yellow', pins: 2 },
-  { id: 'bare', label: 'Bare wire, no plug', look: 'bare' },
-  { id: 'other', label: 'Another plug / not sure', look: 'unknown' },
+  { id: 'st3215', label: 'ST3215 servo plug', short: 'ST3215', sub: 'Bus servo', look: 'white', pins: 3 },
+  { id: 'xh', label: 'JST XH (2.5 mm)', short: 'JST XH', sub: '2.5 mm', look: 'white' },
+  { id: 'ph', label: 'JST PH (2.0 mm)', short: 'JST PH', sub: '2.0 mm', look: 'white' },
+  { id: 'gh', label: 'JST GH (1.25 mm)', short: 'JST GH', sub: '1.25 mm', look: 'white' },
+  { id: 'servo', label: 'Hobby servo plug', short: 'Hobby servo', sub: '3 wires', look: 'black', pins: 3, genders: true },
+  { id: 'xt30', label: 'XT30', short: 'XT30', sub: 'Battery', look: 'yellow', pins: 2, genders: true, marks: ['+', '−'] },
+  { id: 'xt60', label: 'XT60', short: 'XT60', sub: 'Battery', look: 'yellow', pins: 2, genders: true, marks: ['+', '−'] },
+  { id: 'bare', label: 'Bare wire, no plug', short: 'Bare wire', sub: 'No plug', look: 'bare' },
+  { id: 'other', label: 'Another plug / not sure', short: 'Another plug', sub: 'or not sure', look: 'unknown' },
 ]
+
+/** The cards people tap first. Each opens the builder with these choices made; everything can be changed there. */
+export type WireStart = { id: string; name: string; line: string; a: string | null; b: string | null; pins: number; maleB?: boolean }
+
+export const wireStarts: readonly WireStart[] = [
+  { id: 'servo', name: 'Servo cable', line: 'For ST3215 and SO-101 arms', a: 'st3215', b: 'st3215', pins: 3 },
+  { id: 'battery', name: 'Battery cable', line: 'XT60 or XT30', a: 'xt60', b: 'xt60', pins: 2, maleB: true },
+  { id: 'board', name: 'Board cable', line: 'Small JST plugs', a: 'xh', b: 'xh', pins: 4 },
+  { id: 'own', name: 'Your own mix', line: 'Any two plugs', a: null, b: null, pins: 3 },
+]
+
+/** Drawing colours, in pin order. */
+const WIRE_COLOURS = ['#e5484d', '#77757f', '#ffc93c', '#2f8fe0', '#3fa35b', '#a97bff', '#ff9a1f', '#c98a5b'] as const
+export const wireColour = (i: number) => WIRE_COLOURS[i % WIRE_COLOURS.length]
+
+/** One tap lengths, in cm. Any other length can be typed. */
+export const wireLengths = [10, 20, 30, 50, 100] as const
 
 export const WIRE_LIMITS = { minCm: 1, maxCm: 2000, maxPins: 12, maxQty: 9999, note: 400 } as const

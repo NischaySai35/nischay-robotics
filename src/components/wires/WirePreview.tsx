@@ -1,80 +1,134 @@
-// REUSE-CHECKED: svg wire|cable drawing -> nothing draws a cable; used by the Tetro-Wires page and its shop card.
+// REUSE-CHECKED: svg wire|cable drawing -> nothing else draws a cable; used by the Tetro-Wires page, its plug pickers and its shop card.
 
+import { wireColour } from '@/content/wires'
 import type { Plug } from '@/content/wires'
-
-const COLOURS = ['#e5484d', '#77757f', '#ffc93c', '#2f8fe0', '#3fa35b', '#a97bff', '#ff9a1f', '#c98a5b']
-const BODY = {
-  white: { fill: '#f4f1ea', line: '#b9b4a6', slot: '#8d8878' },
-  black: { fill: '#34323d', line: '#77757f', slot: '#a5a3ad' },
-  yellow: { fill: '#ffc93c', line: '#c98a00', slot: '#8f5e00' },
-} as const
 
 const W = 460
 const H = 180
 const MID = H / 2
 
-/** One end of the wire, drawn facing left. The right-hand end is the same drawing mirrored. */
-function PlugEnd({ look, pins, gap }: { look: Plug['look']; pins: number; gap: number }) {
-  const h = Math.max(38, (pins - 1) * gap + 26)
-  const ys = Array.from({ length: pins }, (_, i) => MID + (i - (pins - 1) / 2) * gap)
-  if (look === 'bare') {
+const WHITE = { fill: '#f4f1ea', line: '#b9b4a6', slot: '#8d8878' }
+const BLACK = { fill: '#34323d', line: '#77757f', slot: '#a5a3ad' }
+const YELLOW = { fill: '#ffc93c', line: '#c98a00', slot: '#8f5e00' }
+
+/** Space between two wires where they enter the plug. Small plugs are drawn smaller. */
+const pitch = (plug: Plug | null, pins: number) => Math.min({ gh: 11, ph: 14, xt60: 30, xt30: 24 }[plug?.id ?? ''] ?? 18, 150 / pins)
+const pinY = (plug: Plug | null, pins: number, i: number) => MID + (i - (pins - 1) / 2) * pitch(plug, pins)
+
+/** One end of the wire, drawn facing left in x 4..54. The right-hand end is the same drawing mirrored. */
+function PlugEnd({ plug, pins, male }: { plug: Plug | null; pins: number; male?: boolean }) {
+  const gap = pitch(plug, pins)
+  const ys = Array.from({ length: pins }, (_, i) => pinY(plug, pins, i))
+  const look = plug?.look ?? 'empty'
+
+  if (look === 'bare')
+    return ys.map((y) => <line key={y} x1={22} x2={54} y1={y} y2={y} stroke="#c98a5b" strokeWidth={3} strokeLinecap="round" />)
+
+  const h = Math.max(30, (pins - 1) * gap + (look === 'yellow' ? 32 : 22))
+  const top = MID - h / 2
+
+  if (look === 'unknown' || look === 'empty')
+    return <rect x={4} y={top - 4} width={50} height={h + 8} rx={9} fill="none" stroke="var(--color-accent)" strokeWidth={2} strokeDasharray="6 5" />
+
+  if (look === 'yellow')
     return (
       <>
+        {male && ys.map((y) => <rect key={y} x={1} y={y - 4} width={18} height={8} rx={3} fill="#d9a520" stroke="#8f5e00" />)}
+        <path d={`M20 ${top} H48 L54 ${top + 8} V${top + h - 8} L48 ${top + h} H20 L14 ${top + h - 7} V${top + 7} Z`} fill={YELLOW.fill} stroke={YELLOW.line} strokeWidth={2} />
         {ys.map((y) => (
-          <line key={y} x1={22} x2={54} y1={y} y2={y} stroke="#c98a5b" strokeWidth={3} strokeLinecap="round" />
+          <rect key={y} x={22} y={y - 4} width={18} height={8} rx={4} fill={YELLOW.slot} opacity={male ? 0.35 : 1} />
         ))}
       </>
     )
-  }
-  if (look === 'unknown') {
-    return (
-      <>
-        <rect x={4} y={MID - h / 2} width={50} height={h} rx={9} fill="none" stroke="var(--color-accent)" strokeWidth={2} strokeDasharray="6 5" />
-        <text x={29} y={MID + 8} textAnchor="middle" fontSize={22} fontWeight={700} fill="var(--color-accent)">
-          ?
-        </text>
-      </>
-    )
-  }
-  const c = BODY[look]
+
+  const c = look === 'black' ? BLACK : WHITE
+  const x = plug?.id === 'gh' ? 24 : plug?.id === 'ph' ? 18 : 10
+  const slot = Math.min(6, gap * 0.5)
   return (
     <>
-      <rect x={4} y={MID - h / 2} width={50} height={h} rx={7} fill={c.fill} stroke={c.line} strokeWidth={2} />
+      {male && ys.map((y) => <rect key={y} x={0} y={y - 1.5} width={14} height={3} rx={1} fill="#c9a545" />)}
+      {plug?.id === 'gh' && <rect x={30} y={top - 4} width={16} height={6} rx={2} fill={c.fill} stroke={c.line} strokeWidth={1.5} />}
+      <rect x={x} y={top} width={54 - x} height={h} rx={look === 'black' ? 3 : 6} fill={c.fill} stroke={c.line} strokeWidth={2} />
+      {plug?.id === 'xh' && [top + 3, top + h - 3].map((y) => <line key={y} x1={x + 6} x2={48} y1={y} y2={y} stroke={c.line} strokeWidth={2} />)}
       {ys.map((y) => (
-        <rect key={y} x={11} y={y - 3} width={20} height={6} rx={2} fill={c.slot} />
+        <rect key={y} x={x + 6} y={y - slot / 2} width={(54 - x) * 0.45} height={slot} rx={1.5} fill={c.slot} opacity={male ? 0.5 : 1} />
       ))}
     </>
   )
 }
 
-/** A drawing of the wire being ordered: both plugs, the number of wires and the length. */
-export function WirePreview({ a, b, pins, label, className = '' }: { a: Plug; b: Plug; pins: number; label?: string; className?: string }) {
-  const n = Math.max(1, Math.min(12, pins))
-  const gap = Math.min(18, 150 / n)
-  const offset = (i: number) => (i - (n - 1) / 2) * gap
+const question = (x: number) => (
+  <text x={x} y={MID + 8} textAnchor="middle" fontSize={22} fontWeight={700} fill="var(--color-accent)">
+    ?
+  </text>
+)
+
+/** One plug on its own, for the tiles people tap. */
+export function PlugIcon({ plug, className = '' }: { plug: Plug; className?: string }) {
+  const n = plug.pins ?? 3
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Drawing: ${a.label} to ${b.label}${label ? `, ${label}` : ''}`} className={className}>
+    <svg viewBox="0 50 92 80" aria-hidden="true" className={className}>
+      {Array.from({ length: n }, (_, i) => (
+        <line key={i} x1={54} x2={92} y1={pinY(plug, n, i)} y2={pinY(plug, n, i)} stroke={wireColour(i)} strokeWidth={Math.min(5, pitch(plug, n) * 0.4)} />
+      ))}
+      <PlugEnd plug={plug} pins={n} />
+      {plug.look === 'unknown' && question(29)}
+    </svg>
+  )
+}
+
+type Props = {
+  /** null = this end is not chosen yet. */
+  a: Plug | null
+  b: Plug | null
+  pins: number
+  /** Pins on the other end, when it is not the same number. */
+  pinsB?: number
+  /** For each pin on the first end: the pin it goes to on the other end, or null. Straight when left out. */
+  map?: readonly (number | null)[]
+  maleA?: boolean
+  maleB?: boolean
+  label?: string
+  className?: string
+}
+
+/** A drawing of the wire being ordered: both plugs, every wire and where it goes. */
+export function WirePreview({ a, b, pins, pinsB, map, maleA, maleB, label, className = '' }: Props) {
+  const n = Math.max(1, Math.min(12, pins))
+  const m = Math.max(1, Math.min(12, pinsB ?? pins))
+  const gap = Math.min(pitch(a, n), pitch(b, m), 18)
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={`Drawing: ${a?.label ?? 'no plug yet'} to ${b?.label ?? 'no plug yet'}${label ? `, ${label}` : ''}`}
+      className={className}
+    >
       {Array.from({ length: n }, (_, i) => {
-        const y = MID + offset(i)
-        // The bundle dips up, then down, and meets both plugs level.
-        const up = MID - 24 + offset(i) * 0.6
-        const down = MID + 24 + offset(i) * 0.6
+        const to = map ? map[i] : i < m ? i : null
+        if (to === null || to === undefined) return null
+        const y = pinY(a, n, i)
+        const y2 = pinY(b, m, to)
+        // The bundle dips up, then down. Wires that change places cross in the middle.
+        const up = MID - 24 + (i - (n - 1) / 2) * gap * 0.6
+        const down = MID + 24 + (to - (m - 1) / 2) * gap * 0.6
         return (
           <path
             key={i}
-            d={`M54 ${y} C100 ${y} 115 ${up} 165 ${up} C215 ${up} 245 ${down} 295 ${down} C345 ${down} 360 ${y} ${W - 54} ${y}`}
+            d={`M54 ${y} C100 ${y} 115 ${up} 165 ${up} C215 ${up} 245 ${down} 295 ${down} C345 ${down} 360 ${y2} ${W - 54} ${y2}`}
             fill="none"
-            stroke={COLOURS[i % COLOURS.length]}
+            stroke={wireColour(i)}
             strokeWidth={Math.min(6, gap * 0.45)}
             strokeLinecap="round"
           />
         )
       })}
-      <PlugEnd look={a.look} pins={n} gap={gap} />
-      {/* Mirrored for the other end, except the "?" box, which has to stay readable. */}
-      <g transform={b.look === 'unknown' ? `translate(${W - 58} 0)` : `translate(${W} 0) scale(-1 1)`}>
-        <PlugEnd look={b.look} pins={n} gap={gap} />
+      <PlugEnd plug={a} pins={n} male={maleA} />
+      {a?.look === 'unknown' && question(29)}
+      <g transform={`translate(${W} 0) scale(-1 1)`}>
+        <PlugEnd plug={b} pins={m} male={maleB} />
       </g>
+      {b?.look === 'unknown' && question(W - 29)}
     </svg>
   )
 }
