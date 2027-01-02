@@ -6,6 +6,7 @@ import { listed, priceText, productPath } from '@/content/catalog'
 import { publishedDocs } from '@/content/docs'
 import { policies } from '@/content/policies'
 import { channels, company, contact, links } from '@/content/site'
+import { print, printOpen } from '@/content/print'
 import { wires } from '@/content/wires'
 import { useWaitlist } from '@/lib/waitlistContext'
 
@@ -103,6 +104,13 @@ export function Footer() {
                   {wires.name}: custom wires
                 </Link>
               </li>
+              {printOpen && (
+                <li>
+                  <Link to={print.path} className={linkCls}>
+                    {print.name} service
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link to="/software" className={linkCls}>
                   Tetrobot software

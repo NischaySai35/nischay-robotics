@@ -4,12 +4,14 @@ import { Fragment, useMemo, useState } from 'react'
 import { DepartmentButtons, SectionTiles } from '@/components/shop/DepartmentButtons'
 import { CompareTable, KitCards } from '@/components/shop/KitParts'
 import { ProductCard } from '@/components/shop/ShopParts'
+import { PrintCard } from '@/components/print/PrintCard'
 import { WiresCard } from '@/components/wires/WiresCard'
 import { useReviewSummaries } from '@/lib/reviews'
 import { Link } from '@/components/ui/Link'
 import { Reveal } from '@/components/ui/primitives'
 import { SHOP_DESCRIPTION, categories, freeShippingLine, listed, shopDeliveryLine, store } from '@/content/catalog'
 import type { CatalogItem, CategoryId } from '@/content/catalog'
+import { printOpen } from '@/content/print'
 import { findDepartment, tileNames } from '@/content/departments'
 import { links } from '@/content/site'
 import { usePageMeta } from '@/lib/head'
@@ -252,6 +254,7 @@ export function ShopPage() {
             )}
 
             <WiresCard />
+            {printOpen && <PrintCard />}
 
             <div className="mt-12">
               <TrustStrip />
