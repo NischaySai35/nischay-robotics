@@ -1,0 +1,347 @@
+rules_version = '2';
+
+// Firestore security rules for Nischay Robotics.
+//
+// These are the ONLY thing protecting the waitlist. The Firebase config in the
+// bundle is public by design — anyone can read it out of the JavaScript — so
+// security must live here, on the server, never in the client.
+//
+// Deploy with:  firebase deploy --only firestore:rules
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The one account allowed to read signups. Keep in sync with
+    // ADMIN_EMAIL in src/lib/firebase.config.ts.
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.token.email == 'nischaysai35@gmail.com'
+          && request.auth.token.email_verified == true;
+    }
+
+    function isValidSignup(d) {
+      return d.keys().hasAll(['name', 'email', 'product', 'createdAt'])
+          // Cap every field so a bad actor can't use the collection as free
+          // storage, and cap the document itself.
+          && d.name is string       && d.name.size()  > 0 && d.name.size()  <= 120
+          && d.email is string      && d.email.size() > 3 && d.email.size() <= 200
+          && d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+          && d.product is string    && d.product.size() <= 60
+          && d.productName is string && d.productName.size() <= 120
+          && d.country is string    && d.country.size() <= 80
+          && d.organisation is string && d.organisation.size() <= 160
+          && d.quantity is string   && d.quantity.size() <= 20
+          && d.message is string    && d.message.size() <= 2000
+          && d.source is string     && d.source.size() <= 120
+          && d.userAgent is string  && d.userAgent.size() <= 200
+          // Timestamp must come from the server, not from the client's clock.
+          && d.createdAt == request.time
+          // No extra fields beyond the ones we expect.
+          && d.keys().hasOnly([
+               'name', 'email', 'product', 'productName', 'country',
+               'organisation', 'quantity', 'message', 'source',
+               'userAgent', 'createdAt'
+             ]);
+    }
+
+    match /waitlist/{id} {
+      // Anyone may sign up, but only in the exact shape above.
+      allow create: if isValidSignup(request.resource.data);
+
+      // Signups are write-only from the public side. Without this, one signup
+      // could list every other customer's email address.
+      allow read: if isAdmin();
+
+      // Nothing is editable or deletable from a browser — not even by the
+      // admin. Corrections happen in the Firebase console, deliberately.
+      allow update, delete: if false;
+    }
+
+    // Product reviews. Limits mirror REVIEW_LIMITS in src/lib/reviews.ts.
+    function isValidReview(d) {
+      return d.keys().hasOnly(['product', 'name', 'rating', 'text', 'approved', 'createdAt'])
+          && d.keys().hasAll(['product', 'name', 'rating', 'text', 'approved', 'createdAt'])
+          && d.product is string && d.product.size() > 0 && d.product.size() <= 80
+          && d.name is string    && d.name.size() > 0    && d.name.size() <= 60
+          && d.rating is int     && d.rating >= 1        && d.rating <= 5
+          && d.text is string    && d.text.size() >= 10  && d.text.size() <= 1500
+          // Every review starts hidden. Only the admin can publish it.
+          && d.approved == false
+          && d.createdAt == request.time;
+    }
+
+    match /reviews/{id} {
+      allow create: if isValidReview(request.resource.data);
+
+      // The public sees approved reviews only. Queries must filter on
+      // approved == true or Firestore refuses them outright.
+      allow read: if resource.data.approved == true || isAdmin();
+
+      // Publishing = flipping `approved` and nothing else.
+      allow update: if isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved'])
+          && request.resource.data.approved is bool;
+      allow delete: if isAdmin();
+    }
+
+    /* ======================================================================
+       Customer accounts and orders.
+
+       Shapes and caps mirror src/lib/account/types.ts. Change one, change both.
+       Tested in tests/rules (npm test there runs them on the local emulator).
+
+       customers/{uid}   the customer's own profile. uid is the customer ID.
+       phones/{phone}    one document per mobile number = one account per number.
+       accounts/{uid}    what only the admin may set: discount, checked number, block.
+       orders/{orderNo}  an order. Created by the customer, moved on by the admin.
+       adminNotes/{id}   private notes of the admin. Customers never see them.
+       ==================================================================== */
+
+    // Google sign-in always gives a verified email; anything else is refused.
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Indian mobile number, written +91 and ten digits. We ship in India only.
+    function isPhone(p) {
+      return p is string && p.matches('^\\+91[6-9][0-9]{9}$');
+    }
+
+    function accountPath(uid) {
+      return /databases/$(database)/documents/accounts/$(uid);
+    }
+
+    function notBlocked(uid) {
+      return !exists(accountPath(uid)) || get(accountPath(uid)).data.blocked != true;
+    }
+
+    // One read of the admin's record decides two things for a new order: a blocked
+    // account cannot order, and the discount is the admin's, counted only after
+    // the mobile number has been checked. No record = no discount.
+    function orderAccountOk(d, uid) {
+      let acc = get(accountPath(uid));
+      return acc == null
+          ? d.discountPercent == 0
+          : acc.data.blocked != true
+            && d.discountPercent == (acc.data.phoneVerified == true ? acc.data.discountPercent : 0);
+    }
+
+    function isValidAddress(a) {
+      return a.keys().hasOnly(['label', 'name', 'phone', 'line1', 'line2', 'city', 'state', 'pin'])
+          && a.size() == 8
+          && a.label is string && a.label.size() <= 40
+          && a.name is string  && a.name.size() > 0  && a.name.size() <= 120
+          // The person who takes the parcel may have another number; empty = same as the account.
+          && (a.phone == '' || isPhone(a.phone))
+          && a.line1 is string && a.line1.size() > 0 && a.line1.size() <= 200
+          && a.line2 is string && a.line2.size() <= 200
+          && a.city is string  && a.city.size() > 0  && a.city.size() <= 80
+          && a.state is string && a.state.size() > 0 && a.state.size() <= 80
+          && a.pin is string   && a.pin.matches('^[1-9][0-9]{5}$');
+    }
+
+    // Rules have no loops, so a list is checked place by place up to its cap.
+    function addressOk(list, i) {
+      return list.size() <= i || isValidAddress(list[i]);
+    }
+
+    function isValidCustomer(d, uid) {
+      return d.keys().hasOnly(['name', 'email', 'phone', 'addresses', 'createdAt', 'updatedAt'])
+          && d.size() == 6
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+          && d.email == request.auth.token.email
+          && isPhone(d.phone)
+          && d.addresses is list && d.addresses.size() <= 5
+          && addressOk(d.addresses, 0) && addressOk(d.addresses, 1) && addressOk(d.addresses, 2)
+          && addressOk(d.addresses, 3) && addressOk(d.addresses, 4)
+          && d.updatedAt == request.time
+          // The number must be held by this account once the write is through.
+          && getAfter(/databases/$(database)/documents/phones/$(d.phone)).data.uid == uid;
+    }
+
+    match /customers/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isOwner(uid)
+          && notBlocked(uid)
+          && isValidCustomer(request.resource.data, uid)
+          && request.resource.data.createdAt == request.time;
+
+      allow update: if isOwner(uid)
+          && notBlocked(uid)
+          && isValidCustomer(request.resource.data, uid)
+          && request.resource.data.createdAt == resource.data.createdAt
+          // A new number frees the old one in the same write, so nobody holds two.
+          && (request.resource.data.phone == resource.data.phone
+              || !existsAfter(/databases/$(database)/documents/phones/$(resource.data.phone)));
+
+      // "Delete my account": the profile and the number go together. Orders stay as records.
+      allow delete: if isOwner(uid)
+          && !existsAfter(/databases/$(database)/documents/phones/$(resource.data.phone));
+    }
+
+    match /phones/{phone} {
+      // Never listable, and readable only by its holder, so nobody can look up
+      // whose number is whose.
+      allow get: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow list: if isAdmin();
+
+      // `create` fails when the document exists: that is the "one number, one account" rule.
+      allow create: if isSignedIn()
+          && isPhone(phone)
+          && notBlocked(request.auth.uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.size() == 2
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          // Only the number that is in the profile after this write: one number per account.
+          && getAfter(/databases/$(database)/documents/customers/$(request.auth.uid)).data.phone == phone;
+
+      allow update: if false;
+
+      allow delete: if isAdmin()
+          || (isSignedIn()
+              && resource.data.uid == request.auth.uid
+              && (!existsAfter(/databases/$(database)/documents/customers/$(request.auth.uid))
+                  || getAfter(/databases/$(database)/documents/customers/$(request.auth.uid)).data.phone != phone));
+    }
+
+    match /accounts/{uid} {
+      // The customer may see their own discount, never change it.
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+          && request.resource.data.keys().hasOnly(['discountPercent', 'phoneVerified', 'blocked', 'updatedAt'])
+          && request.resource.data.size() == 4
+          && request.resource.data.discountPercent is int
+          && request.resource.data.discountPercent >= 0 && request.resource.data.discountPercent <= 100
+          && request.resource.data.phoneVerified is bool
+          && request.resource.data.blocked is bool
+          && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /adminNotes/{id} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+          && request.resource.data.keys().hasOnly(['note', 'updatedAt'])
+          && request.resource.data.note is string && request.resource.data.note.size() <= 4000;
+    }
+
+    // One line of an order: its amount in whole rupees, or a number so far below
+    // zero that the order's sum can never come out right when the line is not
+    // valid. One function does both jobs on purpose: rules may evaluate 1000 steps
+    // per request and have no loops, and a cart holds up to 6 lines. Six fields,
+    // and six named ones checked = no other field can be there. The texts are not
+    // capped one by one: Firestore itself refuses a document over 1 MiB, and an
+    // order is read only by its own customer and the admin.
+    function lineOf(it) {
+      return it.size() == 6
+          && it.sku is string && it.slug is string && it.name is string && it.variant is string
+          && it.qty is int && it.qty >= 1 && it.qty <= 999
+          && it.unitPrice is int && it.unitPrice >= 0 && it.unitPrice <= 10000000
+        ? it.qty * it.unitPrice
+        : -1000000000000000;
+    }
+
+    // The sum of all lines, 1 to 6 of them.
+    function subtotalOf(items) {
+      let n = items.size();
+      return lineOf(items[0])
+          + (n > 1 ? lineOf(items[1]) : 0) + (n > 2 ? lineOf(items[2]) : 0) + (n > 3 ? lineOf(items[3]) : 0)
+          + (n > 4 ? lineOf(items[4]) : 0) + (n > 5 ? lineOf(items[5]) : 0);
+    }
+
+    function isValidNewOrder(d, uid) {
+      return d.keys().hasOnly(['uid', 'email', 'name', 'phone', 'address', 'items', 'subtotal',
+                               'discountPercent', 'discount', 'shipping', 'total', 'note',
+                               'status', 'print', 'createdAt', 'updatedAt'])
+          // `print` is the only field that may be missing: a 3D printing job, as text.
+          && (d.size() == 15 ? !('print' in d)
+              : d.size() == 16 && d.print is string && d.print.size() > 0 && d.print.size() <= 30000
+                && d.items.size() == 1 && d.items[0].slug == '3d-printing')
+          && d.uid == uid
+          && d.email == request.auth.token.email
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+          // Always the account's own number, so an order cannot hide behind another one.
+          && d.phone == get(/databases/$(database)/documents/customers/$(uid)).data.phone
+          && isValidAddress(d.address)
+          // Up to 6 different products in one order (a cart). Rules may evaluate
+          // 1000 steps per request and have no loops: 7 was measured to fit, 8 not,
+          // so 6 leaves room. tests/rules proves the fullest order fits. Bigger
+          // orders go through a quotation.
+          && d.items is list && d.items.size() >= 1 && d.items.size() <= 6
+          && d.subtotal >= 0
+          && d.subtotal == subtotalOf(d.items)
+          // The discount comes from the admin's record, not from the browser.
+          && orderAccountOk(d, uid)
+          && d.discount == d.subtotal * d.discountPercent / 100
+          && d.shipping is int && d.shipping >= 0 && d.shipping <= 100000
+          && d.total == d.subtotal - d.discount + d.shipping
+          && d.note is string && d.note.size() <= 1000
+          && d.status == 'placed'
+          && d.createdAt == request.time
+          && d.updatedAt == request.time;
+    }
+
+    match /orders/{orderNo} {
+      // A query must ask for the customer's own orders (where uid == theirs) or it is refused.
+      allow read: if isAdmin() || isOwner(resource.data.uid);
+
+      // `create` fails when the number is taken, so an order number is never reused.
+      allow create: if isSignedIn()
+          && orderNo.matches('^NR-[0-9]{6}-[A-Z0-9]{4}$')
+          && isValidNewOrder(request.resource.data, request.auth.uid);
+
+      // The admin moves an order on: status, payment, courier. Nothing else changes, ever.
+      // Order status and payment status are two things: an order can be confirmed and still unpaid.
+      // `payment` is also where an online payment (Cashfree) will write later, from a server.
+      allow update: if (isAdmin()
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'payment', 'tracking', 'answer', 'updatedAt'])
+              && request.resource.data.status in ['placed', 'confirmed', 'building', 'shipped', 'delivered', 'cancelled', 'returned']
+              && request.resource.data.updatedAt == request.time
+              && (!('payment' in request.resource.data) || (
+                   request.resource.data.payment.keys().hasOnly(['method', 'status', 'ref', 'amount', 'link'])
+                   && request.resource.data.payment.method is string && request.resource.data.payment.method.size() <= 40
+                   && request.resource.data.payment.status in ['waiting', 'paid', 'failed', 'refunded']
+                   && request.resource.data.payment.ref is string && request.resource.data.payment.ref.size() <= 120
+                   && request.resource.data.payment.amount is int && request.resource.data.payment.amount >= 0
+                   // The page where the customer pays (a Cashfree payment link). Only https, so it is safe to open.
+                   && (!('link' in request.resource.data.payment) || request.resource.data.payment.link == ''
+                       || request.resource.data.payment.link.matches('^https://[^ ]{1,290}$'))))
+              && (!('tracking' in request.resource.data) || (
+                   request.resource.data.tracking.keys().hasOnly(['courier', 'number', 'url'])
+                   && request.resource.data.tracking.courier is string && request.resource.data.tracking.courier.size() <= 80
+                   && request.resource.data.tracking.number is string && request.resource.data.tracking.number.size() <= 80
+                   && request.resource.data.tracking.url is string && request.resource.data.tracking.url.size() <= 300))
+              // Our answer to a print order: the corrected total and the reason. What was ordered stays as it was.
+              && (!('answer' in request.resource.data) || (
+                   request.resource.data.answer.keys().hasOnly(['total', 'note'])
+                   && request.resource.data.answer.total is int
+                   && request.resource.data.answer.total >= 0 && request.resource.data.answer.total <= 10000000
+                   && request.resource.data.answer.note is string && request.resource.data.answer.note.size() <= 500)))
+          // The customer may cancel before the admin has confirmed, and also when the
+          // admin changed the price and nothing is paid yet: nobody is held to a new price.
+          || (isOwner(resource.data.uid)
+              && (resource.data.status == 'placed'
+                  || (resource.data.status == 'confirmed' && 'answer' in resource.data
+                      && 'payment' in resource.data && resource.data.payment.status == 'waiting'))
+              && request.resource.data.status == 'cancelled'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+              && request.resource.data.updatedAt == request.time);
+
+      // Orders are records. Nobody deletes them from a browser.
+      allow delete: if false;
+    }
+
+    // Anything not matched above is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
