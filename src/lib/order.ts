@@ -52,7 +52,7 @@ export const whatsappQuotation = (p: CatalogItem, v?: Variant) =>
 
 /* -- Tetro-Wires ------------------------------------------------------------ */
 
-export type WireRequest = { a: string; b: string; pins: number; join: string; cm: number; qty: number; note: string }
+export type WireRequest = { a: string; b: string; pins: number; wire: string; join: string; cm: number; qty: number; note: string }
 
 export const whatsappWire = (w: WireRequest) =>
   wa([
@@ -60,6 +60,7 @@ export const whatsappWire = (w: WireRequest) =>
     `Left plug: ${w.a}`,
     `Right plug: ${w.b}`,
     `Wires in the cable: ${w.pins}`,
+    `Wire: ${w.wire}`,
     `Connection: ${w.join}`,
     `Length: ${w.cm} cm`,
     `Pieces: ${w.qty}`,
@@ -75,5 +76,5 @@ export const whatsappPlugPhoto = wa(['Hi, I need a custom wire but I am not sure
 export const whatsappServoPack = wa(
   servoPack.ready
     ? ['Hi, I want to order:', `${servoPack.name}, ${servoPack.pack.toLowerCase()}${servoPack.priceText && ` (${servoPack.priceText})`}`, '', 'Length (15, 30 or 50 cm): ', 'Packs: ', 'Name: ', 'Pin code: ']
-    : [`Hi, please tell me when the ${servoPack.name} are ready.`, '', 'Length I need: ', 'How many cables: '],
+    : [`Hi, please notify me when the ${servoPack.name} are available.`, '', 'Length I need: ', 'How many cables: '],
 )
