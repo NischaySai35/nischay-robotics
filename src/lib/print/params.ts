@@ -64,8 +64,8 @@ const RAFT = 6
  * The slicer in the browser lays a little less solid fill behind thin walls than the slicer we print with, so its own
  * total is 5 to 20% low. These numbers come from slicing 16 real parts both ways (2027-01-02); on parts left out of
  * the fit the result was within 3.5% for half of them and within 10% for about 8 in 10.
- * Checked again with every nozzle and layer height on 8 parts (120 slices): half within 4%, 87% within 10%. The far
- * ones are supports under round shapes, where the browser lays too much: a ball can weigh double.
+ * Checked again with every nozzle and layer height on 8 parts (120 slices): half within 4%, 87% within 10%.
+ * Parts with many small openings weighed up to double, because the browser supported every one: see overhangs.ts.
  *
  * Thin parts are nearly solid, and a part never weighs much more than a solid one: `cm3` puts that limit. A volume far
  * below the slicer's own number means a file with open or flipped walls, and then the volume says nothing.
