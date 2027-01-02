@@ -19,7 +19,7 @@ After a later change of `Code.gs`: **Deploy**, **Manage deployments**, the penci
 
 ## Go live
 
-1. Set `VITE_PRINT_MAIL_URL` to the URL.
+1. The URL is in `src/lib/print/job.ts` (`VITE_PRINT_MAIL_URL` replaces it in tests). Done on 2027-01-02.
 2. Publish the database rules: `npx firebase deploy --only firestore:rules`.
 3. Set `PRINT_ORDERS_LIVE` in `src/content/switches.ts` to `true`, build and publish.
 4. Place one small test order and look for the mail, also in Spam.

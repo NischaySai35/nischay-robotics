@@ -17,7 +17,7 @@ import { isFirebaseConfigured } from '@/lib/firebase.config'
 import type { Supports } from '@/lib/print/params'
 
 /** The script that mails the files (print-mail/README.md). Public, like the Firebase settings: the script itself checks who calls. */
-export const mailUrl = (import.meta.env.VITE_PRINT_MAIL_URL as string | undefined) ?? ''
+export const mailUrl = (import.meta.env.VITE_PRINT_MAIL_URL as string | undefined) || 'https://script.google.com/macros/s/AKfycbwn2Oqyh_nGdyZWPsv29wcRzfFCTsuWsdse-XYreJV-L26U0VWrKAB1zA5j7kQcKSEL/exec'
 
 /** VITE_PRINT_ORDERS=1 shows it on this computer for testing. */
 export const printOrdersOpen = accountsOpen && isFirebaseConfigured && mailUrl !== '' && (PRINT_ORDERS_LIVE || import.meta.env.VITE_PRINT_ORDERS === '1')

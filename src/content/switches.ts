@@ -26,6 +26,6 @@ export const ORDER_MAIL_LIVE = true
  *
  * `false` = the page orders on WhatsApp, as before.
  * Turn it on only after all of these (steps: print-mail/README.md):
- * the mail script works, VITE_PRINT_MAIL_URL is set, and firestore.rules are deployed.
+ * the mail script works, its address is in lib/print/job.ts, and firestore.rules are deployed.
  */
 export const PRINT_ORDERS_LIVE = false
