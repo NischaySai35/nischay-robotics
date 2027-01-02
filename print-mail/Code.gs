@@ -89,3 +89,9 @@ function allowMail() {
   console.log('Mails left today: ' + MailApp.getRemainingDailyQuota())
   UrlFetchApp.fetch('https://nischayrobotics.in', { muteHttpExceptions: true })
 }
+
+/** Run this by hand in the editor to see that mail arrives: it sends TO one small zip with a text file in it. */
+function testMail() {
+  var zip = Utilities.zip([Utilities.newBlob('Only a test. No order.', 'text/plain', 'test.txt')], 'test.zip')
+  MailApp.sendEmail({ to: TO, subject: 'Test: 3D files by mail', name: 'Nischay Robotics website', body: 'This is a test from the website. There is no order.', attachments: [zip] })
+}
