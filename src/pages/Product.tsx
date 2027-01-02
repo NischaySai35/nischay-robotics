@@ -21,7 +21,8 @@ import { kits } from '@/content/prices'
 import { contact, seo } from '@/content/site'
 import { breadcrumbJsonLd, productJsonLd } from '@/content/structuredData'
 import { useJsonLd, usePageMeta } from '@/lib/head'
-import { emailOrder, whatsappAsk, whatsappOrder } from '@/lib/order'
+import { useOrderButton } from '@/lib/account/orderContext'
+import { emailOrder, whatsappAsk } from '@/lib/order'
 import { scrollToId } from '@/lib/scroll'
 import { REVIEW_LIMITS, submitReview, summarise, useApprovedReviews } from '@/lib/reviews'
 import { useWaitlist } from '@/lib/waitlistContext'
@@ -30,6 +31,7 @@ import { useWaitlist } from '@/lib/waitlistContext'
 
 function BuyActions({ item, variant }: { item: CatalogItem; variant?: Variant }) {
   const join = useWaitlist()
+  const order = useOrderButton(item, variant)
   const c = item.checkout
   const ask = (
     <Button variant="glass" href={whatsappAsk(item)} external className="w-full sm:w-auto">
@@ -63,11 +65,11 @@ function BuyActions({ item, variant }: { item: CatalogItem; variant?: Variant })
         </Button>
       )}
       {c.type === 'whatsapp' && (
-        <Button href={whatsappOrder(item, variant)} external className="w-full sm:w-auto">
-          {item.price === null ? 'Get a quote on WhatsApp' : 'Order on WhatsApp'}
+        <Button {...order.props} className="w-full sm:w-auto">
+          {order.label}
         </Button>
       )}
-      {c.type === 'whatsapp' ? (
+      {c.type === 'whatsapp' && !order.saved ? (
         <Button
           variant="glass"
           href={emailOrder(item, variant)}
