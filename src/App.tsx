@@ -1,5 +1,5 @@
 import { Part, UpdateNotice } from '@/components/ui/Part'
-import { lazy, Suspense, useEffect } from 'react'
+import { Fragment, lazy, Suspense, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Aurora } from '@/components/background/Aurora'
 import { PhotoMosaic } from '@/components/background/PhotoMosaic'
@@ -81,12 +81,31 @@ function NotFound() {
           <p className="text-gold-grad font-display text-5xl font-bold">404</p>
           <h1 className="mt-4 text-2xl">This page changed shape.</h1>
           <p className="text-chalk/55 mt-3 text-sm">It doesn't exist — or it moved when the site got its pages.</p>
-          <Link
-            to="/"
-            className="from-sun via-gold to-ember text-onbrand mt-7 inline-block rounded-full bg-gradient-to-br px-6 py-3 text-sm font-semibold"
-          >
-            Back to home
-          </Link>
+          <div className="mt-7 flex flex-wrap justify-center gap-2.5">
+            <Link to="/shop" className="from-sun via-gold to-ember text-onbrand inline-block rounded-full bg-gradient-to-br px-6 py-3 text-sm font-semibold">
+              Go to the shop
+            </Link>
+            <Link to="/" className="border-chalk/20 hover:border-gold inline-block rounded-full border px-6 py-3 text-sm font-semibold transition-colors">
+              Back to home
+            </Link>
+          </div>
+          <p className="text-chalk/60 mt-6 text-[13px] leading-relaxed">
+            Or try{' '}
+            {[
+              ['/getting-started', 'Getting started'],
+              ['/build', 'Build guides'],
+              ['/faq', 'FAQ'],
+              ['/contact', 'Contact'],
+            ].map(([to, label], i) => (
+              <Fragment key={to}>
+                {i > 0 && ' · '}
+                <Link to={to} className="text-accent font-semibold underline underline-offset-4">
+                  {label}
+                </Link>
+              </Fragment>
+            ))}
+            . The search button at the top looks through every page.
+          </p>
         </div>
       </div>
     </main>

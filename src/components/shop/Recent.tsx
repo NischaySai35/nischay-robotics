@@ -48,10 +48,27 @@ export function RecentlyViewed({ not, className = '' }: { not?: string; classNam
   if (items.length === 0) return null
   return (
     <section className={className} aria-labelledby="seen-title">
-      <h2 id="seen-title" className="flex items-center gap-3 text-xl sm:text-2xl">
-        <span className="bg-gold h-5 w-1 rounded-full" />
-        You looked at
-      </h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="seen-title" className="flex items-center gap-3 text-xl sm:text-2xl">
+          <span className="bg-gold h-5 w-1 rounded-full" />
+          You looked at
+        </h2>
+        <button
+          type="button"
+          onClick={() => {
+            try {
+              window.localStorage.removeItem(KEY)
+            } catch {
+              /* nothing was kept */
+            }
+            setItems([])
+          }}
+          className="text-chalk/60 hover:text-accent min-h-8 text-[13px] font-semibold underline underline-offset-4"
+        >
+          Clear this list
+        </button>
+      </div>
+      <p className="text-chalk/55 mt-1 text-[12px]">Kept only in this browser.</p>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((p) => (
           <li key={p.slug}>

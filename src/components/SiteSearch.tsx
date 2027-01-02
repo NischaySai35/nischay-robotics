@@ -12,7 +12,8 @@ import {
   products,
   videos,
 } from '@/content/site'
-import { availabilityLabel, categories, listed, priceText, productPath } from '@/content/catalog'
+import { availabilityLabel, categories, imageAlt, listed, priceText, productPath } from '@/content/catalog'
+import { thumb } from '@/content/thumbs'
 import { policies } from '@/content/policies'
 import { faq, publishedDocs } from '@/content/docs'
 import { print, printOpen } from '@/content/print'
@@ -32,6 +33,9 @@ type Entry = {
   to?: string
   href?: string
   waitlist?: string
+  /** A product: its picture, and its price and availability under the name. */
+  image?: string
+  detail?: string
 }
 
 /** An entry with its words prepared for matching (see lib/search.ts). */
@@ -64,11 +68,14 @@ function buildIndex(): Indexed[] {
   if (printOpen) out.push({ title: '3D printing service', group: 'Shop', keywords: 'print printer fdm stl step 3mf obj pla tpu filament plastic flexible upload price gram prototype custom part bengaluru', to: print.path })
 
   for (const p of listed) {
+    const cost = priceText(p)
     out.push({
-      title: `${p.name} — ${priceText(p) ?? availabilityLabel[p.availability]}`,
+      title: p.name,
       group: categories[p.category].label,
-      keywords: `buy price cost order shop ${p.brand} ${p.short} ${p.sku}`,
+      keywords: `buy price cost order shop ${p.brand} ${p.short} ${p.sku} ${cost ?? ''}`,
       to: productPath(p),
+      image: p.images[0],
+      detail: [cost, availabilityLabel[p.availability]].filter(Boolean).join(' · '),
     })
   }
   for (const p of products) {
@@ -123,6 +130,8 @@ function buildIndex(): Indexed[] {
 /** Shown before anything is typed — the things most people come for. */
 const QUICK = [
   'Shop',
+  'Tetrobot Kit V1.0 Large',
+  'SO-101 Robot Arm Kit — Leader + Follower',
   'R&D pre-orders',
   'Download the Tetrobot app — free',
   'Join the waitlist',
@@ -143,8 +152,8 @@ function search(index: Indexed[], query: string): Entry[] {
     // First what has the typed words in its own name, then other names and near spellings.
     const title = e.inTitle.text.trim()
     const named = title.startsWith(q) ? 300 : title.includes(q) ? 200 : match(e.inTitle) ? 100 : 0
-    // Same fit: the thing itself before a question about it.
-    const kind = e.group === 'FAQ' || e.group === 'Blog' ? 0 : 5
+    // Same fit: a product first, then the thing itself before a question about it.
+    const kind = e.group === 'FAQ' || e.group === 'Blog' ? 0 : 'detail' in e && e.detail ? 12 : 5
     scored.push({ e, score: named + fits + kind })
   }
   return scored
@@ -241,7 +250,19 @@ export function SiteSearch({ open, onClose }: { open: boolean; onClose: () => vo
                     i === cursor ? 'bg-chalk/[0.07] text-chalk' : 'text-chalk/75'
                   }`}
                 >
-                  <span className="min-w-0 truncate">{e.title}</span>
+                  {e.detail ? (
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span className="bg-ink block h-11 w-11 shrink-0 overflow-hidden rounded-lg">
+                        {e.image && <img src={thumb(e.image, 's')} alt={imageAlt[e.image] ?? ''} width={44} height={44} loading="lazy" className="h-full w-full object-cover" />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold">{e.title}</span>
+                        <span className="text-chalk/60 block truncate text-[12px]">{e.detail}</span>
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="min-w-0 truncate">{e.title}</span>
+                  )}
                   <span className="text-chalk/40 shrink-0 text-[11px]">
                     {e.group}
                     {e.href && !e.href.startsWith('mailto:') ? ' ↗' : ''}
@@ -250,8 +271,14 @@ export function SiteSearch({ open, onClose }: { open: boolean; onClose: () => vo
               </li>
             ))}
             {results.length === 0 && (
-              <li className="text-chalk/50 px-3 py-6 text-center text-sm">
+              <li className="text-chalk/60 px-3 py-6 text-center text-sm leading-relaxed">
                 Nothing matches “{query}”. Try “kit”, “servo”, “3D printing” or “download”.
+                <br />
+                Looking for a part we do not list?{' '}
+                <a href={links.whatsapp} target="_blank" rel="noreferrer noopener" className="text-accent font-semibold underline underline-offset-4">
+                  Ask us on WhatsApp
+                </a>
+                .
               </li>
             )}
           </ul>
