@@ -245,9 +245,9 @@ export function PrintStudio() {
   const waiting = useMemo(() => parts.filter((p) => fits(p.size, BED) && !results.has(keyFor(p))), [parts, results, keyFor])
   const nextPart = waiting[0]
   const nextKey = nextPart ? keyFor(nextPart) : null
-  const nextRef = useRef({ part: nextPart, choiceFor })
+  const nextRef = useRef({ parts, part: nextPart, choiceFor, keyFor })
   useEffect(() => {
-    nextRef.current = { part: nextPart, choiceFor }
+    nextRef.current = { parts, part: nextPart, choiceFor, keyFor }
   })
 
   useEffect(() => {
@@ -255,8 +255,16 @@ export function PrintStudio() {
     const { part, choiceFor: choose } = nextRef.current
     if (!part) return
     const stop = new AbortController()
-    // Old results stay, so going back to an earlier choice is instant, but not without end: a phone has little memory.
-    const save = (r: Result) => setResults((all) => new Map([...all].slice(-20)).set(nextKey, r))
+    // Results of the parts on the page always stay. Older ones stay too, so going back to an earlier choice is instant,
+    // but only a few: a phone has little memory.
+    const save = (r: Result) => {
+      const { parts: now, keyFor: key } = nextRef.current
+      const used = new Set(now.map(key))
+      setResults((all) => {
+        const old = [...all].filter(([k]) => !used.has(k)).slice(-15)
+        return new Map([...old, ...[...all].filter(([k]) => used.has(k))]).set(nextKey, r)
+      })
+    }
     // A short wait, so tapping through the choices does not start a slice each time.
     const t = setTimeout(async () => {
       setWorking({ id: part.id, share: 0 })
