@@ -380,3 +380,371 @@ export const gettingStartedSections: readonly DocSection[] = [
     ],
   },
 ]
+
+/* ============================================================================
+   ROS 2, SO-101 and the blog posts.
+
+   ROS 2 facts: docs/ros2_quickstart.md of the robot software (1 January 2027).
+   The package was run against a pretend robot only. Say so, every time.
+   SO-101 facts: the official LeRobot pages, read on 2 January 2027:
+     huggingface.co/docs/lerobot/so101, /installation, /il_robots
+   Their commands change between LeRobot versions: read those pages again
+   before this goes live, and after every big LeRobot release.
+   ========================================================================= */
+
+const LEROBOT = 'https://huggingface.co/docs/lerobot'
+
+/** How people get the ROS 2 package. One place, so it is one line to change when Nischay decides. */
+const ROS_GET = `The package is not a public download yet. Write to ${contact.email} and tell us what you want to do with it, and we send it to you.`
+
+export const ros2Sections: readonly DocSection[] = [
+  {
+    id: 'what',
+    label: 'What it is',
+    blocks: [
+      { p: '`tetrobot_ros2` is a ROS 2 package for TETROBOT. A bridge talks to the Master Box over USB or over the robot’s own Wi-Fi and turns it into normal ROS topics. The robot model is built from the shape you joined, so it changes when you rebuild the robot.' },
+      {
+        ul: [
+          '**Joint states and commands** for every module, through `ros2_control` and a joint trajectory controller.',
+          '**A robot model (URDF) made from the live shape**, shown in RViz. It can also write a MoveIt SRDF.',
+          '**Driving:** `/cmd_vel` in, `/odom` out, for the wheel layouts the robot really has.',
+          '**Camera, IMU, battery and diagnostics** as topics.',
+          '**E-stop** as a topic, and a guard that refuses a command that would push one part of the robot into another.',
+          '**A pretend robot and Gazebo**, so you can try everything without hardware.',
+        ],
+      },
+      { p: 'The Tetrobot app is not needed for ROS. Both can be connected at the same time, but only one of them moves the robot.' },
+    ],
+  },
+  {
+    id: 'status',
+    label: 'Honest status',
+    blocks: [
+      { p: '**Today the package is tested with a pretend robot and in Gazebo, not yet on a real TETROBOT.** Every test passes there. The first runs on real hardware are the next step, and we will update this page when they are done. Until then, treat it as early software: start slowly and keep a hand at the emergency stop.' },
+      {
+        ul: [
+          'The self-hit guard knows only the robot’s own parts. It does not know the floor, the table, people or cables.',
+          'ROS has no guard against tipping over. The app has one.',
+          'A ready-made MoveIt launch is not included. You get the URDF and SRDF for your shape.',
+          'Nav2 and SLAM need a laser or depth sensor on top. `/odom` is counted from the wheels, so it drifts.',
+          'A closed ring of modules is shown, but its joints are not moved.',
+          'Gazebo was tried on ROS 2 Lyrical. On Jazzy it is written to work but not tested.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'need',
+    label: 'What you need',
+    blocks: [
+      {
+        facts: [
+          ['ROS 2 Jazzy', 'Ubuntu 24.04. Supported: installed on an empty Ubuntu and built without warnings'],
+          ['ROS 2 Lyrical', 'Ubuntu 26.04. Supported: all tests pass, also on Windows 11 with WSL2'],
+          ['Kilted, Rolling', 'Should work, not tested'],
+          ['Humble and older', 'Not supported. The build stops and says so'],
+          ['Disk', 'About 4 GB for ROS 2 itself'],
+          ['Robot', 'Not needed to try it'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'get',
+    label: 'Get the package',
+    blocks: [
+      { p: ROS_GET },
+      { p: 'You get one archive with three folders: `ros2/`, `models/` and `registry/`. Keep them side by side. The files are open design files for learning and your own projects. Business use or selling needs our written permission.' },
+    ],
+  },
+  {
+    id: 'install',
+    label: 'Install and build',
+    blocks: [
+      { p: 'First add the ROS 2 package source to Ubuntu, once: the steps “Set locale” and “Setup sources” in the [official ROS 2 install guide](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html). Then, for Jazzy:' },
+      {
+        code: `sudo apt install ros-jazzy-desktop ros-jazzy-ros2-control ros-jazzy-ros2-controllers ros-dev-tools \\
+                 python3-serial python3-websocket python3-numpy
+source /opt/ros/jazzy/setup.bash
+cd tetrobot            # the folder you unpacked, with ros2/ and models/ in it
+colcon build --base-paths ros2 --symlink-install
+source install/setup.bash`,
+      },
+      { p: 'On Lyrical, write `lyrical` in place of `jazzy`. Run the two `source` lines in every new terminal.' },
+    ],
+  },
+  {
+    id: 'try',
+    label: 'Try it without a robot',
+    blocks: [
+      { p: 'This starts a pretend Master Box that speaks the real robot’s language, the bridge, the controllers and RViz, with three modules in a row:' },
+      { code: 'ros2 launch tetrobot_ros2 control.launch.py fake_hub:=true topology:=snake3' },
+      { p: 'In a second terminal, bend every module to 30 degrees in two seconds. It answers “done”, or says why not:' },
+      { code: 'python3 ros2/tetrobot_ros2/examples/send_pose.py --target controller' },
+      { p: `The kit robot, a rover with an arm, is \`topology:=rover_arm\`. Drive it with \`/cmd_vel\`:` },
+      { code: 'ros2 launch tetrobot_ros2 control.launch.py fake_hub:=true topology:=rover_arm\nros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.1}, angular: {z: 0.3}}"' },
+      { p: 'Other example shapes: `quad`, `branched` and `plus_mecanum` (four mecanum wheels on the Master Box). No screen? Add `rviz:=false`.' },
+    ],
+  },
+  {
+    id: 'gazebo',
+    label: 'Gazebo',
+    blocks: [
+      { p: 'The same robot with physics: weight, balance, wheel grip and motors with their real torque and speed limits. Gazebo sits where the pretend robot sat, so the topics are the same ones.' },
+      { code: 'sudo apt install ros-jazzy-ros-gz        # once\nros2 launch tetrobot_ros2 gazebo.launch.py topology:=rover_arm' },
+      { p: 'Not simulated: plugging parts in and out while it runs, battery and temperature, and the camera picture. The simulation has not been compared with a real robot yet.' },
+    ],
+  },
+  {
+    id: 'real',
+    label: 'With a real robot',
+    blocks: [
+      { p: '**Not tried on a real TETROBOT yet.** These are the commands as they are written and tested against the pretend robot. If you try them on your robot: joints clear, a hand at the emergency stop, and look first, move later.' },
+      { p: 'Connect by USB (the Master Box shows up as `/dev/ttyACM0`; run `sudo usermod -aG dialout $USER` once and log in again), or join the robot’s own Wi-Fi and use `ws://192.168.4.1/ws`.' },
+      { p: 'Only look. The app keeps control:' },
+      { code: 'ros2 launch tetrobot_ros2 view.launch.py hub_url:=serial:///dev/ttyACM0 take_control:=false' },
+      { p: 'Control through ros2_control:' },
+      { code: 'ros2 launch tetrobot_ros2 control.launch.py hub_url:=serial:///dev/ttyACM0' },
+      { p: 'Emergency stop from ROS (`false` releases it):' },
+      { code: 'ros2 topic pub --once /tetrobot/estop std_msgs/msg/Bool "{data: true}"' },
+      { p: 'When ROS takes control, the app becomes view-only until you tap **Take control** there.' },
+    ],
+  },
+  {
+    id: 'topics',
+    label: 'Topics and names',
+    blocks: [
+      {
+        facts: [
+          ['/joint_states', 'Every joint, in radians. 0 is the straight pose'],
+          ['/joint_trajectory_controller/follow_joint_trajectory', 'Action. “Succeeded” only when every joint is within 0.1 rad of the goal'],
+          ['/tetrobot/joint_command', 'Streamed targets (sensor_msgs/JointState)'],
+          ['/cmd_vel, /odom', 'Drive and wheel odometry'],
+          ['/tetrobot/drive', 'Which drive the robot has and which moves it offers'],
+          ['/tetrobot/estop', 'std_msgs/Bool'],
+          ['/tetrobot/grippers', 'Gap, load and state of each gripper'],
+          ['/imu/data, /battery_state, /diagnostics', 'Sensors and health'],
+          ['Joint names', 'm<id>_bend and m<id>_twist. The id belongs to the module, so names stay the same when you rebuild'],
+          ['Limits', 'Bend ±90°, twist ±180°'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'problems',
+    label: 'When it does not start',
+    blocks: [
+      { p: 'The launch files check your setup first and explain a problem in plain words, with the fix.' },
+      {
+        qa: [
+          { q: 'Unable to locate package ros-jazzy-…', a: 'The ROS 2 package source is missing. Do the “Setup sources” step of the official install guide first.' },
+          { q: 'ROS 2 is not sourced', a: 'Run `source /opt/ros/jazzy/setup.bash` and `source install/setup.bash` in every new terminal.' },
+          { q: 'Missing Python modules or ROS 2 packages', a: 'Run the `sudo apt install …` line the message prints.' },
+          { q: '/dev/ttyACM0 does not exist', a: 'Plug the Master Box in by USB and switch it on. On WSL2, attach it with `usbipd attach --wsl --busid <id>` from Windows.' },
+          { q: 'No permission to open /dev/ttyACM0', a: 'Run `sudo usermod -aG dialout $USER`, then log out and in once.' },
+          { q: 'Cannot reach the hub', a: 'Join the robot’s own Wi-Fi, or connect by USB.' },
+          { q: 'Protocol mismatch', a: 'The robot program and the package are of different ages. Update the older one.' },
+        ],
+      },
+      { p: `Stuck, or found a fault? Write to ${contact.email}. Reports from people who use ROS every day help us most.` },
+    ],
+  },
+]
+
+/* -- SO-101 setup -------------------------------------------------------------- */
+
+export const so101Sections: readonly DocSection[] = [
+  {
+    id: 'what',
+    label: 'Before you start',
+    blocks: [
+      { p: `This is the short way from the box to the follower arm copying the leader arm, with [Hugging Face LeRobot](${LEROBOT}/so101). The commands are LeRobot’s own. LeRobot changes often, so when a command here and the [official SO-101 page](${LEROBOT}/so101) differ, the official page is right.` },
+      {
+        ul: [
+          '**Assembled arms from us:** the arms are built and every motor has its number. Go to step 1, skip step 3.',
+          '**DIY kit:** build the arms with the [official assembly steps](' + LEROBOT + '/so101) first. They have a short video for each joint. Do step 3 **before** you put the motors into the arm.',
+          '**You need:** a computer with Python 3.12 or newer, and a free USB port for each arm.',
+        ],
+      },
+      { p: '**Power:** each arm has its own power supply. Use only the one that came with that arm, and never swap them between a 7.4 V arm and a 12 V arm. The wrong voltage can destroy the motors.' },
+    ],
+  },
+  {
+    id: 'install',
+    label: '1. Install LeRobot',
+    blocks: [
+      { p: `Make a Python 3.12 environment, then install LeRobot with the Feetech motor support. The [installation page](${LEROBOT}/installation) has the details for conda, uv and ffmpeg.` },
+      { code: `conda create -y -n lerobot python=3.12\nconda activate lerobot\npip install 'lerobot[feetech]'\npip install 'lerobot[core_scripts]'` },
+    ],
+  },
+  {
+    id: 'ports',
+    label: '2. Find the USB port of each arm',
+    blocks: [
+      { p: 'Plug in one arm by USB and power, then run this and unplug the USB cable when it asks. It prints the port of that arm. Do it once for each arm and write the two ports down. The commands below use `/dev/ttyACM0` for the follower and `/dev/ttyACM1` for the leader: put your own ports there.' },
+      { code: 'lerobot-find-port' },
+      { p: 'On Linux, give yourself access to the ports once:' },
+      { code: 'sudo chmod 666 /dev/ttyACM0\nsudo chmod 666 /dev/ttyACM1' },
+    ],
+  },
+  {
+    id: 'motors',
+    label: '3. Give the motors their numbers (DIY kit only)',
+    blocks: [
+      { p: 'Every motor on the bus needs its own number, from 1 (shoulder pan) to 6 (gripper). The script asks for one motor at a time: connect **only that motor** to the driver board and press Enter. It starts with the gripper.' },
+      { code: `lerobot-setup-motors \\\n    --robot.type=so101_follower \\\n    --robot.port=/dev/ttyACM0    # the follower port from step 2` },
+      { code: `lerobot-setup-motors \\\n    --teleop.type=so101_leader \\\n    --teleop.port=/dev/ttyACM1    # the leader port from step 2` },
+      { p: 'The leader arm uses three different gearings, so its motors are not interchangeable. Sort them first:' },
+      {
+        facts: [
+          ['1 Shoulder pan', '1/191'],
+          ['2 Shoulder lift', '1/345'],
+          ['3 Elbow flex', '1/191'],
+          ['4 Wrist flex', '1/147'],
+          ['5 Wrist roll', '1/147'],
+          ['6 Gripper', '1/147'],
+        ],
+      },
+      { p: 'The follower arm uses six motors with 1/345 gearing. Check the power cable before every Enter: it can slip out while you handle the board.' },
+    ],
+  },
+  {
+    id: 'calibrate',
+    label: '4. Calibrate',
+    blocks: [
+      { p: 'LeRobot keeps the calibration on **your computer**, so do this once on the computer you will use. Give each arm a name and use the same name every time.' },
+      { code: `lerobot-calibrate \\\n    --robot.type=so101_follower \\\n    --robot.port=/dev/ttyACM0 \\\n    --robot.id=my_follower_arm` },
+      { code: `lerobot-calibrate \\\n    --teleop.type=so101_leader \\\n    --teleop.port=/dev/ttyACM1 \\\n    --teleop.id=my_leader_arm` },
+      {
+        steps: [
+          { title: 'Middle first', body: 'Move the arm so that every joint is in the middle of its range, then press Enter.' },
+          { title: 'Then the full range', body: 'Move each joint slowly through its whole range, one after the other, then press Enter.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'teleoperate',
+    label: '5. First run: the follower copies the leader',
+    blocks: [
+      { p: 'Clear the space around the follower arm. Then:' },
+      { code: `lerobot-teleoperate \\\n    --robot.type=so101_follower \\\n    --robot.port=/dev/ttyACM0 \\\n    --robot.id=my_follower_arm \\\n    --teleop.type=so101_leader \\\n    --teleop.port=/dev/ttyACM1 \\\n    --teleop.id=my_leader_arm` },
+      { p: 'Move the leader arm by its handle. The follower copies it. Ctrl+C stops it.' },
+    ],
+  },
+  {
+    id: 'next',
+    label: 'What next',
+    blocks: [
+      { p: `Add cameras, record a dataset, train a policy and let the follower run it by itself: all of that is in LeRobot’s [imitation learning guide](${LEROBOT}/il_robots). Training needs a computer with a good graphics card, or a cloud one.` },
+      { p: `A motor that does not answer, or an arm that moves the wrong way after calibration? Write to ${contact.support} with the command you ran and what it printed.` },
+    ],
+  },
+]
+
+/* -- Blog posts ----------------------------------------------------------------- */
+
+export const st3215PostSections: readonly DocSection[] = [
+  {
+    id: 'what',
+    label: 'What kind of servo it is',
+    blocks: [
+      { p: 'The ST3215 is a serial bus servo. A hobby servo gets one signal wire and only listens. A bus servo talks: many servos share one cable, each has its own number (ID), and each reports its position, speed, load, voltage and temperature.' },
+      { p: 'Feetech makes it as the STS3215, and Waveshare sells the same hardware as the ST3215. It is the servo in the SO-100 and SO-101 arms, and every TETROBOT module has two of them.' },
+    ],
+  },
+  {
+    id: 'need',
+    label: 'What you need',
+    blocks: [
+      {
+        ul: [
+          '**The servo**, with its 3-pin bus cable.',
+          '**A bus servo driver board** between your computer’s USB port and the servo.',
+          '**A power supply of the servo’s voltage.** ST3215 servos come in 7.4 V and 12 V versions. Read the label on yours. A 12 V supply on a 7.4 V servo can destroy it.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'rules',
+    label: 'Five rules that save servos',
+    blocks: [
+      {
+        steps: [
+          { title: 'Give every servo its own ID before you chain them', body: 'Two servos with the same ID on one cable answer at the same time and neither is understood. Connect one servo alone, set its ID, write the number on it, then take the next.' },
+          { title: 'Plug and unplug with the power off', body: 'The bus cable carries power and signal together.' },
+          { title: 'Power from the supply, not from USB', body: 'The USB port only carries data to the driver board. The motors need their own supply.' },
+          { title: 'Do not turn the horn by force when it is powered', body: 'Switch the torque off first. Then the shaft turns freely and still reports its position.' },
+          { title: 'Watch the temperature and the load', body: 'The servo reports both. A servo that holds a heavy load for a long time gets hot. Read the values before something smells.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ids',
+    label: 'Setting IDs the easy way',
+    blocks: [
+      { p: `If your servos go into an SO-101 arm, LeRobot sets the IDs for you, one servo at a time. The [SO-101 setup guide](/so101-setup#motors) has the two commands.` },
+      { p: 'For your own robot, the driver board’s maker gives a setup program for the computer. The steps are the same: one servo alone on the bus, read it, give it a new ID, save.' },
+    ],
+  },
+  {
+    id: 'buy',
+    label: 'Where to get them',
+    blocks: [{ p: 'We stock the [ST3215](/shop/feetech-st3215-servo-12v-30kg) in Bengaluru and ship all over India. Every servo is checked before it ships.' }],
+  },
+]
+
+export const so101IndiaPostSections: readonly DocSection[] = [
+  {
+    id: 'what',
+    label: 'What SO-101 is',
+    blocks: [
+      { p: 'SO-101 is an open-source robot arm design by TheRobotStudio and Hugging Face. It comes as a pair. You move the **leader** arm by hand, and the **follower** arm copies it. With [LeRobot](https://huggingface.co/docs/lerobot/so101) you record what you showed the arm, train a policy on it, and the follower then does the task by itself.' },
+    ],
+  },
+  {
+    id: 'choose',
+    label: 'Which one to buy',
+    blocks: [
+      {
+        qa: [
+          { q: 'I want to start with LeRobot this week', a: 'Take the [assembled leader + follower pair](/shop/so101-leader-follower-kit). It arrives built and tested, so you start with the software, not with a screwdriver.' },
+          { q: 'I want to learn how the arm is built', a: 'Take the [DIY kit for both arms](/shop/so101-diy-kit-leader-follower). All parts are in it and you follow the official assembly steps.' },
+          { q: 'I already have a leader arm, or I only want to run code', a: 'The [follower arm alone](/shop/so101-follower-arm) is enough. You drive it from Python or from a trained policy.' },
+          { q: 'I have servos and a 3D printer', a: 'Print it yourself from the open files, or take our [printed parts](/shop) and add [ST3215 servos](/shop/feetech-st3215-servo-12v-30kg).' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'voltage',
+    label: '7.4 V or 12 V',
+    blocks: [
+      { p: 'Each arm comes with 7.4 V or 12 V servos. The 12 V follower is stronger and costs more. The 7.4 V version is enough to learn teleoperation and to train your first policies. Whichever you take, use only the power supply that comes with that arm.' },
+    ],
+  },
+  {
+    id: 'else',
+    label: 'What else you need',
+    blocks: [
+      {
+        ul: [
+          '**A computer** with Python 3.12 or newer and two free USB ports.',
+          '**One or two USB cameras**, if you want to record data for training. Teleoperation works without.',
+          '**A graphics card or a cloud computer** for training. Teleoperation and recording do not need one.',
+          '**A table edge** to clamp the arms to.',
+        ],
+      },
+      { p: 'Then follow our [SO-101 setup guide](/so101-setup): install, find the ports, calibrate, first run.' },
+    ],
+  },
+  {
+    id: 'india',
+    label: 'Buying in India',
+    blocks: [
+      { p: `We build and test SO-101 arms in Bengaluru and ship all over India, with prices in rupees that include all taxes. SO-101 items are on backorder: delivered within ${store.shipping.backorder.days} days. See all of them in the [shop](/shop).` },
+    ],
+  },
+]

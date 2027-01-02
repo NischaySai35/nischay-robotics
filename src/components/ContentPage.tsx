@@ -24,7 +24,7 @@ import { LIMITS, submitWaitlist } from '@/lib/waitlist'
 
 export function Rich({ text }: { text: string }) {
   const parts: ReactNode[] = []
-  const re = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g
+  const re = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`/g
   let last = 0
   let m: RegExpExecArray | null
   while ((m = re.exec(text))) {
@@ -41,6 +41,12 @@ export function Rich({ text }: { text: string }) {
             {m[1]}
           </a>
         ),
+      )
+    } else if (m[4]) {
+      parts.push(
+        <code key={m.index} className="bg-chalk/8 text-chalk/85 rounded px-1.5 py-0.5 font-mono text-[0.88em] break-words">
+          {m[4]}
+        </code>,
       )
     } else {
       parts.push(
@@ -87,6 +93,12 @@ function BlockView({ block }: { block: Block }) {
       <p className={prose}>
         <Rich text={block.p} />
       </p>
+    )
+  if ('code' in block)
+    return (
+      <pre className="glass max-w-3xl overflow-x-auto p-4 text-[13px] leading-relaxed" tabIndex={0}>
+        <code className="text-chalk/85 relative z-10 font-mono whitespace-pre">{block.code}</code>
+      </pre>
     )
   if ('ul' in block)
     return (
@@ -346,7 +358,7 @@ export function CtaBand() {
 
 /* -- The page ---------------------------------------------------------------- */
 
-const ORDER = ['/tetrobot', '/how-it-works', '/getting-started', '/build', '/use-cases', '/faq', '/about', '/blog', '/contact']
+const ORDER = ['/tetrobot', '/how-it-works', '/getting-started', '/build', '/ros2', '/so101-setup', '/use-cases', '/faq', '/about', '/blog', '/contact']
 
 function pagerFor(d: Doc) {
   // Guides and posts page within their parent's children; top pages in ORDER.

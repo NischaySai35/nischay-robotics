@@ -28,7 +28,7 @@ import { canDrive, countText, kitContentsText, kitList, kits, partIds, parts, ru
 import type { Kit } from './prices.ts'
 import { renderSrc } from './renders.ts'
 import { ROVER_PATH, ROVER_PATH_OLD, guidesOn } from './drafts.ts'
-import { buildGuides, gettingStartedSections } from './guides.ts'
+import { buildGuides, gettingStartedSections, ros2Sections, so101IndiaPostSections, so101Sections, st3215PostSections } from './guides.ts'
 import type { BuildGuide } from './guides.ts'
 import { contact, kitVideo, links, videos } from './site.ts'
 
@@ -99,6 +99,8 @@ export type Block =
   | { p: string }
   | { ul: readonly string[] }
   | { steps: readonly { title: string; body: string }[] }
+  /** Commands to copy, shown in a fixed-width box. */
+  | { code: string }
   | { cards: readonly { title: string; body: string; to?: string; src?: string; alt?: string }[] }
   | { image: { src: string; alt: string; caption?: string } }
   | { video: { id: string; title: string; caption: string } }
@@ -526,6 +528,23 @@ export const docs: readonly Doc[] = [
           },
         ],
       },
+      ...(guidesOn
+        ? [
+          {
+            id: 'more',
+            label: 'More guides',
+            blocks: [
+              {
+                cards: [
+                  { title: 'Getting started', body: 'Charge, connect, first move, and fixes for common problems.', to: '/getting-started' },
+                  { title: 'TETROBOT with ROS 2', body: 'The ROS 2 package: install it and try it without a robot.', to: '/ros2' },
+                  { title: 'SO-101 setup guide', body: 'LeRobot install, calibration and the first run of an SO-101 arm.', to: '/so101-setup' },
+                ],
+              },
+            ],
+          },
+          ]
+        : []),
       {
         id: 'setup',
         label: 'Before every build',
@@ -616,6 +635,40 @@ export const docs: readonly Doc[] = [
     image: IMG.kit.src,
     imageAlt: IMG.kit.alt,
     sections: gettingStartedSections,
+  },
+
+  /* ------------------------------------------------------------------ ROS 2 */
+  {
+    path: '/ros2',
+    label: 'ROS 2',
+    kicker: 'For developers',
+    kind: 'page',
+    draft: !guidesOn,
+    title: 'TETROBOT and ROS 2 — Package, Install, First Command',
+    description:
+      'The tetrobot_ros2 package: ros2_control, a robot model built from the shape you joined, cmd_vel, Gazebo and a pretend robot. Install steps and honest status.',
+    h1: 'TETROBOT with ROS 2',
+    lead: 'A ROS 2 package for a robot whose shape is not fixed: the model, the joints and the drive follow the parts you joined. Try it today without any hardware.',
+    image: IMG.rover.src,
+    imageAlt: IMG.rover.alt,
+    sections: ros2Sections,
+  },
+
+  /* ------------------------------------------------------------ SO-101 setup */
+  {
+    path: '/so101-setup',
+    label: 'SO-101 setup guide',
+    kicker: 'Setup guide',
+    kind: 'howto',
+    draft: !guidesOn,
+    title: 'SO-101 Setup Guide — LeRobot Install, Calibrate, First Run',
+    description:
+      'Set up an SO-101 leader and follower arm with Hugging Face LeRobot: install, find the USB ports, set motor IDs, calibrate and teleoperate. With the exact commands.',
+    h1: 'SO-101 setup guide',
+    lead: 'From the box to the follower arm copying the leader arm, with LeRobot. For assembled arms and DIY kits.',
+    image: '/products/so101/SO101_Follower.webp',
+    imageAlt: imageAlt['/products/so101/SO101_Follower.webp'] ?? 'SO-101 follower arm',
+    sections: so101Sections,
   },
 
   /* ------------------------------------------------------------- use cases */
@@ -858,6 +911,41 @@ export const docs: readonly Doc[] = [
     ],
   },
 
+  {
+    path: '/blog/st3215-servo-setup',
+    label: 'ST3215 servo setup: what to know before you power it',
+    kicker: 'Blog',
+    kind: 'article',
+    date: '2027-01-02',
+    draft: !guidesOn,
+    parent: { label: 'Blog', path: '/blog' },
+    title: 'ST3215 Servo Setup — IDs, Power and Five Rules',
+    description:
+      'How to set up an ST3215 (Feetech STS3215) serial bus servo: what you need, 7.4 V or 12 V, setting IDs one by one, and five rules that save servos.',
+    h1: 'ST3215 servo setup: what to know before you power it',
+    lead: 'The ST3215 is the servo inside SO-101 arms and TETROBOT modules. Here is what to know before you power the first one.',
+    image: '/products/st3215/st3215-front.jpg',
+    imageAlt: imageAlt['/products/st3215/st3215-front.jpg'],
+    sections: st3215PostSections,
+  },
+  {
+    path: '/blog/so101-in-india-what-to-buy',
+    label: 'SO-101 in India: what to buy',
+    kicker: 'Blog',
+    kind: 'article',
+    date: '2027-01-02',
+    draft: !guidesOn,
+    parent: { label: 'Blog', path: '/blog' },
+    title: 'SO-101 Robot Arm in India — What to Buy',
+    description:
+      'Buying an SO-101 LeRobot arm in India: assembled or DIY, leader and follower or follower only, 7.4 V or 12 V, and what else you need to start.',
+    h1: 'SO-101 in India: what to buy',
+    lead: 'Assembled or DIY, one arm or two, 7.4 V or 12 V: a short guide to choosing an SO-101 arm and what else you need.',
+    image: '/products/so101/SO101_Follower.webp',
+    imageAlt: imageAlt['/products/so101/SO101_Follower.webp'] ?? 'SO-101 follower arm',
+    sections: so101IndiaPostSections,
+  },
+
   /* --------------------------------------------------------------- contact */
   {
     path: '/contact',
@@ -909,6 +997,7 @@ export function plain(s: string, siteUrl: string) {
       `${text} (${href.startsWith('/') ? siteUrl + href : href})`,
     )
     .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
 }
 
 export function docToText(d: Doc, siteUrl: string): string {
@@ -917,6 +1006,7 @@ export function docToText(d: Doc, siteUrl: string): string {
     const lines: string[] = []
     for (const b of s.blocks) {
       if ('p' in b) lines.push(plain(b.p, siteUrl))
+      else if ('code' in b) lines.push(b.code)
       else if ('ul' in b) lines.push(b.ul.map((x) => `- ${plain(x, siteUrl)}`).join('\n'))
       else if ('steps' in b) lines.push(b.steps.map((x, i) => `${i + 1}. ${x.title}: ${plain(x.body, siteUrl)}`).join('\n'))
       else if ('cards' in b) lines.push(b.cards.map((x) => `- ${x.title}: ${plain(x.body, siteUrl)}`).join('\n'))

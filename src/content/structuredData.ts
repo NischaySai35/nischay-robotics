@@ -180,7 +180,7 @@ export function breadcrumbJsonLd(siteUrl: string, trail: readonly { name: string
 
 
 /** Inline markup off: [text](/x) → text, **x** → x. */
-const bare = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1')
+const bare = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1')
 
 const founderId = (siteUrl: string) => `${siteUrl}/about#founder`
 
