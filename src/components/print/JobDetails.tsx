@@ -5,21 +5,21 @@ import { inr } from '@/content/catalog'
 import type { Order } from '@/lib/account/types'
 import { saveFile } from '@/lib/account/sheet'
 import { message } from '@/lib/account/ui'
-import { colourName, jobChoices, jobFilePath, jobGrams, jobPieces } from '@/lib/print/job'
+import { colourName, jobChoices, jobGrams, jobPieces } from '@/lib/print/job'
 import type { PrintJob } from '@/lib/print/job'
 
 const size = (s: readonly number[]) => `${s.map((n) => n.toFixed(1).replace(/\.0$/, '')).join(' × ')} mm`
 const mb = (bytes: number) => (bytes < 1e5 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1e6).toFixed(1)} MB`)
 
-/** One file of an order, with a button that fetches it. Storage lets only its owner and the admin do that. */
-function FileRow({ order, job, i }: { order: Order; job: PrintJob; i: number }) {
+/** One file of an order, with a button that fetches it. Only the admin may do that: every download uses up the free monthly amount. */
+function FileRow({ order, job, i, admin }: { order: Order; job: PrintJob; i: number; admin: boolean }) {
   const [state, setState] = useState<string | null>(null)
   const f = job.files[i]
   const fetchIt = async () => {
     setState('Loading…')
     try {
       const { getFile } = await import('@/lib/print/files')
-      const blob = await getFile(jobFilePath(order.uid, order.orderNo, i, f.name))
+      const blob = await getFile(order.uid, order.orderNo, i)
       if (!blob) return setState('Deleted')
       saveFile(f.name.replace(/[\\/:*?"<>|]/g, '_'), blob)
       setState(null)
@@ -28,11 +28,11 @@ function FileRow({ order, job, i }: { order: Order; job: PrintJob; i: number }) 
     }
   }
   return (
-    <li className="flex items-center justify-between gap-3 text-[13px]">
+    <li className="flex min-h-7 items-center justify-between gap-3 text-[13px]">
       <span className="min-w-0 truncate">
         {f.name} <span className="text-chalk/45">{mb(f.bytes)}</span>
       </span>
-      {state ? (
+      {!admin ? null : state ? (
         <span className="text-chalk/60 shrink-0">{state}</span>
       ) : (
         <button type="button" onClick={fetchIt} className="text-accent min-h-9 shrink-0 font-semibold">
@@ -43,7 +43,7 @@ function FileRow({ order, job, i }: { order: Order; job: PrintJob; i: number }) 
   )
 }
 
-export function JobDetails({ order, job }: { order: Order; job: PrintJob }) {
+export function JobDetails({ order, job, admin = false }: { order: Order; job: PrintJob; admin?: boolean }) {
   const n = jobPieces(job)
   return (
     <details className="group mt-3">
@@ -70,7 +70,7 @@ export function JobDetails({ order, job }: { order: Order; job: PrintJob }) {
         </ul>
         <ul className="border-chalk/10 border-t pt-2">
           {job.files.map((_, i) => (
-            <FileRow key={i} order={order} job={job} i={i} />
+            <FileRow key={i} order={order} job={job} i={i} admin={admin} />
           ))}
         </ul>
       </div>

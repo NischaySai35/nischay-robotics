@@ -19,11 +19,13 @@ import type { Supports } from '@/lib/print/params'
 /** VITE_PRINT_ORDERS=1 shows it on this computer for testing. */
 export const printOrdersOpen = accountsOpen && isFirebaseConfigured && (PRINT_ORDERS_LIVE || import.meta.env.VITE_PRINT_ORDERS === '1')
 
-/** Same numbers in firestore.rules (text) and storage.rules (files; the size of one file is PRINT_LIMITS.fileMb). */
+/** Same numbers in firestore.rules. How big the files may be: lib/print/pack.ts. */
 export const JOB_LIMITS = { files: 10, text: 30_000 } as const
 
-/** Files are deleted this many days after upload, by the bucket itself (storage/lifecycle.json). */
-export const FILE_DAYS = 90
+/** Files are deleted this many days after the order is delivered or cancelled (tidyFiles in lib/print/files.ts). */
+export const FILE_DAYS = 14
+/** And after this many days when the order was never placed. */
+export const LOST_DAYS = 2
 
 export type JobFile = { name: string; bytes: number }
 export type JobPart = {
@@ -136,7 +138,3 @@ export function jobItem(j: PrintJob): OrderItem {
   const m = materials.find((x) => x.id === j.material)!
   return { sku: `PRINT-${m.id.toUpperCase()}`, slug: SLUG, name: print.name, variant: `${m.label}, ${n} ${n === 1 ? 'piece' : 'pieces'}, ${jobGrams(j).toFixed(1)} g`, qty: 1, unitPrice: jobPrice(j) }
 }
-
-/** Where file number `i` lies. The name the customer gave stays in the order, never in the path. */
-export const jobFilePath = (uid: string, orderNo: string, i: number, name: string) =>
-  `prints/${uid}/${orderNo}/${i}.${name.slice(name.lastIndexOf('.') + 1).toLowerCase()}`

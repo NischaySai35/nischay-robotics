@@ -10,7 +10,8 @@ import { mailNews, newsMailto, newsOf } from '@/lib/account/mail'
 import { ordersSheet, saveFile } from '@/lib/account/sheet'
 import { accountStore, field, message } from '@/lib/account/ui'
 import { JobDetails } from '@/components/print/JobDetails'
-import { isPrintItem, readJob, statusText } from '@/lib/print/job'
+import { FILE_DAYS, isPrintItem, printOrdersOpen, readJob, statusText } from '@/lib/print/job'
+import { SPACE, megabytes } from '@/lib/print/pack'
 
 // The 3D view and the slicer load only when a print order is opened.
 const PrintReview = lazy(() => import('@/components/print/PrintReview'))
@@ -153,7 +154,7 @@ function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?
         {isPrint && !job && <p className="text-sm font-semibold text-[#E5484D]">The print details of this order cannot be read. Ask the customer before you confirm.</p>}
         {isPrint && (
           <div className="border-chalk/10 grid grid-cols-1 gap-3 border-t pt-3">
-            {job && <JobDetails order={order} job={job} />}
+            {job && <JobDetails order={order} job={job} admin />}
             {!job ? null : checking ? (
               <Suspense fallback={<p className="text-chalk/60 text-[13px]">Loading the 3D view…</p>}>
                 <PrintReview order={order} job={job} onPrice={correct} />
@@ -352,6 +353,17 @@ export default function AdminOrders() {
   /** News that did not go out by itself, as a ready email. */
   const [unsent, setUnsent] = useState<{ mailto: string; orderNo: string } | null>(null)
 
+  /** Pieces of customers' 3D files in our database; null until counted. */
+  const [room, setRoom] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (!printOrdersOpen) return
+    import('@/lib/print/files')
+      .then((f) => f.tidyFiles())
+      .then(setRoom)
+      .catch((e) => setProblem(message(e)))
+  }, [])
+
   const load = useCallback(async () => {
     try {
       const s = await accountStore()
@@ -419,6 +431,20 @@ export default function AdminOrders() {
         {waiting ? `${waiting} new ${waiting === 1 ? 'order waits' : 'orders wait'} for your confirmation.` : 'No new order is waiting.'} Both files hold
         customer details: keep them on your own computer, never in chat, email or GitHub.
       </p>
+
+      {room !== null && (
+        <div className="mt-4 max-w-md text-[13px]">
+          <p className={room > SPACE.all * 0.8 ? 'font-semibold text-[#E5484D]' : 'text-chalk/60'}>
+            3D files: {megabytes(room)} of {megabytes(SPACE.all)} MB used.{' '}
+            {room > SPACE.all * 0.8
+              ? 'Almost full. Set finished orders to Delivered, so their files can go.'
+              : `Files go ${FILE_DAYS} days after an order is delivered or cancelled.`}
+          </p>
+          <div className="bg-chalk/10 mt-1.5 h-2 overflow-hidden rounded-full">
+            <div className="bg-accent h-full rounded-full" style={{ width: `${Math.min(100, (room / SPACE.all) * 100)}%` }} />
+          </div>
+        </div>
+      )}
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {tab('open', 'To do')}

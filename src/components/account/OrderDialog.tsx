@@ -15,8 +15,9 @@ import {
 import type { AccountRecord, Address, Customer, Order, OrderItem } from '@/lib/account/types'
 import { accountStore, field, message, quiet } from '@/lib/account/ui'
 import { whatsappAsk } from '@/lib/order'
-import { jobFilePath, jobItem, packJob } from '@/lib/print/job'
+import { jobItem, packJob } from '@/lib/print/job'
 import type { PrintJob } from '@/lib/print/job'
+import type { Packed } from '@/lib/print/pack'
 import { whatsappPrintHelp } from '@/lib/print/order'
 import { pauseScroll, resumeScroll } from '@/lib/scroll'
 
@@ -37,7 +38,10 @@ type State =
   | { at: 'ready'; user: SignedIn; customer: Customer | null; record: AccountRecord }
 
 /** A job and its files, in the order of `job.files`. */
-export type PrintRequest = { job: PrintJob; files: readonly File[] }
+export type PrintRequest = { job: PrintJob; files: readonly File[]; packed: readonly Packed[] }
+
+/** The last upload of this visit. Closing the window or trying again does not send the same files twice. */
+let upload: { orderNo: string; uid: string; files: readonly File[]; done: Set<number> } | null = null
 
 type Props = { onClose: () => void } & ({ item: CatalogItem; variant?: Variant; print?: undefined } | { print: PrintRequest; item?: undefined; variant?: undefined })
 
@@ -52,8 +56,6 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
   const [placed, setPlaced] = useState<Order | null>(null)
   /** 0 to 1 while files go up. */
   const [sent, setSent] = useState<number | null>(null)
-  /** Kept over a second try, so files that arrived are not sent again. */
-  const upload = useRef<{ orderNo: string; uid: string; done: Set<number> } | null>(null)
   const stop = useRef<AbortController | null>(null)
   const [onClose] = useState(() => () => {
     stop.current?.abort()
@@ -124,21 +126,20 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
   }
 
   /** Every file, one after the other. Returns the order number they lie under. */
-  const sendFiles = async ({ job, files }: PrintRequest, uid: string): Promise<string> => {
-    // A file that was cut off half way is not there at all, so its name is still free.
-    if (upload.current?.uid !== uid) upload.current = { orderNo: newOrderNo(), uid, done: new Set() }
-    const { orderNo, done } = upload.current
+  const sendFiles = async ({ files, packed }: PrintRequest, uid: string): Promise<string> => {
+    if (upload?.uid !== uid || upload.files.length !== files.length || files.some((f, i) => f !== upload?.files[i])) upload = { orderNo: newOrderNo(), uid, files, done: new Set() }
+    const { orderNo, done } = upload
     stop.current = new AbortController()
     const { putFile } = await import('@/lib/print/files')
-    const all = files.reduce((n, f) => n + f.size, 0)
+    const all = packed.reduce((n, f) => n + f.bytes.length, 0)
     let before = 0
     setSent(0)
-    for (const [i, f] of files.entries()) {
+    for (const [i, f] of packed.entries()) {
       if (!done.has(i)) {
-        await putFile(jobFilePath(uid, orderNo, i, job.files[i].name), f, (b) => setSent((before + b) / all), stop.current.signal)
+        await putFile(uid, orderNo, i, f, (b) => setSent((before + b) / all), stop.current.signal)
         done.add(i)
       }
-      before += f.size
+      before += f.bytes.length
       setSent(before / all)
     }
     return orderNo
@@ -156,6 +157,7 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
         note,
         ...(print && { print: { orderNo: await sendFiles(print, ready.user.uid), job: packJob(print.job) } }),
       })
+      upload = null
       setPlaced(order)
       void mailNewOrder(order)
     } catch (e) {
@@ -325,6 +327,11 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
                           </div>
                         )}
                         <Problem>{problem}</Problem>
+                        {print && problem && (
+                          <a href={whatsappPrintHelp(print.job.files.map((f) => f.name).join(', '))} target="_blank" rel="noreferrer noopener" className="text-accent mt-1 inline-block min-h-9 content-center text-[13px] font-semibold">
+                            Send the files on WhatsApp ↗
+                          </a>
+                        )}
                         <p className="text-chalk/45 mt-3 text-[12px] leading-relaxed">
                           {print
                             ? 'No payment now. We check your files and confirm the price first. You can cancel until we confirm.'

@@ -347,6 +347,71 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    /* -- Customers' 3D files, in pieces (src/lib/print/files.ts) ------------------- */
+
+    // The free database holds 1 GB for everything. These numbers mirror SPACE and
+    // PIECE in src/lib/print/pack.ts: 450 KB a piece, 88 pieces a customer, 1200 in all.
+
+    function fileSpace(id) { return /databases/$(database)/documents/fileSpace/$(id); }
+
+    // The room for a file is taken in the same write as its record, or not at all.
+    function takesRoom(id, pieces, space, limit) {
+      let before = exists(fileSpace(space)) ? get(fileSpace(space)).data.pieces : 0;
+      let after = getAfter(fileSpace(space)).data;
+      return after.last == id && after.pieces == before + pieces && after.pieces <= limit;
+    }
+
+    match /prints/{id} {
+      allow get: if isAdmin() || (isSignedIn() && resource == null) || isOwner(resource.data.uid);
+      allow list: if isAdmin();
+      allow create: if isOwner(request.resource.data.uid)
+          && request.resource.data.keys().hasOnly(['uid', 'orderNo', 'pieces', 'zipped', 'createdAt'])
+          && request.resource.data.size() == 5
+          && id.matches('^NR-[0-9]{6}-[A-Z0-9]{4}_[0-9]$')
+          && id.split('_')[0] == request.resource.data.orderNo
+          && request.resource.data.pieces is int && request.resource.data.pieces >= 1 && request.resource.data.pieces <= 44
+          && request.resource.data.zipped is bool
+          && request.resource.data.createdAt == request.time
+          // Only somebody with a finished account, and not a blocked one.
+          && exists(/databases/$(database)/documents/customers/$(request.auth.uid))
+          && (!exists(/databases/$(database)/documents/accounts/$(request.auth.uid))
+              || get(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.blocked != true)
+          && !exists(/databases/$(database)/documents/orders/$(request.resource.data.orderNo))
+          && takesRoom(id, request.resource.data.pieces, 'all', 1200)
+          && takesRoom(id, request.resource.data.pieces, request.auth.uid, 88);
+      allow update: if false;
+      allow delete: if isAdmin();
+
+      match /pieces/{n} {
+        function head() { return get(/databases/$(database)/documents/prints/$(id)).data; }
+
+        // Only the admin opens files. A customer has them already, and every download
+        // uses up the free monthly amount of the whole website.
+        allow get: if isAdmin();
+        allow list: if false;
+        // Sending a piece again is fine until the order is placed; then the files are fixed.
+        allow create, update: if isOwner(head().uid)
+            && n.matches('^(0|[1-9][0-9]?)$') && int(n) < head().pieces
+            && request.resource.data.keys().hasOnly(['data'])
+            && request.resource.data.data is bytes
+            && request.resource.data.data.size() > 0 && request.resource.data.data.size() <= 450000
+            && !exists(/databases/$(database)/documents/orders/$(head().orderNo));
+        allow delete: if isAdmin();
+      }
+    }
+
+    match /fileSpace/{space} {
+      allow get: if isAdmin() || isOwner(space);
+      allow list, delete: if false;
+      // Only together with the new file it counts.
+      allow create, update: if isAdmin()
+          || (isSignedIn() && (space == 'all' || space == request.auth.uid)
+              && request.resource.data.keys().hasOnly(['pieces', 'last'])
+              && !exists(/databases/$(database)/documents/prints/$(request.resource.data.last))
+              && existsAfter(/databases/$(database)/documents/prints/$(request.resource.data.last))
+              && getAfter(/databases/$(database)/documents/prints/$(request.resource.data.last)).data.uid == request.auth.uid);
+    }
+
     // Anything not matched above is denied.
     match /{document=**} {
       allow read, write: if false;

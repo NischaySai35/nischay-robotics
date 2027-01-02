@@ -8,7 +8,7 @@ import { BED, materials } from '@/content/print'
 import { totals } from '@/lib/account/types'
 import type { Order } from '@/lib/account/types'
 import { message } from '@/lib/account/ui'
-import { jobFilePath, jobItem } from '@/lib/print/job'
+import { jobItem } from '@/lib/print/job'
 import type { PrintJob } from '@/lib/print/job'
 import { arrange, bounds, scaled, turned } from '@/lib/print/mesh'
 import type { Tri } from '@/lib/print/mesh'
@@ -37,7 +37,7 @@ export default function PrintReview({ order, job, onPrice }: { order: Order; job
         for (const [f, file] of job.files.entries()) {
           if (stop.signal.aborted) return
           setDoing(`Opening ${file.name}…`)
-          const blob = await getFile(jobFilePath(order.uid, order.orderNo, f, file.name))
+          const blob = await getFile(order.uid, order.orderNo, f)
           const parts = blob ? await loadFile(new File([blob], file.name)).catch(() => null) : null
           const split = new Map<number, Awaited<ReturnType<typeof splitBodies>>>()
           for (const [i, p] of job.parts.entries()) {

@@ -267,7 +267,7 @@ export const policies: readonly Policy[] = [
           'Form entries and reviews are stored in Google Firebase. Waitlist confirmation emails are sent through EmailJS.',
           ...(ACCOUNTS_LIVE ? ['Accounts and orders are stored in Google Firebase. Only you and Nischay Robotics can read them.', 'Emails about your order are sent through EmailJS.'] : []),
           ...(PRINT_ORDERS_LIVE
-            ? ['3D files you send with a print order are stored in Google Firebase. Only you and Nischay Robotics can open them. We use them only to print your order, and they are deleted 90 days after you send them.']
+            ? ['3D files you send with a print order are stored in Google Firebase. Only Nischay Robotics can open them. We use them only to print your order, and we delete them after the order is delivered or cancelled, normally within 30 days.']
             : []),
           'We use your details only to answer you, deliver your order and tell you when products you asked about are ready. We never sell or share them for marketing.',
         ],

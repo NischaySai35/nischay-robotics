@@ -13,6 +13,8 @@ import type { Finish, MaterialId, Strength } from '@/content/print'
 import { QUARTER, arrange, bestTurn, bounds, fits, scaled, turned, volume } from '@/lib/print/mesh'
 import type { Tri } from '@/lib/print/mesh'
 import { JOB_LIMITS, packJob, printOrdersOpen } from '@/lib/print/job'
+import { ORDER_MB, SPACE, packFile, piecesOf } from '@/lib/print/pack'
+import type { Packed } from '@/lib/print/pack'
 import type { PrintJob } from '@/lib/print/job'
 import { whatsappPrint, whatsappPrintHelp } from '@/lib/print/order'
 import type { FileSupports, SliceChoice, Supports } from '@/lib/print/params'
@@ -183,7 +185,8 @@ export function PrintStudio() {
   const [working, setWorking] = useState<{ id: string; share: number } | null>(null)
   const [zoom, setZoom] = useState(1)
   const [sent, setSent] = useState(false)
-  const [ordering, setOrdering] = useState<{ job: PrintJob; files: readonly File[] } | null>(null)
+  const [ordering, setOrdering] = useState<{ job: PrintJob; files: readonly File[]; packed: readonly Packed[] } | null>(null)
+  const [packing, setPacking] = useState(false)
   const priceBox = useRef<HTMLDivElement>(null)
   const [priceSeen, setPriceSeen] = useState(true)
   const open = parts.length > 0
@@ -354,12 +357,24 @@ export function PrintStudio() {
       },
     }
   }
-  const startOrder = () => {
+  const startOrder = async () => {
+    if (packing) return
     const made = makeJob()
     if (made.files.length > JOB_LIMITS.files) return setProblems([`One order can have up to ${JOB_LIMITS.files} files. Place this one in two orders.`])
     if (packJob(made.job).length > JOB_LIMITS.text) return setProblems(['This order has too many different parts. Place it in two orders.'])
     setProblems([])
-    setOrdering(made)
+    setPacking(true)
+    try {
+      const packed: Packed[] = []
+      for (const f of made.files) packed.push(await packFile(f))
+      if (packed.reduce((n, f) => n + piecesOf(f.bytes.length), 0) > SPACE.order) {
+        const big = Math.ceil(packed.reduce((n, f) => n + f.bytes.length, 0) / 1e6)
+        setProblems([`These files are too big to send here: ${big} MB when packed, the limit is ${ORDER_MB} MB. ${made.files.length > 1 ? 'Place them in two orders, or send' : 'Send'} them on WhatsApp.`])
+      } else setOrdering({ ...made, packed })
+    } catch {
+      setProblems(['The files could not be read. Add them again.'])
+    }
+    setPacking(false)
   }
 
   /* The picture */
