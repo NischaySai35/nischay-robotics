@@ -4,8 +4,9 @@ import { Link } from '@/components/ui/Link'
 import { Reveal } from '@/components/ui/primitives'
 import { store } from '@/content/catalog'
 import { printPrices, rupees } from '@/content/prices'
-import { BED, materials, print, upcoming } from '@/content/print'
-import { usePageMeta } from '@/lib/head'
+import { BED, materials, print, printFaq, upcoming } from '@/content/print'
+import { faqJsonLd } from '@/content/structuredData'
+import { useJsonLd, usePageMeta } from '@/lib/head'
 import { FILE_DAYS, printOrdersOpen } from '@/lib/print/job'
 
 const facts = [
@@ -18,6 +19,7 @@ const more = 'hover:text-accent underline underline-offset-4'
 
 export function PrintPage() {
   usePageMeta({ title: print.title, description: print.description, path: print.path })
+  useJsonLd('ld-faq', faqJsonLd(printFaq))
 
   return (
     <main className="grain relative z-10 px-5 pt-28 pb-16 sm:px-8 sm:pt-36">
@@ -68,6 +70,16 @@ export function PrintPage() {
             </li>
           ))}
         </ul>
+
+        <h2 className="mt-12 text-2xl font-bold sm:text-3xl">Questions and answers</h2>
+        <dl className="mt-4 grid max-w-5xl gap-x-10 gap-y-5 md:grid-cols-2">
+          {printFaq.map((x) => (
+            <div key={x.q}>
+              <dt className="text-sm font-semibold">{x.q}</dt>
+              <dd className="text-chalk/70 mt-1 text-sm leading-relaxed">{x.a}</dd>
+            </div>
+          ))}
+        </dl>
 
         <div className="text-chalk/65 mt-12 max-w-3xl space-y-2 text-[13px] leading-relaxed">
           <p>The smallest order is {rupees(printPrices.minOrder)} of printing. One big part or several small ones together both count.</p>

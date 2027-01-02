@@ -1,5 +1,6 @@
 // REUSE-CHECKED: admin orders|order list|backup -> pages/Admin.tsx shows the waitlist and ReviewModeration the reviews; nothing listed orders or customers, and nothing made a backup file.
 
+import { Part } from '@/components/ui/Part'
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { findProduct, inr } from '@/content/catalog'
 import {
@@ -146,9 +147,11 @@ function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?
           <div className="border-chalk/10 grid grid-cols-1 gap-3 border-t pt-3">
             <JobDetails order={order} job={job} />
             {checking ? (
-              <Suspense fallback={<p className="text-chalk/60 text-[13px]">Loading the 3D view…</p>}>
-                <PrintReview order={order} job={job} onPrice={correct} />
-              </Suspense>
+              <Part>
+                <Suspense fallback={<p className="text-chalk/60 text-[13px]">Loading the 3D view…</p>}>
+                  <PrintReview order={order} job={job} onPrice={correct} />
+                </Suspense>
+              </Part>
             ) : (
               <button type="button" onClick={() => setChecking(true)} className={`${pill} justify-self-start`}>
                 Open in 3D and check the price

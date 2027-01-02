@@ -254,6 +254,17 @@ function tetrobotProductJsonLd(siteUrl: string, d: Doc) {
   }
 }
 
+/** Questions and answers that are shown on a page, for search engines. Only ever the page's own text. */
+export const faqJsonLd = (items: readonly { q: string; a: string }[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((x) => ({
+    '@type': 'Question',
+    name: x.q,
+    acceptedAnswer: { '@type': 'Answer', text: bare(x.a) },
+  })),
+})
+
 /** Every JSON-LD block for a content page, keyed by script id. */
 export function docJsonLd(d: Doc, siteUrl: string): Record<string, object> {
   const out: Record<string, object> = {
@@ -267,15 +278,7 @@ export function docJsonLd(d: Doc, siteUrl: string): Record<string, object> {
       break
     }
     case 'faq':
-      out['ld-faq'] = {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: faq.map((x) => ({
-          '@type': 'Question',
-          name: x.q,
-          acceptedAnswer: { '@type': 'Answer', text: bare(x.a) },
-        })),
-      }
+      out['ld-faq'] = faqJsonLd(faq)
       break
     case 'about':
       out['ld-person'] = personJsonLd(siteUrl)

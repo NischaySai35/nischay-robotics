@@ -1,3 +1,4 @@
+import { Part } from '@/components/ui/Part'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Wordmark } from '@/components/ui/Logo'
 import { ADMIN_EMAIL, isFirebaseConfigured } from '@/lib/firebase.config'
@@ -291,9 +292,11 @@ export default function Admin() {
         </header>
 
         {accountsOpen && email === ADMIN_EMAIL && (
-          <Suspense fallback={null}>
-            <AdminOrders />
-          </Suspense>
+          <Part>
+            <Suspense fallback={null}>
+              <AdminOrders />
+            </Suspense>
+          </Part>
         )}
 
         <div className="mt-10 flex flex-wrap items-center gap-4">

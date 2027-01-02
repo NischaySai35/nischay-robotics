@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowIcon, Reveal } from '@/components/ui/primitives'
 import { Link } from '@/components/ui/Link'
-import { pages } from '@/content/site'
+import { pageDescription, pageTitle, pages } from '@/content/site'
 import { usePageMeta } from '@/lib/head'
 import { useLocation } from '@/lib/router'
 import { scrollToId } from '@/lib/scroll'
@@ -136,8 +136,8 @@ export function PageShell({
   const [active, setActive] = useActiveSection(sections.map((s) => s.id))
 
   usePageMeta({
-    title: meta?.title ?? `${page.label} — Nischay Robotics`,
-    description: meta?.description ?? page.blurb,
+    title: meta?.title ?? pageTitle(page),
+    description: meta?.description ?? pageDescription(page),
     path: page.path,
     image: meta?.image,
   })

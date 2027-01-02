@@ -13,10 +13,11 @@ import { SHOP_DESCRIPTION, categories, freeShippingLine, listed, shopDeliveryLin
 import type { CatalogItem, CategoryId } from '@/content/catalog'
 import { printOpen } from '@/content/print'
 import { findDepartment, tileNames } from '@/content/departments'
-import { links } from '@/content/site'
+import { SHOP_TITLE_TEXT, links } from '@/content/site'
 import { upcomingDepartments, upcomingProducts } from '@/content/upcoming'
 import { usePageMeta } from '@/lib/head'
 import { navigate, useLocation } from '@/lib/router'
+import { hay, matcher, plain } from '@/lib/search'
 import { scrollToId } from '@/lib/scroll'
 
 type Sort = 'featured' | 'price-asc' | 'price-desc' | 'rating'
@@ -54,21 +55,33 @@ export function TrustStrip({ preorder = false, delivery = shopDeliveryLine }: { 
   )
 }
 
-/** "SO-101", "so101" and "So 101" must all find the same things. */
-const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, '')
+/** What the shop search looks through for each product, prepared once. Matching: lib/search.ts. */
+const productWords = new Map(
+  listed.map((p) => [
+    p.slug,
+    {
+      all: hay(`${p.name} ${p.brand} ${p.short} ${p.sku} ${categories[p.category].label} ${(p.variants ?? []).map((v) => `${v.label} ${v.brand ?? ''} ${v.sku}`).join(' ')}`),
+      name: hay(p.name),
+    },
+  ]),
+)
 
-/** Words that mean our custom wires, which are not in the product list. */
-const WIRE_WORDS = /wire|cable|plug|crimp|jst|xt ?[36]0/
+/** Our two services are cards, not products: the words that should bring each card up. */
+const WIRES_WORDS = hay('tetro wires custom wire cable plug connector crimp harness extension jst xh ph gh xt30 xt60 servo cable st3215 so-101')
+/** Its own names: only these put the wires card above the products. */
+const WIRES_NAME = hay('tetro wires custom wire cable plug connector crimp harness extension jst xh ph gh xt30 xt60')
+const PRINT_WORDS = hay('3d printing print service fdm pla tpu filament stl step 3mf obj upload custom part prototype')
 
 export function ShopPage() {
-  usePageMeta({ title: 'Shop — Nischay Robotics', description: SHOP_DESCRIPTION, path: '/shop' })
+  usePageMeta({ title: SHOP_TITLE_TEXT, description: SHOP_DESCRIPTION, path: '/shop' })
   const summaries = useReviewSummaries()
 
   // The address says which button is on (/shop#motors), so links, refresh and Back all work.
   const { hash } = useLocation()
   const [sort, setSort] = useState<Sort>('featured')
   const [query, setQuery] = useState('')
-  const q = plain(query).trim()
+  const q = plain(query)
+  const match = useMemo(() => matcher(query), [query])
   // A search always looks through the whole shop, whatever button was on.
   const { department, category } = findDepartment(q ? '' : hash)
 
@@ -92,21 +105,24 @@ export function ShopPage() {
   }
 
   const shown = useMemo(() => {
-    const words = q.split(/ +/)
+    const score = new Map<string, number>()
     const list = listed.filter((p) => {
       if (!sections.includes(p.category)) return false
-      const text = plain(`${p.name} ${p.brand} ${p.short} ${p.sku} ${categories[p.category].label}`)
-      return words.every((w) => text.includes(w))
+      if (!match) return true
+      const words = productWords.get(p.slug)!
+      const fits = match(words.all)
+      // The typed words in the product's own name count most, then other names and near spellings.
+      if (fits) score.set(p.slug, fits + (match(words.name) ? 100 : 0))
+      return fits > 0
     })
     const price = (n: number | null, empty: number) => n ?? empty
     if (sort === 'price-asc') return [...list].sort((a, b) => price(a.price, Infinity) - price(b.price, Infinity))
     if (sort === 'price-desc') return [...list].sort((a, b) => price(b.price, -1) - price(a.price, -1))
     if (sort === 'rating')
       return [...list].sort((a, b) => (summaries.get(b.slug)?.average ?? 0) - (summaries.get(a.slug)?.average ?? 0))
-    // Searching: products with the word in their own name come first.
-    const named = (p: CatalogItem) => (words.every((w) => plain(p.name).includes(w)) ? 0 : 1)
-    return q ? [...list].sort((a, b) => named(a) - named(b)) : list
-  }, [sections, sort, q, summaries])
+    // Searching: the best fit comes first.
+    return match ? [...list].sort((a, b) => score.get(b.slug)! - score.get(a.slug)!) : list
+  }, [sections, sort, match, summaries])
 
   /** Opened fresh, the shop reads in sections: kits, modules, tips, the rest, then the R&D line on its own. */
   const browsing = sort === 'featured' && !q
@@ -114,8 +130,16 @@ export function ShopPage() {
   const sorts = (Object.keys(SORTS) as Sort[]).filter((s) => s !== 'rating' || summaries.size > 0)
 
   /** Searching for something we do not sell yet: say that it is upcoming, not only "Nothing found". */
-  const words = q.split(/ +/)
-  const upcomingFound = q ? [...upcomingDepartments, ...Object.values(upcomingProducts).flat()].filter((name) => words.every((w) => plain(name).includes(w))) : []
+  const upcomingFound = match ? [...upcomingDepartments, ...Object.values(upcomingProducts).flat()].filter((name) => match(hay(name)) > 0) : []
+
+  /** A search for "cable" or "fdm" means one of our two services: its card goes above the products. */
+  const wiresFit = match ? match(WIRES_WORDS) > 0 : false
+  const printFit = match && printOpen ? match(PRINT_WORDS) > 0 : false
+
+  /** What the line above the list counts: the products, and a service card that answers the search. */
+  /** Above the products when asked for by name, or when no product fits. Below them when it only goes with them. */
+  const wiresFirst = wiresFit && (shown.length === 0 || (match ? match(WIRES_NAME) > 0 : false))
+  const found = shown.length + (wiresFirst ? 1 : 0) + (printFit ? 1 : 0)
 
   const grid = (items: readonly CatalogItem[]) => (
     <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
@@ -204,7 +228,8 @@ export function ShopPage() {
           <div id="shop-list" className="min-w-0">
             <div className="flex min-h-10 items-center justify-between gap-3">
               <p className="text-chalk/65 text-[13px]" aria-live="polite">
-                <b className="text-chalk font-semibold">{shown.length}</b> product{shown.length === 1 ? '' : 's'}
+                <b className="text-chalk font-semibold">{found}</b> {q ? 'result' : 'product'}
+                {found === 1 ? '' : 's'}
                 {q && ` for “${query.trim()}”`}
               </p>
               <label className="text-chalk/60 flex items-center gap-2 text-[13px]">
@@ -225,8 +250,11 @@ export function ShopPage() {
 
             {department && <SectionTiles department={department} category={category} onPick={pick} />}
 
+            {wiresFirst && <WiresCard />}
+            {printFit && <PrintCard />}
+
             {shown.length === 0 ? (
-              !WIRE_WORDS.test(q) && upcomingFound.length === 0 && (
+              !wiresFit && !printFit && upcomingFound.length === 0 && (
                 <p className="text-chalk/65 mt-8 text-center text-sm">
                   Nothing found. Try another word, or{' '}
                   <a href={links.whatsapp} target="_blank" rel="noreferrer noopener" className="text-accent font-semibold underline">
@@ -261,8 +289,8 @@ export function ShopPage() {
 
             <UpcomingList title="Upcoming, not for sale yet" names={upcomingFound} className="mt-8" />
 
-            <WiresCard />
-            {printOpen && <PrintCard />}
+            {!wiresFirst && <WiresCard />}
+            {printOpen && !printFit && <PrintCard />}
 
             <div className="mt-12">
               <TrustStrip />

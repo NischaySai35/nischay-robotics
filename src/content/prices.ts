@@ -164,3 +164,12 @@ export const rndPrices = {
 
 /** 3D printing service, /3d-printing. Customer prices, per gram, and the smallest order. */
 export const printPrices = { pla: 5, tpu: 9, minOrder: 150 } as const
+
+/**
+ * What thin layers and other nozzles add to the price per gram: 0.15 = 15% more, 1 = double.
+ * They never add up: the higher one counts, so a print is never more than double.
+ */
+export const printExtra = {
+  layer: { 0.2: 0, 0.16: 0.15, 0.12: 0.3, 0.1: 0.45, 0.08: 1 },
+  nozzle: { 0.2: 1, 0.4: 0, 0.6: 1 },
+} as const

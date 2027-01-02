@@ -1,10 +1,10 @@
 {
   "/": {
-    "hash": "8b02425e09278493",
+    "hash": "4d161fce1d23e5fc",
     "date": "2027-01-02"
   },
   "/3d-printing": {
-    "hash": "5702911bae6ffe49",
+    "hash": "34d15c149a02352c",
     "date": "2027-01-02"
   },
   "/about": {
@@ -40,11 +40,11 @@
     "date": "2027-01-02"
   },
   "/community": {
-    "hash": "39e269f37ddb042a",
+    "hash": "06bd6f75f8b7102f",
     "date": "2027-01-02"
   },
   "/company": {
-    "hash": "68e17c1b39f0b20b",
+    "hash": "de91a34c98f5a45a",
     "date": "2027-01-02"
   },
   "/contact": {
@@ -52,7 +52,7 @@
     "date": "2026-12-03"
   },
   "/faq": {
-    "hash": "a80698e56b6ede1a",
+    "hash": "2cc888ee4707dbf3",
     "date": "2027-01-02"
   },
   "/how-it-works": {
@@ -60,7 +60,7 @@
     "date": "2027-01-02"
   },
   "/modules": {
-    "hash": "a6ea7e2a46ba7adb",
+    "hash": "00b17c6dcbba902b",
     "date": "2027-01-02"
   },
   "/policies/app": {
@@ -96,15 +96,15 @@
     "date": "2027-01-02"
   },
   "/prototypes": {
-    "hash": "995443b28f1c1948",
+    "hash": "94ceca05f025b56e",
     "date": "2027-01-02"
   },
   "/shapes": {
-    "hash": "689bc0330c0c96d7",
+    "hash": "b6b87abfee59b7c8",
     "date": "2027-01-02"
   },
   "/shop": {
-    "hash": "ddaae770a9b54db3",
+    "hash": "40a598f9ce3c9b03",
     "date": "2027-01-02"
   },
   "/shop/custom-tool-tips": {
@@ -112,31 +112,31 @@
     "date": "2027-01-02"
   },
   "/shop/feetech-st3215-servo-12v-30kg": {
-    "hash": "adeacda1bf1403fe",
+    "hash": "3ecbd85b7e3d7c45",
     "date": "2027-01-02"
   },
   "/shop/so101-diy-kit-follower": {
-    "hash": "f44f039ee00273cf",
+    "hash": "40fe33cb1a7f284e",
     "date": "2027-01-02"
   },
   "/shop/so101-diy-kit-leader-follower": {
-    "hash": "96663675f74136d2",
+    "hash": "7bef944782d6551d",
     "date": "2027-01-02"
   },
   "/shop/so101-follower-arm": {
-    "hash": "8c1b442199981b4e",
+    "hash": "3d22584fbb3bf0b0",
     "date": "2027-01-02"
   },
   "/shop/so101-leader-follower-kit": {
-    "hash": "00055c2d4f42e4aa",
+    "hash": "4f91f0ce34f84898",
     "date": "2027-01-02"
   },
   "/shop/so101-printed-parts-leader-follower": {
-    "hash": "785f7357d4381659",
+    "hash": "2cb990aa863ebb6d",
     "date": "2027-01-02"
   },
   "/shop/so101-printed-parts-single-arm": {
-    "hash": "a0af96404af3785c",
+    "hash": "252d562efa8a6d36",
     "date": "2027-01-02"
   },
   "/shop/tetrobot-kit": {
@@ -144,15 +144,15 @@
     "date": "2027-01-02"
   },
   "/shop/tetrobot-kit-v1": {
-    "hash": "ebc584e907e84149",
+    "hash": "70d640af5716c306",
     "date": "2027-01-02"
   },
   "/shop/tetrobot-kit-v1-mega": {
-    "hash": "a9b89dac2ec4a269",
+    "hash": "91c4fe964ee6f227",
     "date": "2027-01-02"
   },
   "/shop/tetrobot-kit-v1-small": {
-    "hash": "99df35f8b07b89da",
+    "hash": "98bc6abb5030d4d8",
     "date": "2027-01-02"
   },
   "/shop/tetrobot-module": {
@@ -184,11 +184,11 @@
     "date": "2027-01-02"
   },
   "/software": {
-    "hash": "2ab9f1c7cfaed268",
+    "hash": "993660a068b9fb1b",
     "date": "2027-01-02"
   },
   "/tetro-wires": {
-    "hash": "cd534412fa3421d6",
+    "hash": "a9c6ef0e6fec8150",
     "date": "2027-01-02"
   },
   "/tetrobot": {

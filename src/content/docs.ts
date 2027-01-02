@@ -24,7 +24,9 @@
    ========================================================================= */
 
 import { imageAlt, store } from './catalog.ts'
-import { canDrive, countText, kitContentsText, kitList, kits, partIds, parts, rupees, saving, separatePrice } from './prices.ts'
+import { canDrive, countText, kitContentsText, kitList, kits, partIds, parts, printPrices, rupees, saving, separatePrice, servoPrices, so101Prices } from './prices.ts'
+import { print } from './print.ts'
+import { wires } from './wires.ts'
 import type { Kit } from './prices.ts'
 import { renderSrc } from './renders.ts'
 import { ROVER_PATH, ROVER_PATH_OLD, guidesOn } from './drafts.ts'
@@ -291,6 +293,26 @@ export const faq: readonly { q: string; a: string }[] = [
   { q: 'Can I book a TETROBOT demo for my school, college or workshop?', a: `Yes. Tell us about your workshop, lab or event on the [contact page](/contact) or email ${contact.email}.` },
   { q: 'What warranty does TETROBOT have?', a: `${store.kitWarrantyMonths} months from delivery on the motors and electronics of kits, modules and tool tips. See [what is covered](/policies/warranty).` },
   { q: 'What age is TETROBOT for?', a: `Age ${store.kitMinAge} and above. It is lab equipment, not a toy. Read the [safety page](/policies/safety) before you switch it on.` },
+  {
+    q: 'Do you sell LeRobot SO-101 robot arms in India?',
+    a: `Yes. The SO-101 (also written SO-ARM101) is sold as an assembled and calibrated [leader + follower pair](/shop/so101-leader-follower-kit) from ${rupees(so101Prices.leaderFollower.v7)}, as a [follower arm alone](/shop/so101-follower-arm) from ${rupees(so101Prices.follower.v7)}, as DIY kits you build yourself, and as 3D-printed parts only. Each arm comes with 7.4V or 12V servos. SO-101 items are on backorder: delivered anywhere in India within ${store.shipping.backorder.days} days. See [all SO-101 items](/shop#so101).`,
+  },
+  {
+    q: 'Do you sell ST3215 servo motors?',
+    a: `Yes. The [ST3215 serial bus servo](/shop/feetech-st3215-servo-12v-30kg) (Feetech STS3215, also sold by Waveshare) comes in five versions, 7.4V and 12V, from ${rupees(Math.min(...Object.values(servoPrices)))}. It is the servo inside TETROBOT modules and SO-101 arms. The product page compares the versions and shows which are in stock.`,
+  },
+  ...(print.live
+    ? [
+        {
+          q: 'Do you offer 3D printing?',
+          a: `Yes. Our [3D printing service](${print.path}) is FDM printing in PLA (${rupees(printPrices.pla)} per gram) and flexible TPU 95A (${rupees(printPrices.tpu)} per gram). You add your STL, STEP, 3MF or OBJ file on the page and see the weight and the price at once. ${print.lead}`,
+        },
+      ]
+    : []),
+  {
+    q: 'Do you make custom wires and cables?',
+    a: `Yes. [${wires.name}](${wires.path}) makes wires with the plugs you choose, in any length, even 1 piece: JST XH, PH and GH, XT30, XT60, hobby servo and ST3215 servo plugs. You choose the plugs on the page and get the price on WhatsApp.`,
+  },
   { q: 'Do you ship outside India?', a: 'Not yet. Orders ship from Bengaluru to every state and union territory in India.' },
   { q: 'Where is Nischay Robotics based?', a: 'Bengaluru, Karnataka, India.' },
   { q: 'Has TETROBOT won any awards?', a: facts.milestones[0] },
