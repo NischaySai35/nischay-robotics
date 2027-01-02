@@ -17,12 +17,13 @@ import { ProductGallery } from '@/components/shop/ProductGallery'
 import { TrustStrip } from '@/pages/Shop'
 import { Link } from '@/components/ui/Link'
 import { Button, Reveal } from '@/components/ui/primitives'
-import { availabilityLabel, categories, deliveryLineFor, freeShippingLine, inr, listed, metaDescription, productTitle, store } from '@/content/catalog'
+import { availabilityLabel, categories, deliveryLineFor, freeShippingLine, helpFor, inr, listed, metaDescription, productTitle, store } from '@/content/catalog'
 import type { CatalogItem, Datasheet, Variant } from '@/content/catalog'
 import { kits } from '@/content/prices'
 import { contact, seo } from '@/content/site'
 import { breadcrumbJsonLd, productJsonLd } from '@/content/structuredData'
 import { useJsonLd, usePageMeta } from '@/lib/head'
+import { PayNote } from '@/components/account/OrderNow'
 import { useOrderButton } from '@/lib/account/orderContext'
 import { emailOrder, whatsappAsk } from '@/lib/order'
 import { scrollToId } from '@/lib/scroll'
@@ -385,6 +386,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
     ['specs', 'Specifications'],
     ...(item.inBox.length ? [['box', "What's in the box"]] : []),
     ...(compare ? [['versions', 'Compare versions']] : []),
+    ['help', 'Guides and help'],
     ['reviews', 'Reviews'],
   ]
 
@@ -502,6 +504,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                 <div ref={buy}>
                   <BuyActions item={chosen} variant={variant} />
                 </div>
+                {chosen.availability !== 'out_of_stock' && <PayNote item={chosen} variant={variant} className="mt-3" />}
                 {item.part && (
                   <div className="mt-5">
                     <Promises />
@@ -615,6 +618,21 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                 </ul>
               </>
             )}
+            <h3 id="help" className="mt-8 scroll-mt-28 text-base font-semibold">Guides and help</h3>
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {helpFor(item).map((x) => (
+                <li key={x.to}>
+                  <Link to={x.to} className="text-accent hover:text-sun font-semibold underline underline-offset-4">
+                    {x.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <a href={whatsappAsk(item)} target="_blank" rel="noreferrer noopener" className="text-accent hover:text-sun font-semibold underline underline-offset-4">
+                  Ask us about this product on WhatsApp ↗
+                </a>
+              </li>
+            </ul>
           </section>
 
           <section id="specs" className="scroll-mt-28">

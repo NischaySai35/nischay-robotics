@@ -32,13 +32,16 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
   const [failReason, setFailReason] = useState<'offline' | 'error'>('offline')
   const [confirmationSent, setConfirmationSent] = useState(false)
   const [nameError, setNameError] = useState(false)
+  /** Names of things not for sale yet. Empty = the usual waitlist. */
+  const [upcoming, setUpcoming] = useState<readonly string[]>([])
 
   const returnFocus = useRef<HTMLElement | null>(null)
   const firstFieldRef = useRef<HTMLInputElement>(null)
 
-  const openModal = useCallback<OpenWaitlist>((productSlug) => {
+  const openModal = useCallback<OpenWaitlist>((productSlug, names) => {
     returnFocus.current = document.activeElement as HTMLElement | null
     if (productSlug) setSlug(productSlug)
+    setUpcoming(names ?? [])
     setPhase('form')
     setMailto('')
     setConfirmationSent(false)
@@ -73,7 +76,10 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
     e.preventDefault()
     if (phase === 'sending') return // double-click guard
     const data = new FormData(e.currentTarget)
-    const product = products.find((p) => p.slug === data.get('product')) ?? products[0]
+    const wanted = String(data.get('product') ?? '')
+    const product = upcoming.length
+      ? { slug: 'upcoming', name: `Upcoming: ${upcoming.includes(wanted) ? wanted : upcoming[0]}` }
+      : (products.find((p) => p.slug === wanted) ?? products[0])
 
     // Honeypot: invisible to people, irresistible to form-filling bots. Pretend
     // it worked so the bot learns nothing.
@@ -100,7 +106,8 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
       organisation: String(data.get('organisation') ?? '').trim(),
       quantity: String(data.get('quantity') ?? '').trim(),
       message: String(data.get('message') ?? '').trim(),
-    })
+      // The confirmation mail speaks about the modules, so it does not fit here.
+    }, { confirm: upcoming.length === 0 })
 
     if (result.status === 'stored') {
       setConfirmationSent(result.confirmationSent)
@@ -126,7 +133,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
             transition={{ duration: 0.22 }}
             role="dialog"
             aria-modal="true"
-            aria-label={copy.title}
+            aria-label={upcoming.length ? copy.notifyTitle : copy.title}
           >
             <button
               type="button"
@@ -163,7 +170,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
                     </div>
                     <h3 className="mt-5 text-2xl">{copy.success}</h3>
                     <p className="text-chalk/60 mx-auto mt-3 max-w-sm text-sm leading-relaxed">
-                      {copy.successBlurb}
+                      {upcoming.length ? copy.notifySuccess : copy.successBlurb}
                     </p>
                     {confirmationSent && (
                       <p className="text-chalk/45 mx-auto mt-2 max-w-sm text-[13px] leading-relaxed">
@@ -171,7 +178,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
                       </p>
                     )}
 
-                    {links.discord && (
+                    {links.discord && upcoming.length === 0 && (
                       <div className="glass-soft mx-auto mt-6 max-w-sm px-5 py-4 text-left">
                         <p className="relative z-10 text-[13px] leading-relaxed">
                           <span className="text-chalk font-semibold">While you wait</span>
@@ -216,22 +223,28 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
                   </div>
                 ) : (
                   <form onSubmit={onSubmit}>
-                    <h3 className="text-2xl">{copy.title}</h3>
-                    <p className="text-chalk/55 mt-2 text-sm leading-relaxed">{copy.blurb}</p>
+                    <h3 className="text-2xl">{upcoming.length ? copy.notifyTitle : copy.title}</h3>
+                    <p className="text-chalk/55 mt-2 text-sm leading-relaxed">{upcoming.length ? copy.notifyBlurb : copy.blurb}</p>
 
                     <div className="mt-6 space-y-4">
                       <label className="block">
                         <Label>Which one?</Label>
                         <select
                           name="product"
-                          defaultValue={slug}
+                          defaultValue={upcoming.length ? upcoming[0] : slug}
                           className={`${field} appearance-none`}
                         >
-                          {products.map((p) => (
-                            <option key={p.slug} value={p.slug} className="bg-ink">
-                              {p.name}
-                            </option>
-                          ))}
+                          {upcoming.length
+                            ? upcoming.map((name) => (
+                                <option key={name} value={name} className="bg-ink">
+                                  {name}
+                                </option>
+                              ))
+                            : products.map((p) => (
+                                <option key={p.slug} value={p.slug} className="bg-ink">
+                                  {p.name}
+                                </option>
+                              ))}
                         </select>
                       </label>
 
@@ -290,7 +303,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
                           rows={3}
                           maxLength={LIMITS.message}
                           className={`${field} resize-none`}
-                          placeholder="Your answer helps us choose which tool tip to make first."
+                          placeholder={upcoming.length ? 'Your answer helps us choose what to make first.' : 'Your answer helps us choose which tool tip to make first.'}
                         />
                       </label>
                     </div>
@@ -310,7 +323,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
                       disabled={phase === 'sending'}
                       className="from-sun via-gold to-ember text-onbrand mt-7 w-full rounded-full bg-gradient-to-br py-3.5 text-sm font-bold shadow-[0_10px_36px_-10px_rgba(255,201,60,0.75)] transition-all disabled:opacity-60"
                     >
-                      {phase === 'sending' ? 'Adding you…' : 'Join the waitlist'}
+                      {phase === 'sending' ? 'Adding you…' : upcoming.length ? 'Tell me when it is here' : 'Join the waitlist'}
                     </button>
 
                     {!isFirebaseConfigured && !isEmailConfigured && (

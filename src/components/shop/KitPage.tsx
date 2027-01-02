@@ -17,6 +17,7 @@ import { kits } from '@/content/prices'
 import type { Kit } from '@/content/prices'
 import { kitVideo } from '@/content/site'
 import { thumb } from '@/content/thumbs'
+import { PayNote } from '@/components/account/OrderNow'
 import { useOrderButton } from '@/lib/account/orderContext'
 import { emailOrder, whatsappAsk } from '@/lib/order'
 
@@ -149,6 +150,7 @@ export function KitPage({ item, kit, crumbs, reviews }: { item: CatalogItem; kit
             <UpcomingOptions category={item.category} />
             <div className="mt-6">
               <BuyButtons item={item} ref={top} />
+              <PayNote item={item} className="mt-3" />
             </div>
             <div className="mt-5">
               <Promises />
@@ -245,6 +247,7 @@ export function KitPage({ item, kit, crumbs, reviews }: { item: CatalogItem; kit
             </div>
             <div>
               <BuyButtons item={item} ref={end} />
+              <PayNote item={item} className="mt-3" />
               <div className="mt-4">
                 <QuotationLink item={item} />
               </div>
