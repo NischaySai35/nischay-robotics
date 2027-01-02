@@ -21,7 +21,7 @@ function Picture({ of }: { of: Department['picture'] | 'all' }) {
   if (of !== 'all' && 'src' in of)
     return (
       <span className={box}>
-        <img src={thumb(of.src)} alt="" className="h-full w-full object-cover" />
+        <img src={thumb(of.src, 's')} alt="" className="h-full w-full object-cover" />
       </span>
     )
   if (of !== 'all')

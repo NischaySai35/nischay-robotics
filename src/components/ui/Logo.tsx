@@ -10,10 +10,12 @@
 export function LogoMark({ className = '', size = 36 }: { className?: string; size?: number }) {
   return (
     <img
-      // 96px covers up to a 3x display at the sizes used here; the 192px
-      // variant takes over on denser screens and larger placements.
+      // By width, not by screen density: at 34 to 40 px the 96 px file is sharp
+      // up to a 2x screen, the 128 px file on a 3x phone. A 3x phone used to load
+      // the 256 px file (45 KB) for a 34 px mark.
       src="/icon-96.png"
-      srcSet="/icon-96.png 1x, /icon-192.png 2x, /icon-256.png 3x"
+      srcSet="/icon-96.png 96w, /icon-128.webp 128w, /icon-192.webp 192w"
+      sizes={`${size}px`}
       width={size}
       height={size}
       alt="Nischay Robotics"

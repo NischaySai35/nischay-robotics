@@ -295,7 +295,7 @@ async function checkPictures(root: string) {
   if (JSON.stringify(madeShare) !== JSON.stringify(shareFacts)) {
     throw new Error('Link-preview pictures do not match prices.ts. Run: python scripts/share_images.py')
   }
-  for (const [src, hash] of Object.entries(madeThumbs)) {
+  for (const [src, { t: hash }] of Object.entries(madeThumbs as Record<string, { t: string }>)) {
     const now = createHash('sha256').update(await readFile(join(root, 'public', src))).digest('hex').slice(0, 8)
     if (now !== hash) throw new Error(`The small copy of ${src} is out of date. Run: python scripts/thumbs.py`)
   }

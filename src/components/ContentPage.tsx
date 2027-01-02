@@ -12,7 +12,7 @@ import { YouTubeThumb } from '@/components/YouTubeThumb'
 import { PlayBadge } from '@/components/VideoPlayer'
 import { cta, posts, publishedDocs } from '@/content/docs'
 import type { Block, Doc } from '@/content/docs'
-import { thumb } from '@/content/thumbs'
+import { fitted, thumb } from '@/content/thumbs'
 import { contact } from '@/content/site'
 import { seo } from '@/content/site'
 import { docJsonLd } from '@/content/structuredData'
@@ -177,7 +177,7 @@ function BlockView({ block }: { block: Block }) {
     return (
       <figure className="max-w-3xl">
         <span className="relative block">
-          <img src={block.image.src} alt={block.image.alt} loading="lazy" width={1600} height={1200} className="glass w-full rounded-2xl object-cover" />
+          <img {...fitted(block.image.src, '(min-width: 1024px) 760px, 100vw')} alt={block.image.alt} loading="lazy" width={1600} height={1200} className="glass w-full rounded-2xl object-cover" />
           <RenderTag src={block.image.src} />
         </span>
         {block.image.caption && <figcaption className="text-chalk/50 mt-2.5 text-sm">{block.image.caption}</figcaption>}

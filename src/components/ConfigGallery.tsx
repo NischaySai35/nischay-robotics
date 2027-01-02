@@ -2,11 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView } from 'motion/react'
 import { configurations, families } from '@/content/site'
 import type { Configuration, Family } from '@/content/site'
+import { fitted, thumb as lighter } from '@/content/thumbs'
 import { useReducedMotion } from '@/hooks/useEnvironment'
 import { pauseScroll, resumeScroll } from '@/lib/scroll'
 
 const full = (slug: string) => `/visuals/${slug}.jpg`
-const thumb = (slug: string) => `/visuals/${slug}-thumb.jpg`
+const thumb = (slug: string) => lighter(`/visuals/${slug}-thumb.jpg`)
+/** The stage is as wide as the page. */
+const STAGE_SIZES = '(min-width: 1280px) 1200px, 100vw'
 
 /** How long each configuration holds before the stage advances. Fast enough to
  *  read as a machine changing shape, slow enough to take the caption in. */
@@ -226,7 +229,7 @@ export function ConfigGallery() {
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.img
               key={current.slug}
-              src={full(current.slug)}
+              {...fitted(full(current.slug), STAGE_SIZES)}
               alt={current.title}
               initial={{ opacity: 0, scale: 1.03 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -301,7 +304,10 @@ export function ConfigGallery() {
       </div>
 
       {/* Preload the next frame */}
-      <link rel="preload" as="image" href={full(next.slug)} />
+      {(() => {
+        const ahead = fitted(full(next.slug), STAGE_SIZES)
+        return <link rel="preload" as="image" href={ahead.src} imageSrcSet={ahead.srcSet} imageSizes={ahead.sizes} />
+      })()}
 
       {/* Filmstrip */}
       <ul className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-7 lg:grid-cols-11">
