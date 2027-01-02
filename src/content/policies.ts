@@ -274,7 +274,7 @@ export const policies: readonly Policy[] = [
             ? ['When you place an order, an email with your name, phone, address and what you ordered is sent to us through EmailJS, so that we see the order at once.']
             : []),
           ...(PRINT_ORDERS_LIVE
-            ? ['Emails to you about your order are sent through EmailJS.', '3D files you send with a print order come to us by email, through our Google and Zoho mail accounts. Only Nischay Robotics opens them, and only to print your order. Ask us and we delete them.']
+            ? ['3D files you send with a print order come to us by email, through our Google and Zoho mail accounts. Only Nischay Robotics opens them, and only to print your order. Ask us and we delete them.']
             : []),
           'We use your details only to answer you, deliver your order and tell you when products you asked about are ready. We never sell or share them for marketing.',
         ],
