@@ -295,7 +295,7 @@ export const faq: readonly { q: string; a: string }[] = [
   { q: 'What age is TETROBOT for?', a: `Age ${store.kitMinAge} and above. It is lab equipment, not a toy. Read the [safety page](/policies/safety) before you switch it on.` },
   {
     q: 'Do you sell LeRobot SO-101 robot arms in India?',
-    a: `Yes. The SO-101 (also written SO-ARM101) is sold as an assembled and calibrated [leader + follower pair](/shop/so101-leader-follower-kit) from ${rupees(so101Prices.leaderFollower.v7)}, as a [follower arm alone](/shop/so101-follower-arm) from ${rupees(so101Prices.follower.v7)}, as DIY kits you build yourself, and as 3D-printed parts only. Each arm comes with 7.4V or 12V servos. SO-101 items are on backorder: delivered anywhere in India within ${store.shipping.backorder.days} days. See [all SO-101 items](/shop#so101).`,
+    a: `Yes. The SO-101 (also written SO-ARM101) is sold as an assembled and tested [leader + follower pair](/shop/so101-leader-follower-kit) from ${rupees(so101Prices.leaderFollower.v7)}, as a [follower arm alone](/shop/so101-follower-arm) from ${rupees(so101Prices.follower.v7)}, as DIY kits you build yourself, and as 3D-printed parts only. Each arm comes with 7.4V or 12V servos. SO-101 items are on backorder: delivered anywhere in India within ${store.shipping.backorder.days} days. See [all SO-101 items](/shop#so101).`,
   },
   {
     q: 'Do you sell ST3215 servo motors?',

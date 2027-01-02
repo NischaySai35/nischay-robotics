@@ -25,6 +25,11 @@
         "type": 301
       },
       {
+        "source": "/build/two-wheel-rover",
+        "destination": "/build/rover",
+        "type": 301
+      },
+      {
         "source": "/shop/tetrobot-tool-tips",
         "destination": "/shop/custom-tool-tips",
         "type": 301

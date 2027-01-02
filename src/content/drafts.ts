@@ -16,7 +16,7 @@
    No imports on purpose: every content file may import this one.
    ========================================================================= */
 
-const GUIDES_LIVE = false
+const GUIDES_LIVE = true
 
 const env = (name: string): string | undefined =>
   (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.[name] ??

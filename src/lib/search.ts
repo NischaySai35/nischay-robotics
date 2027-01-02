@@ -133,6 +133,26 @@ const OTHER_NAMES: Record<string, readonly string[]> = {
   modular: ['tetrobot', 'modular'],
   lego: ['tetrobot'],
 
+  // Guides
+  ros: ['ros 2'],
+  ros2: ['ros 2'],
+  gazebo: ['ros 2'],
+  moveit: ['ros 2'],
+  rviz: ['ros 2'],
+  urdf: ['ros 2'],
+  manual: ['getting started', 'build'],
+  instructions: ['getting started', 'build'],
+  tutorial: ['getting started', 'build', 'setup'],
+  howto: ['getting started', 'build'],
+  assemble: ['build'],
+  assembly: ['build'],
+  calibrate: ['so 101 setup'],
+  calibration: ['so 101 setup'],
+  wifi: ['getting started'],
+  connect: ['getting started'],
+  charge: ['getting started'],
+  charging: ['getting started'],
+
   // Buying and help
   cost: ['price'],
   rate: ['price'],
