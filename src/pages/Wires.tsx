@@ -1,8 +1,8 @@
 import { Link } from '@/components/ui/Link'
 import { Reveal } from '@/components/ui/primitives'
 import { WireMaker } from '@/components/wires/WireBuilder'
-import { WirePreview } from '@/components/wires/WirePreview'
-import { plugs, servoPack, wires } from '@/content/wires'
+import { Upcoming } from '@/components/ui/Upcoming'
+import { servoPack, upcoming, wirePicture, wires } from '@/content/wires'
 import { usePageMeta } from '@/lib/head'
 import { whatsappPlugPhoto, whatsappServoPack } from '@/lib/order'
 
@@ -58,7 +58,7 @@ export function WiresPage() {
           <div className="glass overflow-hidden">
             <div className="relative z-10 grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
               <div className="bg-ink flex items-center px-6 py-6">
-                <WirePreview a={plugs[0]} b={plugs[0]} pins={3} className="h-auto w-full" />
+                <img src={wirePicture('cable-servo')} alt="Cable with three wires and a white ST3215 servo plug on both ends" width={960} height={420} loading="lazy" className="h-auto w-full" />
               </div>
               <div className="p-6 sm:p-8">
                 {!servoPack.ready && <span className="bg-gold text-onbrand rounded-full px-3 py-1 text-[12px] font-bold">Coming soon</span>}
@@ -74,6 +74,13 @@ export function WiresPage() {
                 </a>
               </div>
             </div>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {upcoming.readyMade.map((name) => (
+              <Upcoming key={name} className="rounded-2xl px-3 py-4 text-sm font-semibold">
+                {name}
+              </Upcoming>
+            ))}
           </div>
         </section>
       </div>

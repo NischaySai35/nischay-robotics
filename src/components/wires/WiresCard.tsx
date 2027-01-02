@@ -2,8 +2,7 @@
 
 import { Link } from '@/components/ui/Link'
 import { ArrowIcon } from '@/components/ui/primitives'
-import { WirePreview } from '@/components/wires/WirePreview'
-import { plugs, wires } from '@/content/wires'
+import { wirePicture, wires } from '@/content/wires'
 
 /** The last card in the shop. */
 export function WiresCard() {
@@ -21,7 +20,7 @@ export function WiresCard() {
         </span>
       </span>
       <span className="bg-ink relative z-10 flex items-center px-6 py-5">
-        <WirePreview a={plugs[0]} b={plugs[4]} pins={3} className="h-auto w-full" />
+        <img src={wirePicture('cable-own')} alt="Cable with a small white plug on one end and a black servo plug on the other" width={960} height={420} loading="lazy" className="h-auto w-full" />
       </span>
     </Link>
   )

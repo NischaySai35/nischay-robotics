@@ -52,7 +52,7 @@ export const whatsappQuotation = (p: CatalogItem, v?: Variant) =>
 
 /* -- Tetro-Wires ------------------------------------------------------------ */
 
-export type WireRequest = { a: string; b: string; pins: number; join: string; cm: number; qty: number; note: string }
+export type WireRequest = { a: string; b: string; pins: number; wire: string; join: string; cm: number; qty: number; note: string }
 
 export const whatsappWire = (w: WireRequest) =>
   wa([
@@ -60,6 +60,7 @@ export const whatsappWire = (w: WireRequest) =>
     `Left plug: ${w.a}`,
     `Right plug: ${w.b}`,
     `Wires in the cable: ${w.pins}`,
+    `Wire: ${w.wire}`,
     `Connection: ${w.join}`,
     `Length: ${w.cm} cm`,
     `Pieces: ${w.qty}`,
