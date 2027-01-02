@@ -8,9 +8,9 @@ import { ArrowIcon } from '@/components/ui/primitives'
 import { UpcomingColours, UpcomingTile } from '@/components/print/Upcoming'
 import type { Shown } from '@/components/print/PrintScene'
 import { store } from '@/content/catalog'
-import { printPrices, rupees } from '@/content/prices'
-import { MAIL_MB, BED, PRINT_FORMATS, PRINT_LIMITS, finishes, materials, strengths, upcoming } from '@/content/print'
-import type { Finish, MaterialId, Strength } from '@/content/print'
+import { printExtra, printPrices, rupees } from '@/content/prices'
+import { BED, MAIL_MB, PRINT_FORMATS, PRINT_LIMITS, extraOf, extraText, fitting, layers, materials, noLayer, noNozzle, nozzles, piecePrice, strengths, upcoming } from '@/content/print'
+import type { Layer, MaterialId, Nozzle, Strength } from '@/content/print'
 import { QUARTER, arrange, bestTurn, bounds, fits, scaled, turned, volume } from '@/lib/print/mesh'
 import type { Tri } from '@/lib/print/mesh'
 import { JOB_LIMITS, packJob, printOrdersOpen } from '@/lib/print/job'
@@ -116,12 +116,13 @@ function Step({ title, value, children }: { title: string; value?: string; child
   )
 }
 
-function Choice({ name, on, pick, label, hint, className = '' }: { name: string; on: boolean; pick: () => void; label: string; hint?: string; className?: string }) {
+function Choice({ name, on, pick, label, hint, note, off = false, className = '' }: { name: string; on: boolean; pick: () => void; label: string; hint?: string; note?: string; off?: boolean; className?: string }) {
   return (
-    <label className={`${tile(on)} block px-3.5 py-3 ${className}`}>
-      <input type="radio" name={name} checked={on} onChange={pick} className="sr-only" />
+    <label className={`${off ? 'border-chalk/20 text-chalk/50 cursor-not-allowed rounded-2xl border-2 border-dashed' : tile(on)} block px-3.5 py-3 ${className}`}>
+      <input type="radio" name={name} checked={on} disabled={off} onChange={pick} className="sr-only" />
       <span className="block text-sm font-semibold">{label}</span>
       {hint && <span className="text-chalk/65 mt-0.5 block text-[12px] leading-snug">{hint}</span>}
+      {note && <span className="mt-0.5 block text-[12px] leading-snug font-semibold">{note}</span>}
     </label>
   )
 }
@@ -181,7 +182,8 @@ export function PrintStudio() {
   const [material, setMaterial] = useState<MaterialId>('pla')
   const [colour, setColour] = useState('yellow')
   const [strength, setStrength] = useState<Strength>('normal')
-  const [finish, setFinish] = useState<Finish>('normal')
+  const [layer, setLayer] = useState<Layer>(0.2)
+  const [nozzle, setNozzle] = useState<Nozzle>(0.4)
   const [supports, setSupports] = useState<Supports>('auto')
   const [results, setResults] = useState<ReadonlyMap<string, Result>>(new Map())
   const [working, setWorking] = useState<{ id: string; share: number } | null>(null)
@@ -206,11 +208,18 @@ export function PrintStudio() {
   const current = parts.find((p) => p.id === picked) ?? (parts.length === 1 ? parts[0] : null)
 
   const choiceFor = useCallback(
-    (p: Part): SliceChoice => ({ material, strength, finish, supports: supports === 'file' && !p.supports ? 'auto' : supports }),
-    [material, strength, finish, supports],
+    (p: Part): SliceChoice => ({ material, strength, layer, nozzle, supports: supports === 'file' && !p.supports ? 'auto' : supports }),
+    [material, strength, layer, nozzle, supports],
   )
   const keyFor = useCallback((p: Part) => `${p.rev}|${Object.values(choiceFor(p)).join('|')}`, [choiceFor])
   const colourOf = (p: Part) => mat.colours.find((c) => c.id === (p.colour ?? colour)) ?? mat.colours[0]
+
+  /** A new material or nozzle may not work with the layers chosen before. */
+  const adjust = (m: MaterialId, n: Nozzle) => {
+    const ok = fitting(m, n, layer)
+    setNozzle(ok.nozzle)
+    setLayer(ok.layer)
+  }
 
   const change = (id: string, next: (p: Part) => Part) => setParts((all) => all.map((p) => (p.id === id ? next(p) : p)))
 
@@ -312,8 +321,9 @@ export function PrintStudio() {
     const r = results.get(keyFor(p))
     const ok = r && !('error' in r) ? r : null
     const g = ok ? ok.part + ok.support : 0
-    return { p, tooBig: !fits(p.size, BED), failed: Boolean(r && 'error' in r), ok, grams: g, each: ok ? Math.max(1, Math.ceil(g * mat.perGram)) : 0 }
+    return { p, tooBig: !fits(p.size, BED), failed: Boolean(r && 'error' in r), ok, grams: g, each: ok ? piecePrice(g, material, layer, nozzle) : 0 }
   })
+  const extra = extraOf(layer, nozzle)
   const allReady = rows.length > 0 && rows.every((r) => r.ok)
   const printing = rows.reduce((s, r) => s + r.each * r.p.qty, 0)
   const totalGrams = rows.reduce((s, r) => s + r.grams * r.p.qty, 0)
@@ -329,7 +339,8 @@ export function PrintStudio() {
       ? whatsappPrint({
           material: mat.label,
           strength: strengths.find((s) => s.id === strength)!.label,
-          finish: finishes.find((f) => f.id === finish)!.label,
+          layer: `${layer} mm`,
+          nozzle: `${nozzle} mm`,
           supports: supportName,
           files,
           printing,
@@ -356,7 +367,8 @@ export function PrintStudio() {
         v: 1,
         material,
         strength,
-        finish,
+        layer,
+        nozzle,
         supports,
         files: sources.map((f) => ({ name: f.name.length > 100 ? f.name.slice(-100) : f.name, bytes: f.size })),
         parts: rows.map(({ p, ok, grams, each }) => ({
@@ -677,6 +689,7 @@ export function PrintStudio() {
                 on={material === m.id}
                 pick={() => {
                   setMaterial(m.id)
+                  adjust(m.id, nozzle)
                   if (!m.colours.some((c) => c.id === colour)) setColour(m.colours[0].id)
                 }}
                 label={`${m.label}, ${rupees(m.perGram)} per gram`}
@@ -690,6 +703,17 @@ export function PrintStudio() {
             ))}
           </div>
         </Step>
+
+        {material === 'tpu' && (
+          <Step title="Hardness">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <Choice name="hardness" on pick={() => {}} label="95A" hint="Firm rubber" />
+              {upcoming.hardness.map((u) => (
+                <UpcomingTile key={u.label} {...u} />
+              ))}
+            </div>
+          </Step>
+        )}
 
         <Step title="Colour" value={parts.some((p) => p.colour && p.colour !== colour && mat.colours.some((c) => c.id === p.colour)) ? 'mixed' : undefined}>
           <Swatches
@@ -708,7 +732,7 @@ export function PrintStudio() {
         <Step title="Strength">
           <div className="grid grid-cols-2 gap-2">
             {strengths.map((s) => (
-              <Choice key={s.id} name="strength" on={strength === s.id} pick={() => setStrength(s.id)} label={s.label} hint={s.hint} />
+              <Choice key={s.id} name="strength" on={strength === s.id} pick={() => setStrength(s.id)} label={s.label} hint={s.id === 'normal' ? `${nozzle === 0.2 ? 4 : 2} walls, ${s.hint}` : s.hint} />
             ))}
             {upcoming.strengths.map((u) => (
               <UpcomingTile key={u.label} {...u} />
@@ -716,15 +740,25 @@ export function PrintStudio() {
           </div>
         </Step>
 
-        <Step title="Surface">
-          <div className="grid grid-cols-2 gap-2">
-            {finishes.map((f) => (
-              <Choice key={f.id} name="finish" on={finish === f.id} pick={() => setFinish(f.id)} label={f.label} hint={f.hint} />
-            ))}
-            {upcoming.finishes.map((u) => (
-              <UpcomingTile key={u.label} {...u} />
-            ))}
+        <Step title="Nozzle">
+          <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
+            {nozzles.map((n) => {
+              const no = noNozzle(n.mm, material)
+              return <Choice key={n.mm} name="nozzle" on={nozzle === n.mm} off={no !== null} pick={() => adjust(material, n.mm)} label={`${n.mm} mm`} hint={no ?? n.hint} note={no ? undefined : extraText(printExtra.nozzle[n.mm])} />
+            })}
           </div>
+        </Step>
+
+        <Step title="Layer height">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {layers.map((l) => {
+              const no = noLayer(l.mm, nozzle)
+              return <Choice key={l.mm} name="layer" on={layer === l.mm} off={no !== null} pick={() => setLayer(l.mm)} label={`${l.mm} mm`} hint={no ?? l.hint} note={no || printExtra.nozzle[nozzle] ? undefined : extraText(printExtra.layer[l.mm])} />
+            })}
+          </div>
+          <p className="text-chalk/65 mt-2.5 text-[12px] leading-snug">
+            {printExtra.nozzle[nozzle] ? `Every layer height costs the same with the ${nozzle} mm nozzle: double, never more.` : 'Thin layers take longer to print. A print never costs more than double.'}
+          </p>
         </Step>
 
         <Step title="Supports">
@@ -749,7 +783,7 @@ export function PrintStudio() {
               <dl className="space-y-1.5 text-sm">
                 <div className="flex justify-between gap-4">
                   <dt className="text-chalk/70">
-                    {totalGrams.toFixed(1)} g of {mat.label}, {pieces} {pieces === 1 ? 'piece' : 'pieces'}
+                    {totalGrams.toFixed(1)} g of {mat.label}{extra > 0 && ` (${extra === 1 ? 'double price' : `${Math.round(extra * 100)}% more`} for ${printExtra.nozzle[nozzle] >= extra ? `the ${nozzle} mm nozzle` : `${layer} mm layers`})`}, {pieces} {pieces === 1 ? 'piece' : 'pieces'}
                     {supportGrams >= 0.05 && ` (supports ${supportGrams.toFixed(1)} g)`}
                   </dt>
                   <dd className="font-semibold">{rupees(printing)}</dd>

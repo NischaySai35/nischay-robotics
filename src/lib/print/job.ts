@@ -9,8 +9,8 @@
    ========================================================================= */
 
 import { PRINT_ORDERS_LIVE } from '@/content/switches'
-import { finishes, materials, print, strengths } from '@/content/print'
-import type { Finish, MaterialId, Strength } from '@/content/print'
+import { fitting, layers, materials, nozzles, print, strengths } from '@/content/print'
+import type { Layer, MaterialId, Nozzle, Strength } from '@/content/print'
 import { STATUS_TEXT, accountsOpen } from '@/lib/account/types'
 import type { Order, OrderItem, OrderStatus } from '@/lib/account/types'
 import { isFirebaseConfigured } from '@/lib/firebase.config'
@@ -52,7 +52,8 @@ export type PrintJob = {
   v: 1
   material: MaterialId
   strength: Strength
-  finish: Finish
+  layer: Layer
+  nozzle: Nozzle
   supports: Supports
   files: JobFile[]
   parts: JobPart[]
@@ -62,7 +63,7 @@ export const packJob = (job: PrintJob) => JSON.stringify(job)
 
 const num = (v: unknown, min: number, max: number, or: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : or)
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
-const oneOf = <T extends string>(v: unknown, all: readonly T[]): T => (all.includes(v as T) ? (v as T) : all[0])
+const oneOf = <T extends string | number>(v: unknown, all: readonly T[]): T => (all.includes(v as T) ? (v as T) : all[0])
 
 /** Null when this is not a print order, or the text is broken. Never throws: the text came from a browser. */
 export function readJob(packed: string | undefined): PrintJob | null {
@@ -72,11 +73,12 @@ export function readJob(packed: string | undefined): PrintJob | null {
     const files = (Array.isArray(d.files) ? d.files : []).slice(0, JOB_LIMITS.files) as Record<string, unknown>[]
     const parts = (Array.isArray(d.parts) ? d.parts : []) as Record<string, unknown>[]
     if (!files.length || !parts.length) return null
+    const material = oneOf(d.material, materials.map((m) => m.id))
     return {
       v: 1,
-      material: oneOf(d.material, materials.map((m) => m.id)),
+      material,
       strength: oneOf(d.strength, strengths.map((s) => s.id)),
-      finish: oneOf(d.finish, finishes.map((f) => f.id)),
+      ...fitting(material, oneOf(d.nozzle, nozzles.map((n) => n.mm)), oneOf(d.layer, layers.map((l) => l.mm))),
       supports: oneOf(d.supports, ['auto', 'none', 'file'] as const),
       files: files.map((f) => ({ name: text(f?.name, 200), bytes: num(f?.bytes, 0, 1e9, 0) })),
       parts: parts.map((p) => {
@@ -109,11 +111,12 @@ export const jobGrams = (j: PrintJob) => j.parts.reduce((n, p) => n + p.qty * p.
 export const jobPrice = (j: PrintJob) => j.parts.reduce((n, p) => n + p.qty * p.each, 0)
 export const colourName = (j: PrintJob, id: string) => materials.find((m) => m.id === j.material)?.colours.find((c) => c.id === id)?.label ?? id
 
-/** "PLA, normal strength, smoother surface, automatic supports" */
+/** "PLA, normal strength, 0.2 mm layers, 0.4 mm nozzle, automatic supports" */
 export const jobChoices = (j: PrintJob) => [
   materials.find((m) => m.id === j.material)!.label,
   `${strengths.find((s) => s.id === j.strength)!.label.toLowerCase()} strength`,
-  `${finishes.find((f) => f.id === j.finish)!.label.toLowerCase()} surface`,
+  `${j.layer} mm layers`,
+  `${j.nozzle} mm nozzle`,
   { auto: 'automatic supports', none: 'no supports', file: 'supports from the file' }[j.supports],
 ].join(', ')
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import PrintScene from '@/components/print/PrintScene'
 import type { Shown } from '@/components/print/PrintScene'
 import { inr } from '@/content/catalog'
-import { BED, materials } from '@/content/print'
+import { BED, materials, piecePrice } from '@/content/print'
 import { totals } from '@/lib/account/types'
 import type { Order } from '@/lib/account/types'
 import { message } from '@/lib/account/ui'
@@ -29,7 +29,6 @@ export default function PrintReview({ order, job, files, onPrice }: { order: Ord
   useEffect(() => {
     const { job, files } = first.current
     const stop = new AbortController()
-    const mat = materials.find((m) => m.id === job.material)!
     void (async () => {
       try {
         const [{ loadFile, splitBodies }, { slice }] = await Promise.all([import('@/lib/print/load'), import('@/lib/print/slice')])
@@ -55,9 +54,9 @@ export default function PrintReview({ order, job, files, onPrice }: { order: Ord
             if (p.turn) mesh = turned(mesh, p.turn)
             setDoing(`Weighing ${p.name}…`)
             try {
-              const r = await slice(mesh, { material: job.material, strength: job.strength, finish: job.finish, supports: job.supports === 'file' && !supports ? 'auto' : job.supports }, supports, () => {}, stop.signal)
+              const r = await slice(mesh, { material: job.material, strength: job.strength, layer: job.layer, nozzle: job.nozzle, supports: job.supports === 'file' && !supports ? 'auto' : job.supports }, supports, () => {}, stop.signal)
               const grams = r.part + r.support
-              all[i] = { mesh, lines: r.lines, grams, each: Math.max(1, Math.ceil(grams * mat.perGram)) }
+              all[i] = { mesh, lines: r.lines, grams, each: piecePrice(grams, job.material, job.layer, job.nozzle) }
             } catch {
               all[i] = { mesh, grams: 0, each: 0, why: 'No weight' }
             }

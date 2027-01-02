@@ -5,7 +5,7 @@ import { links, seo } from '@/content/site'
 import { rupees } from '@/content/prices'
 
 export type OrderLine = { name: string; qty: number; colour: string; size: string; grams: number; price: number; notes: readonly string[] }
-export type PrintOrder = { material: string; strength: string; finish: string; supports: string; files: readonly string[]; lines: readonly OrderLine[]; printing: number; delivery: number }
+export type PrintOrder = { material: string; strength: string; layer: string; nozzle: string; supports: string; files: readonly string[]; lines: readonly OrderLine[]; printing: number; delivery: number }
 
 const wa = (lines: readonly string[]) => `${links.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`
 
@@ -20,7 +20,8 @@ export const whatsappPrint = (o: PrintOrder) =>
     '',
     `Material: ${o.material}`,
     `Strength: ${o.strength}`,
-    `Surface: ${o.finish}`,
+    `Layers: ${o.layer}`,
+    `Nozzle: ${o.nozzle}`,
     `Supports: ${o.supports}`,
     `Printing: ${rupees(o.printing)}`,
     `Delivery: ${o.delivery ? rupees(o.delivery) : 'free'}`,
