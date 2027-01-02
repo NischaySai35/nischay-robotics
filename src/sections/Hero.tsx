@@ -113,6 +113,8 @@ export function Hero() {
               ) : (
                 line
               )}
+              {/* Each line is its own block; the space keeps the words apart for search engines and screen readers. */}
+              {i < hero.titleLines.length - 1 && ' '}
             </motion.span>
           ))}
         </h1>

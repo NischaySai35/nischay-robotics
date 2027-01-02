@@ -16,7 +16,7 @@ import { ProductGallery } from '@/components/shop/ProductGallery'
 import { TrustStrip } from '@/pages/Shop'
 import { Link } from '@/components/ui/Link'
 import { Button, Reveal } from '@/components/ui/primitives'
-import { availabilityLabel, categories, deliveryLineFor, freeShippingLine, inr, listed, metaDescription, priceText, store } from '@/content/catalog'
+import { availabilityLabel, categories, deliveryLineFor, freeShippingLine, inr, listed, metaDescription, productTitle, store } from '@/content/catalog'
 import type { CatalogItem, Datasheet, Variant } from '@/content/catalog'
 import { kits } from '@/content/prices'
 import { contact, seo } from '@/content/site'
@@ -369,7 +369,6 @@ export function ProductPage({ item }: { item: CatalogItem }) {
         ...item.specs.map((row) => variant.specs?.find(([k]) => k === row[0]) ?? row),
       ]
     : item.specs
-  const cost = priceText(item)
   const pick = (i: number) => setPicked({ slug: item.slug, i })
   /** The technical facts a buyer looks for first. The full table is further down. */
   const mainSpecs = specs.filter(([k]) => k !== (item.variantLabel ?? 'Version') && k !== 'Warranty' && k !== 'Age').slice(0, 6)
@@ -383,7 +382,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
   ]
 
   usePageMeta({
-    title: `${item.name}${cost ? ` — ${cost}` : ''} | Nischay Robotics`,
+    title: productTitle(item),
     description: metaDescription(item),
     path: `/shop/${item.slug}`,
     image: item.shareImage ?? item.images[0],
@@ -588,6 +587,20 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                 <ul className="text-chalk/70 mt-3 list-disc space-y-1.5 pl-5 text-sm">
                   {item.inBox.map((x) => (
                     <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {item.seeAlso && (
+              <>
+                <h3 className="mt-8 text-base font-semibold">Goes well with</h3>
+                <ul className="mt-3 space-y-1.5 text-sm">
+                  {item.seeAlso.map((x) => (
+                    <li key={x.to}>
+                      <Link to={x.to} className="text-accent hover:text-sun font-semibold underline underline-offset-4">
+                        {x.label}
+                      </Link>
+                    </li>
                   ))}
                 </ul>
               </>

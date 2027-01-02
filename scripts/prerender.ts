@@ -32,18 +32,19 @@ import madeShare from '../src/content/share.json' with { type: 'json' }
 import madeThumbs from '../src/content/thumbs.json' with { type: 'json' }
 import { shareFacts } from '../src/content/prices.ts'
 import { createServer, loadEnv } from 'vite'
-import { SHOP_DESCRIPTION, availabilityLabel, backorderLine, categories, isShoppable, listed, metaDescription, priceText, store } from '../src/content/catalog.ts'
+import { SHOP_DESCRIPTION, availabilityLabel, backorderLine, categories, isShoppable, listed, metaDescription, priceText, productTitle, store } from '../src/content/catalog.ts'
 import type { CatalogItem } from '../src/content/catalog.ts'
 import { docToText, facts, faq, plain, posts, publishedDocs, social } from '../src/content/docs.ts'
 import { policies } from '../src/content/policies.ts'
 import { ACCOUNTS_LIVE } from '../src/content/switches.ts'
 import { keepOldAssets } from './keep-assets.ts'
-import { contact, pages, seo } from '../src/content/site.ts'
-import { print } from '../src/content/print.ts'
+import { SHOP_TITLE_TEXT, contact, pageDescription, pageTitle, pages, seo } from '../src/content/site.ts'
+import { print, printFaq } from '../src/content/print.ts'
 import { wires } from '../src/content/wires.ts'
 import {
   breadcrumbJsonLd,
   docJsonLd,
+  faqJsonLd,
   organizationJsonLd,
   productJsonLd,
   shippingFeeFor,
@@ -129,8 +130,8 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
     if (p.path === '/shop') continue
     list.push({
       path: p.path,
-      title: `${p.label} — Nischay Robotics`,
-      description: p.blurb,
+      title: pageTitle(p),
+      description: pageDescription(p),
       priority: 0.6,
       jsonLd: { 'ld-breadcrumb': breadcrumbJsonLd(seo.url, [{ name: 'Home', path: '/' }, { name: p.label, path: p.path }]) },
     })
@@ -153,7 +154,7 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
 
   list.push({
     path: '/shop',
-    title: 'Shop — Nischay Robotics',
+    title: SHOP_TITLE_TEXT,
     description: SHOP_DESCRIPTION,
     priority: 0.9,
     jsonLd: { 'ld-breadcrumb': breadcrumbJsonLd(seo.url, [{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }]) },
@@ -173,16 +174,17 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
       title: print.title,
       description: print.description,
       priority: 0.8,
-      jsonLd: { 'ld-breadcrumb': breadcrumbJsonLd(seo.url, [{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: print.name, path: print.path }]) },
+      jsonLd: {
+        'ld-breadcrumb': breadcrumbJsonLd(seo.url, [{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: print.name, path: print.path }]),
+        'ld-faq': faqJsonLd(printFaq),
+      },
     })
 
   for (const p of listed) {
-    const cost = priceText(p)
-    const price = cost ? ` — ${cost}` : ''
     const product = productJsonLd(p, seo.url, summaries.get(p.slug))
     list.push({
       path: `/shop/${p.slug}`,
-      title: `${p.name}${price} | Nischay Robotics`,
+      title: productTitle(p),
       description: metaDescription(p),
       image: p.shareImage ?? p.images[0],
       imageAlt: p.name,
@@ -388,6 +390,11 @@ ${['/build', '/build/two-wheel-rover', '/build/desk-lamp', '/build/pick-and-plac
 ${v1.map((p) => `- [${p.name}](${u(`/shop/${p.slug}`)}): ${priceText(p) ?? 'price on request'}, ${availabilityLabel[p.availability].toLowerCase()}. ${p.short}`).join('\n')}
 - [All products](${u('/shop')})
 
+## Also in the shop
+
+${listed.filter((p) => !p.kit && !p.part && p.availability !== 'preorder' && p.price !== null).map((p) => `- [${p.name}](${u(`/shop/${p.slug}`)}): ${priceText(p)}, ${availabilityLabel[p.availability].toLowerCase()}. ${p.short}`).join('\n')}
+- [${wires.name}](${u(wires.path)}): ${wires.description}
+${print.live ? `- [3D printing service](${u(print.path)}): ${print.description}\n` : ''}
 ## Company
 
 ${['/about', '/contact', '/blog'].map(docLine).join('\n')}

@@ -492,11 +492,15 @@ export type ChannelIcon = (typeof channels)[number]['icon']
  * at the bottom of each page and the site search. `image` is the home-page
  * card cover (null = Discord tile).
  */
+/** In the browser tab and in search results. Also used by the shop page itself. */
+export const SHOP_TITLE_TEXT = 'Robotics Shop: TETROBOT Kits, SO-101 Arms, ST3215 Servos, 3D Printing | Nischay Robotics'
+
 export const pages = [
   {
     path: '/shop',
     label: 'Shop',
     kicker: 'Shop',
+    title: SHOP_TITLE_TEXT,
     blurb: 'Tetrobot kits, single modules and tool tips, SO-101 robot arms and the parts we build with, with prices and delivery details.',
     image: '/products/tetrobot-v1/hero-rover.jpg',
   },
@@ -504,6 +508,7 @@ export const pages = [
     path: '/modules',
     label: 'R&D pre-orders',
     kicker: 'R&D pre-orders',
+    title: 'Self-Reconfiguring Robot Modules: R&D Pre-orders | Nischay Robotics',
     blurb: 'The self-reconfiguring R&D line, open for pre-order on a waitlist: prices, what would ship in the box, and how the waitlist works.',
     image: '/visuals/cfg-09-thumb.jpg',
   },
@@ -511,6 +516,7 @@ export const pages = [
     path: '/shapes',
     label: 'Shapes',
     kicker: 'Evidence',
+    title: `${configurations.length} Robot Shapes from the Same Two Module Chains | Nischay Robotics`,
     blurb: `${configurations.length} bodies rebuilt from the same two module chains, plus the clip of them rolling on four, three and two wheels.`,
     image: '/visuals/cfg-05-thumb.jpg',
   },
@@ -518,6 +524,8 @@ export const pages = [
     path: '/software',
     label: 'Software',
     kicker: 'The software',
+    title: 'Tetrobot App Download (Windows, Android) and Robot Software | Nischay Robotics',
+    description: 'Download the free Tetrobot app for Windows and Android and control your TETROBOT from a phone or computer. Plus the graph-native runtime, our research on robots that rebuild themselves.',
     blurb: "Why a kinematic tree can't describe a robot that rebuilds itself, and the graph-native runtime built to do it instead.",
     image: '/visuals/cfg-18-thumb.jpg',
   },
@@ -525,6 +533,7 @@ export const pages = [
     path: '/prototypes',
     label: 'Prototypes',
     kicker: 'Build videos',
+    title: 'TETROBOT Videos: Real Robot Demos and Prototypes | Nischay Robotics',
     blurb: 'TETROBOT V1.0 on film, the R&D prototype, the award-winning modular arm and where it all started.',
     image: '/visuals/shape-shift-poster.jpg',
   },
@@ -532,6 +541,7 @@ export const pages = [
     path: '/company',
     label: 'Company',
     kicker: 'Company',
+    title: 'Company and Partnerships: Nischay Robotics, Bengaluru',
     blurb: 'Partnerships, background and how it started, plus ways to work with us: incubation, lab access and funding.',
     image: '/visuals/cfg-14-thumb.jpg',
   },
@@ -539,6 +549,7 @@ export const pages = [
     path: '/community',
     label: 'Community',
     kicker: 'Community & contact',
+    title: 'Contact and Community: Discord, WhatsApp, Email | Nischay Robotics',
     blurb: 'Join the Discord, the main place to talk to us, or reach us by email, WhatsApp, LinkedIn and the rest.',
     image: null,
   },
@@ -546,11 +557,16 @@ export const pages = [
 
 export type PageInfo = (typeof pages)[number]
 
+/** The title of a page in the browser tab and in search results. */
+export const pageTitle = (p: { label: string; title?: string }) => p.title ?? `${p.label} — Nischay Robotics`
+/** The line under that title in search results. `blurb` stays the short line shown on the site. */
+export const pageDescription = (p: { blurb: string; description?: string }) => p.description ?? p.blurb
+
 /** Look a page up by its path — immune to reordering `pages`. */
 export const pageAt = (path: PageInfo['path']): PageInfo => pages.find((p) => p.path === path)!
 
 export const seo = {
-  title: 'Nischay Robotics — TETROBOT modular robot building blocks',
+  title: 'Nischay Robotics — TETROBOT Modular Robot Kits, Built in Bengaluru',
   description: `TETROBOT: modular robot kits you join by hand into rovers, arms and lamps. Small ${rupees(kits.small.price)}, Large ${rupees(kits.large.price)}, Mega ${rupees(kits.mega.price)}. Built in Bengaluru.`,
   /** Link-preview picture for pages without their own. Made by scripts/share_images.py. */
   shareImage: '/share/kits.jpg',

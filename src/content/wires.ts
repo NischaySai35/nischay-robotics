@@ -14,9 +14,9 @@ export const wires = {
   line: 'Custom wires and plugs',
   promise: 'Any length. Even 1 piece.',
   lead: 'For robots, drones and other projects. Tell us the plugs and the length. We send you the price on WhatsApp, then make your wire and test it.',
-  title: 'Tetro-Wires: custom wires and plugs, any length | Nischay Robotics',
+  title: 'Custom Wires and Cables: JST, XT30, XT60 and Servo Plugs, Any Length | Tetro-Wires',
   description:
-    'Custom wires with the plugs you need, for robots, drones and other projects. Any length, even 1 piece. Choose the plugs and get the price on WhatsApp.',
+    'Custom wires and cables with the plugs you need: JST XH, PH and GH, XT30, XT60, hobby servo and ST3215 servo plugs. Any length, even 1 piece. Choose the plugs and get the price on WhatsApp.',
 } as const
 
 /** The first ready-made product. Change `ready` to true once packs are made, tested and priced. */

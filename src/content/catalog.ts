@@ -25,6 +25,8 @@ import { products as moduleProducts } from './site.ts'
 import { canDrive, countText, kitContents, kitContentsText, kits, moduleCount, parts, rupees, servoPrices, so101Prices } from './prices.ts'
 import type { Kit, KitId, PartId } from './prices.ts'
 import { renderSrc } from './renders.ts'
+import { print } from './print.ts'
+import { wires } from './wires.ts'
 
 /* -- Store policies ---------------------------------------------------------
    Shown on every product page and on the policy pages, AND sent to Google as
@@ -72,7 +74,7 @@ export const store = {
   },
 } as const
 
-export const SHOP_DESCRIPTION = `Tetrobot Kit V1.0 Small ${rupees(kits.small.price)}, Large ${rupees(kits.large.price)} and Mega ${rupees(kits.mega.price)}, single modules and tool tips, and SO-101 robot arms. Built in Bengaluru, delivered across India.`
+export const SHOP_DESCRIPTION = `TETROBOT modular robot kits from ${rupees(kits.small.price)}, single modules and tool tips, LeRobot SO-101 robot arms, ST3215 bus servos, custom wires and 3D printing. Built in Bengaluru, delivered across India.`
 
 export const freeShippingLine = `Free shipping on orders over ${rupees(store.shipping.freeAbove)}`
 export const deliveryLine = `Delivered anywhere in India in ${store.shipping.deliveryDays.join('–')} days, shipped from Bengaluru`
@@ -142,6 +144,10 @@ export type CatalogItem = {
   /** URL name: /shop/<slug>. Lowercase-and-dashes; never change it once live. */
   slug: string
   name: string
+  /** The name in the browser tab and in search results, when it should carry words people search that the name on the page leaves out. */
+  searchName?: string
+  /** Other pages of ours that go with this product: shown as links on its page. */
+  seeAlso?: readonly { to: string; label: string }[]
   brand: string
   category: CategoryId
   /** Your own stock code. Must be unique. */
@@ -312,8 +318,20 @@ const kit = mod('kit')
 /** Made from this file by scripts/so101_datasheet.ts. Run it again after changing an SO-101 fact. */
 const SO101_DATASHEET: Datasheet = { label: 'SO-101 datasheet (PDF)', url: '/datasheets/so101-nischay-robotics.pdf' }
 
+/** Links on the SO-101 pages to what goes with an arm. */
+const SO101_SEE_ALSO = [
+  { to: '/shop/feetech-st3215-servo-12v-30kg', label: 'Spare ST3215 servos' },
+  { to: wires.path, label: 'Servo cables in any length' },
+  { to: '/shop#so101', label: 'All SO-101 arms, kits and printed parts' },
+] as const
+const SO101_PARTS_SEE_ALSO = [
+  { to: '/shop/feetech-st3215-servo-12v-30kg', label: 'ST3215 servos for your arm' },
+  ...(print.live ? [{ to: print.path, label: '3D printing of your own parts' }] : []),
+  { to: '/shop#so101', label: 'All SO-101 arms, kits and printed parts' },
+] as const
+
 const SO101_CREDIT =
-  'SO-101 is an open-source design by TheRobotStudio and Hugging Face (Apache-2.0); product photos are from that project. Built, calibrated and sold by Nischay Robotics.'
+  'SO-101, also written SO-ARM101 or SO101, is an open-source design by TheRobotStudio and Hugging Face (Apache-2.0); product photos are from that project. Built, calibrated and sold by Nischay Robotics.'
 
 /* Each SO-101 arm comes in a 7.4V and a 12V version; the 7.4V one is cheaper
    and is the default. Prices: prices.ts.                                     */
@@ -450,6 +468,7 @@ const APP_TEXT =
 const kitBase = (k: Kit) => ({
   slug: k.slug,
   name: k.name,
+  searchName: `${k.name}: Modular Robot Kit`,
   brand: 'Nischay Robotics',
   category: 'kits' as const,
   kit: k.id,
@@ -837,6 +856,8 @@ export const catalog: readonly CatalogItem[] = [
   {
     slug: 'so101-leader-follower-kit',
     name: 'SO-101 Robot Arm Kit — Leader + Follower',
+    searchName: 'LeRobot SO-101 Robot Arm Kit — Leader + Follower, Assembled',
+    seeAlso: SO101_SEE_ALSO,
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-LF',
@@ -873,6 +894,8 @@ export const catalog: readonly CatalogItem[] = [
   {
     slug: 'so101-follower-arm',
     name: 'SO-101 Follower Arm',
+    searchName: 'LeRobot SO-101 Follower Arm, Assembled',
+    seeAlso: SO101_SEE_ALSO,
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-F',
@@ -908,6 +931,8 @@ export const catalog: readonly CatalogItem[] = [
   {
     slug: 'so101-diy-kit-leader-follower',
     name: 'SO-101 DIY Kit — Leader + Follower (Unassembled)',
+    searchName: 'LeRobot SO-101 DIY Kit — Leader + Follower',
+    seeAlso: SO101_SEE_ALSO,
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-LF-DIY',
@@ -945,6 +970,8 @@ export const catalog: readonly CatalogItem[] = [
   {
     slug: 'so101-diy-kit-follower',
     name: 'SO-101 DIY Kit — Follower Arm (Unassembled)',
+    searchName: 'LeRobot SO-101 DIY Kit — Follower Arm',
+    seeAlso: SO101_SEE_ALSO,
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-F-DIY',
@@ -982,6 +1009,7 @@ export const catalog: readonly CatalogItem[] = [
   {
     slug: 'so101-printed-parts-leader-follower',
     name: 'SO-101 3D-Printed Parts — Leader + Follower Set',
+    seeAlso: SO101_PARTS_SEE_ALSO,
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-PRINT-LF',
@@ -1014,6 +1042,7 @@ export const catalog: readonly CatalogItem[] = [
   {
     slug: 'so101-printed-parts-single-arm',
     name: 'SO-101 3D-Printed Parts — One Arm',
+    seeAlso: SO101_PARTS_SEE_ALSO,
     brand: 'Nischay Robotics',
     category: 'arms',
     sku: 'NR-SO101-PRINT-1',
@@ -1043,6 +1072,11 @@ export const catalog: readonly CatalogItem[] = [
   {
     slug: 'feetech-st3215-servo-12v-30kg',
     name: 'Waveshare / Feetech ST3215 Serial Bus Servo — 12V and 7.4V',
+    searchName: 'ST3215 Serial Bus Servo Motor (Feetech STS3215, Waveshare) — 12V and 7.4V',
+    seeAlso: [
+      { to: '/shop#so101', label: 'LeRobot SO-101 arms and kits that use this servo' },
+      { to: wires.path, label: 'Servo cables in any length' },
+    ],
     brand: 'Feetech',
     category: 'components',
     sku: 'NR-ST3215-7V',
@@ -1152,6 +1186,12 @@ export const hasPriceRange = (p: Pick<CatalogItem, 'variants'>) => new Set(p.var
 /** '₹4,999', or 'from ₹29,999' when the product has versions; null when there is no price. */
 export const priceText = (p: Pick<CatalogItem, 'price' | 'variants'>) =>
   p.price === null ? null : hasPriceRange(p) ? `from ${rupees(p.price)}` : rupees(p.price)
+
+/** A product page's title in the browser tab and in search results: name, price, shop. */
+export const productTitle = (p: Pick<CatalogItem, 'name' | 'searchName' | 'price' | 'variants'>) => {
+  const cost = priceText(p)
+  return `${p.searchName ?? p.name}${cost ? ` — ${cost}` : ''} | Nischay Robotics`
+}
 
 /** A product page's search-result description. Pre-orders never claim to ship. */
 export const metaDescription = (p: CatalogItem) => {
