@@ -11,6 +11,7 @@
    ========================================================================= */
 
 import { deliveryLine, imageAlt, imageNote, store } from './catalog.ts'
+import { ROVER_PATH } from './drafts.ts'
 import { countText, kits, parts, rupees, saving } from './prices.ts'
 import type { Kit, KitId } from './prices.ts'
 
@@ -41,7 +42,7 @@ const build = (kit: KitId, title: string, body: string, src: string, to?: string
 })
 
 const drivingBuilds = (kit: KitId): Build[] => [
-  build(kit, 'Rover', 'Four wheels and a gripper. It drives up and picks things up.', `${V1}rover-gripper.jpg`, '/build/two-wheel-rover'),
+  build(kit, 'Rover', 'Four wheels and a gripper. It drives up and picks things up.', `${V1}rover-gripper.jpg`, ROVER_PATH),
   build(kit, 'Arm', 'Modules in a chain, with the Gripper Tip on the end.', `${LOCK}arm-gripper.jpg`, '/build/pick-and-place-arm'),
   build(kit, 'Desk lamp', 'A tall build with the Camera & Light Tip on top. Aim the light from the app.', `${LOCK}tower-head.jpg`, '/build/desk-lamp'),
   build(kit, 'Camera robot', 'A rover with the Camera & Light Tip, so you see what it sees.', `${V1}rover-camera-side.jpg`),
@@ -59,9 +60,9 @@ export const kitBuilds: Readonly<Record<KitId, readonly Build[]>> = {
 /* -- How it works ---------------------------------------------------------- */
 
 export const howItWorks: readonly { title: string; body: string }[] = [
-  { title: 'Push', body: 'With the Master Box switched off, push a part straight on. Any part fits any other part.' },
+  { title: 'Push', body: 'With the Master Box switched off, line up the marks on the two faces and push the part straight on. Any part fits any other part.' },
   { title: 'Click', body: 'It clicks into place. No tools and no screws.' },
-  { title: 'Locked', body: 'The part is held, and power and data pass through. No wires to plug.' },
+  { title: 'Locked', body: 'The part is held, and power and data pass through. No wires to plug. To take it off, press all four buttons on the connector and pull.' },
   { title: 'The app detects the shape', body: 'Switch on, join the robot’s Wi-Fi and press Auto-detect robot. The app shows what you built.' },
 ]
 

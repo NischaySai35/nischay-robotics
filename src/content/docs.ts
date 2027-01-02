@@ -24,9 +24,14 @@
    ========================================================================= */
 
 import { imageAlt, store } from './catalog.ts'
-import { canDrive, countText, kitContentsText, kitList, kits, partIds, parts, rupees, saving, separatePrice } from './prices.ts'
+import { canDrive, countText, kitContentsText, kitList, kits, partIds, parts, printPrices, rupees, saving, separatePrice, servoPrices, so101Prices } from './prices.ts'
+import { print } from './print.ts'
+import { wires } from './wires.ts'
 import type { Kit } from './prices.ts'
 import { renderSrc } from './renders.ts'
+import { ROVER_PATH, ROVER_PATH_OLD, guidesOn } from './drafts.ts'
+import { buildGuides, gettingStartedSections, ros2Sections, so101IndiaPostSections, so101Sections, st3215PostSections } from './guides.ts'
+import type { BuildGuide } from './guides.ts'
 import { contact, kitVideo, links, videos } from './site.ts'
 
 /* -- Canonical facts --------------------------------------------------------
@@ -96,6 +101,10 @@ export type Block =
   | { p: string }
   | { ul: readonly string[] }
   | { steps: readonly { title: string; body: string }[] }
+  /** Commands to copy, shown in a fixed-width box. */
+  | { code: string }
+  /** Something that is not there yet: the shared grey Upcoming button with this name on it. */
+  | { upcoming: string }
   | { cards: readonly { title: string; body: string; to?: string; src?: string; alt?: string }[] }
   | { image: { src: string; alt: string; caption?: string } }
   | { video: { id: string; title: string; caption: string } }
@@ -154,7 +163,7 @@ const IMG = {
   towerStart: { src: '/products/tetrobot-lock/tower-start.jpg', alt: 'A TETROBOT tower being built by hand, with a spare module and the gripper waiting beside it' },
 } as const
 
-// TODO: replace with real steps per guide when the founder sends them.
+// Shown while the real steps (guides.ts) are still switched off.
 const STEPS_COMING_SOON =
   '**Step-by-step instructions coming soon.** Want to see this build in action? [Book a demo](/contact).'
 
@@ -192,7 +201,55 @@ function guide(g: {
   about: string
   /** Which kit to get for it. */
   kit: string
+  /** The real steps (guides.ts). Shown only while the guides are switched on. */
+  real?: {
+    path?: string
+    label?: string
+    title: string
+    description: string
+    h1?: string
+    lead?: string
+    about?: string
+    main: BuildGuide
+    /** A second build on the same page. */
+    more?: { id: string; label: string; intro: string; img?: { src: string; alt: string; caption?: string }; guide: BuildGuide }
+  }
 }): Doc {
+  if (g.real && guidesOn) {
+    const r = g.real
+    const part = (x: BuildGuide, id: string, name?: string): DocSection[] =>
+      (
+        [
+          [`${id}parts`, 'What you need', [{ ul: x.parts }, { p: x.kitLine }]],
+          [`${id}steps`, 'Build it', [{ steps: x.build }]],
+          [`${id}use`, 'Use it', [{ steps: x.use }]],
+          [`${id}notes`, 'Good to know', [{ ul: x.notes }]],
+        ] as const
+      ).map(([sid, label, blocks]) => ({ id: sid, label: name ? `${name}: ${label.toLowerCase()}` : label, blocks }))
+    return {
+      path: r.path ?? g.path,
+      label: r.label ?? g.label,
+      kicker: 'Build guide',
+      kind: 'howto',
+      parent: { label: 'Build guides', path: '/build' },
+      title: r.title,
+      description: r.description,
+      h1: r.h1 ?? g.h1,
+      lead: r.lead ?? g.lead,
+      image: g.img.src,
+      imageAlt: g.img.alt,
+      sections: [
+        { id: 'what', label: 'What you build', blocks: [{ p: r.about ?? g.about }, { image: g.img }] },
+        ...part(r.main, ''),
+        ...(r.more
+          ? [
+              { id: r.more.id, label: r.more.label, blocks: [{ p: r.more.intro }, ...(r.more.img ? [{ image: r.more.img }] : [])] },
+              ...part(r.more.guide, `${r.more.id}-`, r.more.label),
+            ]
+          : []),
+      ],
+    }
+  }
   return {
     path: g.path,
     label: g.label,
@@ -236,6 +293,26 @@ export const faq: readonly { q: string; a: string }[] = [
   { q: 'Can I book a TETROBOT demo for my school, college or workshop?', a: `Yes. Tell us about your workshop, lab or event on the [contact page](/contact) or email ${contact.email}.` },
   { q: 'What warranty does TETROBOT have?', a: `${store.kitWarrantyMonths} months from delivery on the motors and electronics of kits, modules and tool tips. See [what is covered](/policies/warranty).` },
   { q: 'What age is TETROBOT for?', a: `Age ${store.kitMinAge} and above. It is lab equipment, not a toy. Read the [safety page](/policies/safety) before you switch it on.` },
+  {
+    q: 'Do you sell LeRobot SO-101 robot arms in India?',
+    a: `Yes. The SO-101 (also written SO-ARM101) is sold as an assembled and tested [leader + follower pair](/shop/so101-leader-follower-kit) from ${rupees(so101Prices.leaderFollower.v7)}, as a [follower arm alone](/shop/so101-follower-arm) from ${rupees(so101Prices.follower.v7)}, as DIY kits you build yourself, and as 3D-printed parts only. Each arm comes with 7.4V or 12V servos. SO-101 items are on backorder: delivered anywhere in India within ${store.shipping.backorder.days} days. See [all SO-101 items](/shop#so101).`,
+  },
+  {
+    q: 'Do you sell ST3215 servo motors?',
+    a: `Yes. The [ST3215 serial bus servo](/shop/feetech-st3215-servo-12v-30kg) (Feetech STS3215, also sold by Waveshare) comes in five versions, 7.4V and 12V, from ${rupees(Math.min(...Object.values(servoPrices)))}. It is the servo inside TETROBOT modules and SO-101 arms. The product page compares the versions and shows which are in stock.`,
+  },
+  ...(print.live
+    ? [
+        {
+          q: 'Do you offer 3D printing?',
+          a: `Yes. Our [3D printing service](${print.path}) is FDM printing in PLA (${rupees(printPrices.pla)} per gram) and flexible TPU 95A (${rupees(printPrices.tpu)} per gram). You add your STL, STEP, 3MF or OBJ file on the page and see the weight and the price at once. ${print.lead}`,
+        },
+      ]
+    : []),
+  {
+    q: 'Do you make custom wires and cables?',
+    a: `Yes. [${wires.name}](${wires.path}) makes wires with the plugs you choose, in any length, even 1 piece: JST XH, PH and GH, XT30, XT60, hobby servo and ST3215 servo plugs. You choose the plugs on the page and get the price on WhatsApp.`,
+  },
   { q: 'Do you ship outside India?', a: 'Not yet. Orders ship from Bengaluru to every state and union territory in India.' },
   { q: 'Where is Nischay Robotics based?', a: 'Bengaluru, Karnataka, India.' },
   { q: 'Has TETROBOT won any awards?', a: facts.milestones[0] },
@@ -316,8 +393,8 @@ export const docs: readonly Doc[] = [
           {
             cards: [
               { title: 'Pick-and-place arm', body: 'Modules joined into an arm, gripper on the end.', to: '/build/pick-and-place-arm', ...IMG.arm },
-              { title: 'Rover', body: 'The Master Box with a wheel on each side.', to: '/build/two-wheel-rover', ...IMG.roverCross },
-              { title: 'Rover with a gripper', body: 'Four wheels to drive, and a gripper in front.', to: '/build/two-wheel-rover', ...IMG.roverGripper },
+              { title: 'Rover', body: 'The Master Box with a wheel on each side.', to: ROVER_PATH, ...IMG.roverCross },
+              { title: 'Rover with a gripper', body: 'Four wheels to drive, and a gripper in front.', to: guidesOn ? `${ROVER_PATH}#with-arm` : ROVER_PATH, ...IMG.roverGripper },
               { title: 'Camera robot', body: 'A rover with the Camera & Light Tip, so it sees where it goes.', to: '/how-it-works', ...IMG.roverCamera },
               { title: 'Adjustable desk lamp', body: 'A tall build with the camera + light tip on top.', to: '/build/desk-lamp', ...IMG.towerHead },
             ],
@@ -453,7 +530,9 @@ export const docs: readonly Doc[] = [
     description:
       'Step-by-step TETROBOT build guides: a two-wheeled rover, an adjustable desk lamp and a pick-and-place robot arm, all from the same modular robot parts.',
     h1: 'TETROBOT build guides',
-    lead: 'Three builds from the same parts. Each one starts the same way — charge, get the app, connect. Full step-by-step instructions are coming soon.',
+    lead: guidesOn
+      ? 'Three builds from the same parts, step by step. New to TETROBOT? Start with the Getting started page.'
+      : 'Three builds from the same parts. Each one starts the same way — charge, get the app, connect. Full step-by-step instructions are coming soon.',
     image: IMG.armReach.src,
     imageAlt: IMG.armReach.alt,
     sections: [
@@ -463,17 +542,38 @@ export const docs: readonly Doc[] = [
         blocks: [
           {
             cards: [
-              { title: 'Build a 2-wheel rover', body: 'A rover on mecanum wheel tips, and the same rover with a gripper arm. Needs wheels: Large or Mega kit.', to: '/build/two-wheel-rover', ...IMG.roverGripper },
+              guidesOn
+                ? { title: 'Build a four-wheel rover', body: 'Four mecanum wheels on the Master Box, then the same rover with a gripper arm. Needs wheels: Large or Mega kit.', to: ROVER_PATH, ...IMG.roverCross }
+                : { title: 'Build a 2-wheel rover', body: 'A rover on mecanum wheel tips, and the same rover with a gripper arm. Needs wheels: Large or Mega kit.', to: ROVER_PATH, ...IMG.roverGripper },
               { title: 'Make a desk lamp', body: 'An adjustable desk lamp with the Camera & Light Tip, aimed from the app. Works with every kit.', to: '/build/desk-lamp', ...IMG.towerHead },
               { title: 'Pick-and-place arm', body: 'A robot arm with the Gripper Tip that picks something up and puts it down. Works with every kit.', to: '/build/pick-and-place-arm', ...IMG.arm },
             ],
           },
         ],
       },
+      ...(guidesOn
+        ? [
+          {
+            id: 'more',
+            label: 'More guides',
+            blocks: [
+              {
+                cards: [
+                  { title: 'Getting started', body: 'Charge, connect, first move, and fixes for common problems.', to: '/getting-started' },
+                  { title: 'TETROBOT with ROS 2', body: 'What the ROS 2 package does and how it is used. The download is upcoming.', to: '/ros2' },
+                  { title: 'SO-101 setup guide', body: 'LeRobot install, calibration and the first run of an SO-101 arm.', to: '/so101-setup' },
+                ],
+              },
+            ],
+          },
+          ]
+        : []),
       {
         id: 'setup',
         label: 'Before every build',
-        blocks: [{ steps: SETUP_STEPS }],
+        blocks: guidesOn
+          ? [{ steps: SETUP_STEPS }, { p: 'First time? The [Getting started page](/getting-started) goes through charging, connecting and your first move, with fixes for common problems.' }]
+          : [{ steps: SETUP_STEPS }],
       },
     ],
   },
@@ -488,18 +588,42 @@ export const docs: readonly Doc[] = [
     img: IMG.arm,
     kit: `**Kits with the parts for an arm:** ${kitsFor((k) => k.contents.gripper > 0)}.`,
     about: 'A pick-and-place arm is one of the TETROBOT demo builds: modules joined by hand into an arm, with the gripper tip on the end. You pose it with the joint sliders in the app and play the poses back as a motion.',
+    real: {
+      title: 'Build a Pick-and-Place Robot Arm with TETROBOT',
+      description: 'Step by step: join a TETROBOT Master Box, two modules and the Gripper Tip into a robot arm, then pick something up and save the move in the app.',
+      main: buildGuides.arm,
+    },
   }),
   guide({
-    path: '/build/two-wheel-rover',
+    path: ROVER_PATH_OLD,
     label: '2-wheel rover',
     title: 'Build a Two-Wheeled Rover with TETROBOT',
     description:
       'Build guide: a two-wheeled TETROBOT rover with mecanum wheel tips, plus the wheeled rover with a gripper arm. Full steps coming soon.',
     h1: 'Build a 2-wheel rover',
     lead: 'A TETROBOT that rolls on mecanum wheel tips — and the same rover with a gripper arm on top.',
-    img: { ...IMG.roverGripper, caption: 'Photo: a rover with four wheels and the gripper, built from the Large kit.' },
+    img: guidesOn
+      ? { ...IMG.roverCross, caption: 'Photo: the cross rover. A Mecanum Wheel Tip on each face of the Master Box.' }
+      : { ...IMG.roverGripper, caption: 'Photo: a rover with four wheels and the gripper, built from the Large kit.' },
     kit: `**Kits with wheels:** ${kitsFor(canDrive)}. ${kits.small.size}: ${kits.small.notIncluded}`,
     about: 'The two-wheeled rover and the wheeled rover with a gripper arm are TETROBOT demo builds. Both use the mecanum wheel tip; the second adds the gripper.',
+    real: {
+      path: ROVER_PATH,
+      label: 'Rover',
+      title: 'Build a Four-Wheel Rover with TETROBOT (was the Two-Wheel Rover Guide)',
+      description: 'The four-wheel rover guide, earlier called the two-wheel rover. Step by step: four Mecanum Wheel Tips on the TETROBOT Master Box make a rover that drives forward, sideways and turns. Then add an arm with a gripper.',
+      h1: 'Build a four-wheel rover',
+      lead: 'Four Mecanum Wheel Tips on the Master Box: the smallest TETROBOT that drives. Then the same rover with an arm and a gripper.',
+      about: 'This guide was called the 2-wheel rover before. The rover stands on four wheels, so that is its name now. The cross rover is the quickest TETROBOT build: the Master Box and four Mecanum Wheel Tips, no modules. It drives forward, sideways and turns on the spot. Further down, the same wheels carry an arm with a gripper.',
+      main: buildGuides.rover,
+      more: {
+        id: 'with-arm',
+        label: 'Rover with an arm',
+        intro: 'The next step: the same four wheels, with an arm and a gripper in front. It drives up to something, picks it up and carries it away.',
+        img: { ...IMG.rover, caption: 'Photo: a rover with four wheels, a gripper and a camera.' },
+        guide: buildGuides.roverArm,
+      },
+    },
   }),
   guide({
     path: '/build/desk-lamp',
@@ -512,7 +636,63 @@ export const docs: readonly Doc[] = [
     img: IMG.towerHead,
     kit: `**Kits with the Camera & Light Tip:** ${kitsFor((k) => k.contents.camera > 0)}.`,
     about: 'The adjustable desk lamp is a TETROBOT demo build. The camera + light tip carries an ESP32-CAM camera and 16 colour LEDs, and also works as a desk light.',
+    real: {
+      title: 'Make an Adjustable Robotic Desk Lamp with TETROBOT',
+      description: 'Step by step: stack TETROBOT modules on the Master Box, put the Camera & Light Tip on top, then aim the lamp and set its light from the app.',
+      main: buildGuides.lamp,
+    },
   }),
+
+  /* ------------------------------------------------------- getting started */
+  {
+    path: '/getting-started',
+    label: 'Getting started',
+    kicker: 'Getting started',
+    kind: 'page',
+    draft: !guidesOn,
+    title: 'Getting Started with TETROBOT — Charge, Connect, First Move',
+    description:
+      'Your first hour with a TETROBOT kit: get the app, charge, join the parts, connect over the robot’s own Wi-Fi, make the first move, and fix common problems.',
+    h1: 'Getting started with TETROBOT',
+    lead: 'From the box to the first move: get the app, charge, build, connect and drive. With fixes for the problems people meet first.',
+    image: IMG.kit.src,
+    imageAlt: IMG.kit.alt,
+    sections: gettingStartedSections,
+  },
+
+  /* ------------------------------------------------------------------ ROS 2 */
+  {
+    path: '/ros2',
+    label: 'ROS 2',
+    kicker: 'For developers',
+    kind: 'page',
+    draft: !guidesOn,
+    title: 'TETROBOT and ROS 2 — What the Package Does (Download Upcoming)',
+    description:
+      'The tetrobot_ros2 package: ros2_control, a robot model built from the shape you joined, cmd_vel, Gazebo and a pretend robot. The download is upcoming; the details and the honest status are here.',
+    h1: 'TETROBOT with ROS 2',
+    lead: 'A ROS 2 package for a robot whose shape is not fixed: the model, the joints and the drive follow the parts you joined. The download is upcoming. This page shows what it does and how it is used.',
+    image: IMG.rover.src,
+    imageAlt: IMG.rover.alt,
+    sections: ros2Sections,
+  },
+
+  /* ------------------------------------------------------------ SO-101 setup */
+  {
+    path: '/so101-setup',
+    label: 'SO-101 setup guide',
+    kicker: 'Setup guide',
+    kind: 'howto',
+    draft: !guidesOn,
+    title: 'SO-101 Setup Guide — LeRobot Install, Calibrate, First Run',
+    description:
+      'Set up an SO-101 leader and follower arm with Hugging Face LeRobot: install, find the USB ports, set motor IDs, calibrate and teleoperate. With the exact commands.',
+    h1: 'SO-101 setup guide',
+    lead: 'From the box to the follower arm copying the leader arm, with LeRobot. For assembled arms and DIY kits.',
+    image: '/products/so101/SO101_Follower.webp',
+    imageAlt: imageAlt['/products/so101/SO101_Follower.webp'] ?? 'SO-101 follower arm',
+    sections: so101Sections,
+  },
 
   /* ------------------------------------------------------------- use cases */
   {
@@ -754,6 +934,41 @@ export const docs: readonly Doc[] = [
     ],
   },
 
+  {
+    path: '/blog/st3215-servo-setup',
+    label: 'ST3215 servo setup: what to know before you power it',
+    kicker: 'Blog',
+    kind: 'article',
+    date: '2027-01-02',
+    draft: !guidesOn,
+    parent: { label: 'Blog', path: '/blog' },
+    title: 'ST3215 Servo Setup — IDs, Power and Five Rules',
+    description:
+      'How to set up an ST3215 (Feetech STS3215) serial bus servo: what you need, 7.4 V or 12 V, setting IDs one by one, and five rules that save servos.',
+    h1: 'ST3215 servo setup: what to know before you power it',
+    lead: 'The ST3215 is the servo inside SO-101 arms and TETROBOT modules. Here is what to know before you power the first one.',
+    image: '/products/st3215/st3215-front.jpg',
+    imageAlt: imageAlt['/products/st3215/st3215-front.jpg'],
+    sections: st3215PostSections,
+  },
+  {
+    path: '/blog/so101-in-india-what-to-buy',
+    label: 'SO-101 in India: what to buy',
+    kicker: 'Blog',
+    kind: 'article',
+    date: '2027-01-02',
+    draft: !guidesOn,
+    parent: { label: 'Blog', path: '/blog' },
+    title: 'SO-101 Robot Arm in India — What to Buy',
+    description:
+      'Buying an SO-101 LeRobot arm in India: assembled or DIY, leader and follower or follower only, 7.4 V or 12 V, and what else you need to start.',
+    h1: 'SO-101 in India: what to buy',
+    lead: 'Assembled or DIY, one arm or two, 7.4 V or 12 V: a short guide to choosing an SO-101 arm and what else you need.',
+    image: '/products/so101/SO101_Follower.webp',
+    imageAlt: imageAlt['/products/so101/SO101_Follower.webp'] ?? 'SO-101 follower arm',
+    sections: so101IndiaPostSections,
+  },
+
   /* --------------------------------------------------------------- contact */
   {
     path: '/contact',
@@ -805,6 +1020,7 @@ export function plain(s: string, siteUrl: string) {
       `${text} (${href.startsWith('/') ? siteUrl + href : href})`,
     )
     .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
 }
 
 export function docToText(d: Doc, siteUrl: string): string {
@@ -813,6 +1029,8 @@ export function docToText(d: Doc, siteUrl: string): string {
     const lines: string[] = []
     for (const b of s.blocks) {
       if ('p' in b) lines.push(plain(b.p, siteUrl))
+      else if ('code' in b) lines.push(b.code)
+      else if ('upcoming' in b) lines.push(`${b.upcoming}: upcoming`)
       else if ('ul' in b) lines.push(b.ul.map((x) => `- ${plain(x, siteUrl)}`).join('\n'))
       else if ('steps' in b) lines.push(b.steps.map((x, i) => `${i + 1}. ${x.title}: ${plain(x.body, siteUrl)}`).join('\n'))
       else if ('cards' in b) lines.push(b.cards.map((x) => `- ${x.title}: ${plain(x.body, siteUrl)}`).join('\n'))

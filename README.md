@@ -237,7 +237,8 @@ poster frame instead of playing — no broken UI, just a still.
 source art. **Neither is referenced by the site** — both are ~355KB, far too
 heavy to ship as a favicon. They stay in the repo as the masters.
 
-What actually ships is generated from them: `icon-{32,48,96,192,256,512}.png`,
+What actually ships is generated from them: `icon-{32,48,96,192,256,512}.png` and
+`icon-{128,192}.webp` (the header logo on phones),
 cropped to the star's bounding box and downscaled, plus the old
 `og-image.jpg`. Link previews now use `public/share/*.jpg`, made by
 `scripts/share_images.py`.

@@ -164,7 +164,7 @@ export const LIMITS = {
   answer: 500,
   addresses: 5,
   /** Different products in one order. The rules can check no more (see firestore.rules); bigger orders get a quotation. */
-  items: 3,
+  items: 6,
   qty: 999,
 } as const
 

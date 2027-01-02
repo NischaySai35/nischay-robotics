@@ -1,6 +1,6 @@
 // REUSE-CHECKED: product page|gallery|reviews form -> WaitlistModal is the only form (signups); ConfigGallery is a photo lightbox. A product detail page with reviews is new.
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   Price,
@@ -10,13 +10,16 @@ import {
   Stars,
 } from '@/components/shop/ShopParts'
 import { KitPage } from '@/components/shop/KitPage'
+import { AddToCart, Heart } from '@/components/shop/CartParts'
+import { accountsOpen } from '@/lib/account/types'
 import { UpcomingOptions } from '@/components/shop/UpcomingOptions'
-import { KitSavesMore, Promises, QuotationLink } from '@/components/shop/KitParts'
+import { KitSavesMore, Promises, QuotationLink, StickyBuyBar } from '@/components/shop/KitParts'
+import { RecentlyViewed, ShareButton, useSeen } from '@/components/shop/Recent'
 import { ProductGallery } from '@/components/shop/ProductGallery'
 import { TrustStrip } from '@/pages/Shop'
 import { Link } from '@/components/ui/Link'
 import { Button, Reveal } from '@/components/ui/primitives'
-import { availabilityLabel, categories, deliveryLineFor, freeShippingLine, inr, listed, metaDescription, priceText, store } from '@/content/catalog'
+import { availabilityLabel, categories, deliveryLineFor, freeShippingLine, inr, listed, metaDescription, productTitle, store } from '@/content/catalog'
 import type { CatalogItem, Datasheet, Variant } from '@/content/catalog'
 import { kits } from '@/content/prices'
 import { contact, seo } from '@/content/site'
@@ -70,6 +73,7 @@ function BuyActions({ item, variant }: { item: CatalogItem; variant?: Variant })
           {order.label}
         </Button>
       )}
+      <AddToCart item={item} variant={variant} />
       {c.type === 'whatsapp' && !order.saved ? (
         <Button
           variant="glass"
@@ -369,8 +373,13 @@ export function ProductPage({ item }: { item: CatalogItem }) {
         ...item.specs.map((row) => variant.specs?.find(([k]) => k === row[0]) ?? row),
       ]
     : item.specs
-  const cost = priceText(item)
   const pick = (i: number) => setPicked({ slug: item.slug, i })
+  useSeen(item.slug)
+  /** The page's own order buttons: while they are on screen, the phone's order bar stays away. */
+  const buy = useRef<HTMLDivElement>(null)
+  const buyButtons = useMemo(() => [buy], [])
+  /** Only what can be ordered with one press and has a price gets the bar. */
+  const barPrice = chosen.checkout.type === 'whatsapp' && chosen.availability !== 'out_of_stock' && chosen.availability !== 'preorder' ? chosen.price : null
   /** The technical facts a buyer looks for first. The full table is further down. */
   const mainSpecs = specs.filter(([k]) => k !== (item.variantLabel ?? 'Version') && k !== 'Warranty' && k !== 'Age').slice(0, 6)
   const compare = (item.variants?.length ?? 0) > 2
@@ -383,7 +392,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
   ]
 
   usePageMeta({
-    title: `${item.name}${cost ? ` — ${cost}` : ''} | Nischay Robotics`,
+    title: productTitle(item),
     description: metaDescription(item),
     path: `/shop/${item.slug}`,
     image: item.shareImage ?? item.images[0],
@@ -443,6 +452,8 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                   <RatingLine summary={summary ?? undefined} />
                 </button>
                 <span className="text-chalk/55 text-[13px]">SKU {chosen.sku}</span>
+                <ShareButton title={item.name} path={`/shop/${item.slug}`} />
+                {accountsOpen && <Heart item={item} />}
               </div>
               <p className="text-chalk/70 mt-4 text-base leading-relaxed">{item.short}</p>
 
@@ -492,7 +503,9 @@ export function ProductPage({ item }: { item: CatalogItem }) {
               </div>
 
               <div className="mt-6">
-                <BuyActions item={chosen} variant={variant} />
+                <div ref={buy}>
+                  <BuyActions item={chosen} variant={variant} />
+                </div>
                 {item.part && (
                   <div className="mt-5">
                     <Promises />
@@ -592,6 +605,20 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                 </ul>
               </>
             )}
+            {item.seeAlso && (
+              <>
+                <h3 className="mt-8 text-base font-semibold">Goes well with</h3>
+                <ul className="mt-3 space-y-1.5 text-sm">
+                  {item.seeAlso.map((x) => (
+                    <li key={x.to}>
+                      <Link to={x.to} className="text-accent hover:text-sun font-semibold underline underline-offset-4">
+                        {x.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </section>
 
           <section id="specs" className="scroll-mt-28">
@@ -648,7 +675,10 @@ export function ProductPage({ item }: { item: CatalogItem }) {
             </ul>
           </section>
         )}
+
+        <RecentlyViewed not={item.slug} className="mt-16" />
       </div>
+      {barPrice !== null && <StickyBuyBar label={variant ? `${item.name} · ${variant.label}` : item.name} price={barPrice} item={chosen} variant={variant} buttons={buyButtons} />}
     </main>
   )
 }

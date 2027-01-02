@@ -1,5 +1,5 @@
 import { Part, UpdateNotice } from '@/components/ui/Part'
-import { lazy, Suspense, useEffect } from 'react'
+import { Fragment, lazy, Suspense, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Aurora } from '@/components/background/Aurora'
 import { PhotoMosaic } from '@/components/background/PhotoMosaic'
@@ -27,6 +27,7 @@ import { TetrobotPage } from '@/sections/Tetrobot'
 import { PrototypesPage } from '@/sections/Prototypes'
 import { CompanyPage } from '@/sections/Founder'
 import { Footer } from '@/sections/Footer'
+import { BackToTop } from '@/components/shop/Recent'
 import { ShopPage } from '@/pages/Shop'
 import { ProductPage } from '@/pages/Product'
 import { PolicyPage } from '@/pages/Policy'
@@ -36,6 +37,7 @@ import { findProduct } from '@/content/catalog'
 import { print, printOpen } from '@/content/print'
 import { findPolicy } from '@/content/policies'
 import { accountPath, accountsOpen } from '@/lib/account/types'
+import { cartPath } from '@/lib/cart'
 import { findDoc } from '@/content/docs'
 import { ContentPage, CtaBand } from '@/components/ContentPage'
 
@@ -52,6 +54,7 @@ const Admin = lazy(() => import('@/pages/Admin'))
 
 // My account drags in the same Firebase code, and only for people who open it.
 const Account = lazy(() => import('@/pages/Account'))
+const Cart = lazy(() => import('@/pages/Cart'))
 
 /** The home page: the original hero and statements, then a card per page. */
 function Home() {
@@ -80,12 +83,31 @@ function NotFound() {
           <p className="text-gold-grad font-display text-5xl font-bold">404</p>
           <h1 className="mt-4 text-2xl">This page changed shape.</h1>
           <p className="text-chalk/55 mt-3 text-sm">It doesn't exist — or it moved when the site got its pages.</p>
-          <Link
-            to="/"
-            className="from-sun via-gold to-ember text-onbrand mt-7 inline-block rounded-full bg-gradient-to-br px-6 py-3 text-sm font-semibold"
-          >
-            Back to home
-          </Link>
+          <div className="mt-7 flex flex-wrap justify-center gap-2.5">
+            <Link to="/shop" className="from-sun via-gold to-ember text-onbrand inline-block rounded-full bg-gradient-to-br px-6 py-3 text-sm font-semibold">
+              Go to the shop
+            </Link>
+            <Link to="/" className="border-chalk/20 hover:border-gold inline-block rounded-full border px-6 py-3 text-sm font-semibold transition-colors">
+              Back to home
+            </Link>
+          </div>
+          <p className="text-chalk/60 mt-6 text-[13px] leading-relaxed">
+            Or try{' '}
+            {[
+              ['/getting-started', 'Getting started'],
+              ['/build', 'Build guides'],
+              ['/faq', 'FAQ'],
+              ['/contact', 'Contact'],
+            ].map(([to, label], i) => (
+              <Fragment key={to}>
+                {i > 0 && ' · '}
+                <Link to={to} className="text-accent font-semibold underline underline-offset-4">
+                  {label}
+                </Link>
+              </Fragment>
+            ))}
+            . The search button at the top looks through every page.
+          </p>
         </div>
       </div>
     </main>
@@ -102,6 +124,13 @@ const ROUTES: Record<string, () => ReactNode> = {
       <Part fallback={<main className="min-h-[70vh]" />}>
         <Suspense fallback={<main className="text-chalk/40 relative z-10 min-h-[70vh] px-5 pt-36 text-sm">Loading…</main>}>
           <Account />
+        </Suspense>
+      </Part>
+    ),
+    [cartPath]: () => (
+      <Part fallback={<main className="min-h-[70vh]" />}>
+        <Suspense fallback={<main className="text-chalk/40 relative z-10 min-h-[70vh] px-5 pt-36 text-sm">Loading…</main>}>
+          <Cart />
         </Suspense>
       </Part>
     ),
@@ -181,6 +210,7 @@ export default function App() {
             <div key={path}>{page()}</div>
             <CtaBand />
             <Footer />
+            <BackToTop />
             </OrderProvider>
           </VideoProvider>
         </WaitlistProvider>

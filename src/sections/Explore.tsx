@@ -10,7 +10,7 @@ import { thumb } from '@/content/thumbs'
 
 /** TETROBOT content pages first, then the original pages. */
 const CARDS = [
-  ...['/tetrobot', '/how-it-works', '/build', '/use-cases', '/faq']
+  ...['/tetrobot', '/how-it-works', '/getting-started', '/build', '/use-cases', '/faq']
     .map((p) => findDoc(p))
     .filter((d) => d !== undefined)
     .map((d) => ({ path: d.path, label: d.label, kicker: d.kicker, blurb: d.description, image: d.image as string | null })),

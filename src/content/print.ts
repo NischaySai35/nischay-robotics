@@ -26,8 +26,8 @@ export const print = {
   line: 'Upload your file, see the price',
   lead: 'We print it in Bengaluru and deliver anywhere in India.',
   ready: 'Ready in 4 to 5 days',
-  title: '3D printing service: upload your file, see the price | Nischay Robotics',
-  description: `Online 3D printing in PLA (${rupees(printPrices.pla)} per gram) and TPU 95A (${rupees(printPrices.tpu)} per gram). Upload STL, STEP, 3MF or OBJ and see the weight and price at once. Up to 180 mm, ready in 4 to 5 days, delivered across India.`,
+  title: 'Online 3D Printing Service (FDM, PLA and TPU): Upload Your File, See the Price | Nischay Robotics',
+  description: `Online FDM 3D printing: PLA ${rupees(printPrices.pla)} per gram, flexible TPU 95A ${rupees(printPrices.tpu)} per gram. Upload STL, STEP, 3MF or OBJ and see the price at once. Printed in Bengaluru, delivered across India.`,
 } as const
 
 export const printOpen = print.live || onLaptop
@@ -161,3 +161,44 @@ export const PRINT_FORMATS = ['stl', '3mf', 'step', 'stp', 'obj', 'iges', 'igs',
 /** All files of one order together, in a zip. A mail can carry 25 MB, and a file grows by a third inside a mail. Same number in print-mail/Code.gs. */
 export const MAIL_MB = 14
 export const PRINT_LIMITS = { fileMb: 100, pieces: 999, triangles: 3_000_000 } as const
+
+/**
+ * Questions and answers at the end of /3d-printing. Every number comes from the
+ * lists above and from prices.ts, so an answer can never differ from the page.
+ */
+const list = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0])
+
+export const printFaq: readonly { q: string; a: string }[] = [
+  {
+    q: 'What kind of 3D printing do you do?',
+    a: `FDM printing: the printer melts a plastic thread (filament) and builds your part layer by layer. We print in ${list(materials.map((m) => m.label))}. PLA is a hard plastic that is right for most parts. TPU bends like rubber.`,
+  },
+  {
+    q: 'How much does a 3D print cost?',
+    a: `${materials.map((m) => `${m.label} costs ${rupees(m.perGram)} per gram`).join(' and ')}. Add your file at the top of this page and you see the weight and the price before you order. The smallest order is ${rupees(printPrices.minOrder)} of printing.`,
+  },
+  {
+    q: 'Which files can I upload?',
+    a: 'STL, 3MF, STEP (.step or .stp) and OBJ are the common ones. IGES, PLY, AMF, GLB and a few more also open.',
+  },
+  {
+    q: 'How big can a part be?',
+    a: `Up to ${BED} × ${BED} × ${BED} mm for one part. A bigger thing can be printed in pieces.`,
+  },
+  {
+    q: 'Which colours can I choose?',
+    a: materials.map((m) => `${m.label}: ${list(m.colours.map((c) => c.label.toLowerCase()))}`).join('. ') + '.',
+  },
+  {
+    q: 'How strong will my part be?',
+    a: `You choose. ${strengths.map((x) => `${x.label}: ${x.hint}`).join('. ')}.`,
+  },
+  {
+    q: 'Which layer height and nozzle can I choose?',
+    a: `Layers of ${list(layers.map((l) => `${l.mm}`))} mm. Thinner layers look smoother and take longer. Nozzles of ${list(nozzles.map((n) => `${n.mm}`))} mm: ${nozzles.map((n) => `${n.mm} mm, ${n.hint.toLowerCase()}`).join('; ')}. Some choices cost extra, and the page shows the price before you order.`,
+  },
+  {
+    q: 'Where do you print, and where do you deliver?',
+    a: `${print.lead} Your part is ${print.ready.toLowerCase()}, then it is sent to you.`,
+  },
+]

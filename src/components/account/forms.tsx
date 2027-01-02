@@ -12,8 +12,8 @@ export function Labelled({ label, hint, children }: { label: string; hint?: stri
   return (
     <label className="block">
       <span className="mb-1.5 flex items-baseline gap-2">
-        <span className="text-chalk/75 text-[13px] font-medium">{label}</span>
-        {hint && <span className="text-chalk/40 text-[11px]">{hint}</span>}
+        <span className="text-chalk/75 shrink-0 text-[13px] font-medium whitespace-nowrap">{label}</span>
+        {hint && <span className="text-chalk/40 min-w-0 truncate text-[11px]">{hint}</span>}
       </span>
       {children}
     </label>
@@ -131,7 +131,7 @@ export function ProfileForm({
       <Labelled label="Your name">
         <input className={field} value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.name} autoComplete="name" />
       </Labelled>
-      <Labelled label="Mobile number" hint="the one you use on WhatsApp">
+      <Labelled label="Mobile number" hint="on WhatsApp">
         <div className="flex items-center gap-2">
           <span className="text-chalk/55 text-sm">+91</span>
           <input className={field} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={14} autoComplete="tel-national" />

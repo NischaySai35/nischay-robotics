@@ -243,9 +243,9 @@ describe('orders', () => {
     })))
   })
 
-  test('the fullest order still fits: 3 different items and a discount', async () => {
+  test('the fullest order still fits: 6 different items and a discount', async () => {
     await setDoc(doc(admin(), 'accounts', 'asha'), account({ discountPercent: 12, phoneVerified: true }))
-    const items = Array.from({ length: 3 }, (_, n) => item({ sku: `SKU-${n}`, qty: n + 1, unitPrice: 999 + n }))
+    const items = Array.from({ length: 6 }, (_, n) => item({ sku: `SKU-${n}`, name: 'A long product name, as long as the longest in the shop, with its version', variant: '12V, high speed', qty: n + 1, unitPrice: 999 + n }))
     await assertSucceeds(setDoc(doc(asha(), 'orders', ORDER), ashaOrder({
       items, discountPercent: 12, shipping: 79, address: address({ label: 'Office', phone: PHONE_B, line2: 'Near the big tree' }),
     })))
@@ -269,7 +269,11 @@ describe('orders', () => {
     await assertFails(setDoc(doc(db, 'orders', ORDER), ashaOrder({ items: [item({ qty: 0 })] })))
     await assertFails(setDoc(doc(db, 'orders', ORDER), ashaOrder({ items: [item({ unitPrice: -5 })] })))
     await assertFails(setDoc(doc(db, 'orders', ORDER), ashaOrder({ items: [] })))
-    await assertFails(setDoc(doc(db, 'orders', ORDER), ashaOrder({ items: Array(4).fill(item()) })))
+    // A line that is not a proper line spoils the sum, wherever it stands.
+    await assertFails(setDoc(doc(db, 'orders', ORDER), ashaOrder({ items: [item(), item({ name: 5 })] })))
+    await assertFails(setDoc(doc(db, 'orders', ORDER), ashaOrder({ items: [item(), item(), { ...item(), extra: 1 }] })))
+    await assertFails(setDoc(doc(db, 'orders', ORDER), ashaOrder({ items: [item({ qty: 1.5 })] })))
+    await assertFails(setDoc(doc(db, 'orders', ORDER), ashaOrder({ items: Array(7).fill(item()) })))
   })
 
   test('a customer cannot start as delivered, or add payment, or pick a free order number', async () => {
@@ -373,6 +377,11 @@ describe('print orders', () => {
     await assertFails(setDoc(ref(asha()), printOrder({ print: { a: 1 } })))
     await assertFails(setDoc(ref(asha()), ashaOrder({ print: job() })))
     await assertFails(setDoc(ref(asha()), printOrder({ items: [printItem, item()] })))
+    // A print line without a job, also hidden at the end of a full cart.
+    for (const before of [0, 1, 2, 5]) {
+      const items = [...Array.from({ length: before }, (_, n) => item({ sku: `SKU-${n}` })), printItem]
+      await assertFails(setDoc(ref(asha()), ashaOrder({ items })))
+    }
     await assertFails(setDoc(ref(asha()), ashaOrder({ extra: 1 })))
     await assertFails(setDoc(ref(asha()), printOrder({ answer: { total: 1, note: '' } })))
   })

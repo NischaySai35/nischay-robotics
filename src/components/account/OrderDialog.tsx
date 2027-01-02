@@ -1,6 +1,6 @@
 // REUSE-CHECKED: order window|checkout|dialog -> WaitlistModal is the only pop-up window (its frame is copied here); an order needs sign-in, an address and a saved record, which nothing did.
 
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { AddressForm, Labelled, Problem, ProfileForm } from '@/components/account/forms'
 import { Button } from '@/components/ui/primitives'
 import { Link } from '@/components/ui/Link'
@@ -44,9 +44,14 @@ export type PrintRequest = { job: PrintJob; zipped: Uint8Array }
 /** An order of this visit whose files did not go yet: closing the window and ordering the same again must not make a second order. */
 let unsent: { job: string; order: Order } | null = null
 
-type Props = { onClose: () => void } & ({ item: CatalogItem; variant?: Variant; print?: undefined } | { print: PrintRequest; item?: undefined; variant?: undefined })
+type Props = { onClose: () => void } & (
+  | { item: CatalogItem; variant?: Variant; print?: undefined; cart?: undefined }
+  | { print: PrintRequest; item?: undefined; variant?: undefined; cart?: undefined }
+  /** A whole cart: several products in one order. `onPlaced` runs once the order is saved. */
+  | { cart: { lines: readonly OrderItem[]; onPlaced: () => void }; item?: undefined; variant?: undefined; print?: undefined }
+)
 
-export default function OrderDialog({ item, variant, print, onClose: closeNow }: Props) {
+export default function OrderDialog({ item, variant, print, cart, onClose: closeNow }: Props) {
   const [state, setState] = useState<State>({ at: 'loading' })
   const [problem, setProblem] = useState<string | null>(null)
   const [qty, setQty] = useState(1)
@@ -99,13 +104,15 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
     }
   }, [])
 
-  const line: OrderItem = print
-    ? jobItem(print.job)
-    : { sku: variant?.sku ?? item.sku, slug: item.slug, name: item.name, variant: variant?.label ?? '', qty, unitPrice: (variant ? variant.price : item.price) ?? 0 }
+  const lines: readonly OrderItem[] = cart
+    ? cart.lines
+    : [print ? jobItem(print.job) : { sku: variant?.sku ?? item.sku, slug: item.slug, name: item.name, variant: variant?.label ?? '', qty, unitPrice: (variant ? variant.price : item.price) ?? 0 }]
+  const line = lines[0]
   const unitPrice = line.unitPrice
+  const title = cart ? `${lines.length} ${lines.length === 1 ? 'product' : 'products'} from your cart` : line.name
   const ready = state.at === 'ready' ? state : null
   const customer = ready?.customer ?? null
-  const money = totals([line], ready ? discountOf(ready.record) : 0)
+  const money = totals(lines, ready ? discountOf(ready.record) : 0)
   const address: Address | undefined = customer?.addresses[pick]
   const typing = !!customer && (pick === -1 || customer.addresses.length === 0)
 
@@ -133,7 +140,8 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
     try {
       const s = await accountStore()
       const mine = saved?.uid === ready.user.uid ? saved : null
-      const order = mine ?? (await s.placeOrder(ready.user, customer, { items: [line], address, note, ...(print && { print: packJob(print.job) }) }))
+      const order = mine ?? (await s.placeOrder(ready.user, customer, { items: lines, address, note, ...(print && { print: packJob(print.job) }) }))
+      cart?.onPlaced()
       // After the order is saved, and never awaited: a mail that fails changes nothing for the customer.
       if (ORDER_MAIL_LIVE && !mine) void Promise.resolve().then(() => mailNewOrder(order)).catch(() => {})
       if (print) {
@@ -151,7 +159,7 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
   }
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto p-4 py-10 sm:items-center" role="dialog" aria-modal="true" aria-label={`Order ${line.name}`}>
+    <div className="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto p-4 py-10 sm:items-center" role="dialog" aria-modal="true" aria-label={`Order ${title}`}>
       <button type="button" aria-label="Close" onClick={busy ? undefined : onClose} className="fixed inset-0 cursor-default bg-black/85 backdrop-blur-xl" />
       <div className="glass-strong relative z-10 w-full max-w-lg p-6 sm:p-9">
         <button
@@ -197,11 +205,11 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
             <>
               <p className="text-chalk/45 text-[11px] font-semibold tracking-[0.18em] uppercase">Your order</p>
               <h3 className="mt-1 pr-10 text-xl leading-snug">
-                {line.name}
+                {title}
                 {variant && <span className="text-chalk/55">, {variant.label}</span>}
               </h3>
               <p className="text-chalk/60 mt-1 text-sm">
-                {print ? line.variant : `${inr(unitPrice)} each`} · {store.priceNote.toLowerCase()}
+                {cart ? inr(money.subtotal) : print ? line.variant : `${inr(unitPrice)} each`} · {store.priceNote.toLowerCase()}
               </p>
 
               {state.at === 'loading' && <p className="text-chalk/45 mt-8 text-sm">Loading…</p>}
@@ -266,8 +274,8 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
 
                   {!typing && (
                     <>
-                      <div className={print ? '' : 'grid gap-3 sm:grid-cols-[110px_1fr]'}>
-                        {!print && <Labelled label="Quantity">
+                      <div className={print || cart ? '' : 'grid gap-3 sm:grid-cols-[110px_1fr]'}>
+                        {!print && !cart && <Labelled label="Quantity">
                           <input
                             className={field}
                             type="number"
@@ -278,16 +286,30 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
                             onChange={(e) => setQty(Math.min(LIMITS.qty, Math.max(1, Math.round(Number(e.target.value)) || 1)))}
                           />
                         </Labelled>}
-                        <Labelled label={item?.anyColour ? 'Colour or note' : 'Note'} hint="optional">
+                        <Labelled label={item?.anyColour || cart ? 'Colour or note' : 'Note'} hint="optional">
                           <input className={field} value={note} onChange={(e) => setNote(e.target.value)} maxLength={LIMITS.note} />
                         </Labelled>
                       </div>
 
                       <dl className="border-chalk/10 grid grid-cols-[1fr_auto] gap-y-1.5 border-t pt-4 text-sm">
-                        <dt className="text-chalk/60">
-                          {print ? `Printing, ${print.job.files.length} ${print.job.files.length === 1 ? 'file' : 'files'}` : `${qty} × ${inr(unitPrice)}`}
-                        </dt>
-                        <dd className="text-right">{inr(money.subtotal)}</dd>
+                        {cart ? (
+                          lines.map((l) => (
+                            <Fragment key={l.sku}>
+                              <dt className="text-chalk/60 pr-3">
+                                {l.qty} × {l.name}
+                                {l.variant && `, ${l.variant}`}
+                              </dt>
+                              <dd className="text-right">{inr(l.qty * l.unitPrice)}</dd>
+                            </Fragment>
+                          ))
+                        ) : (
+                          <>
+                            <dt className="text-chalk/60">
+                              {print ? `Printing, ${print.job.files.length} ${print.job.files.length === 1 ? 'file' : 'files'}` : `${qty} × ${inr(unitPrice)}`}
+                            </dt>
+                            <dd className="text-right">{inr(money.subtotal)}</dd>
+                          </>
+                        )}
                         {money.discount > 0 && (
                           <>
                             <dt className="text-chalk/60">Your discount, {money.discountPercent}%</dt>

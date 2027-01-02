@@ -8,6 +8,7 @@ import { findProduct, inr, productPath } from '@/content/catalog'
 import { kitContents, kits } from '@/content/prices'
 import { OrderNow } from '@/components/account/OrderNow'
 import { company, hero, kitVideo, links } from '@/content/site'
+import { thumb } from '@/content/thumbs'
 import { wires } from '@/content/wires'
 import { navigate } from '@/lib/router'
 import { useVideoPlayer } from '@/lib/videoContext'
@@ -113,6 +114,8 @@ export function Hero() {
               ) : (
                 line
               )}
+              {/* Each line is its own block; the space keeps the words apart for search engines and screen readers. */}
+              {i < hero.titleLines.length - 1 && ' '}
             </motion.span>
           ))}
         </h1>
@@ -252,7 +255,7 @@ function HeroKit() {
         <AnimatePresence initial={false}>
           <motion.img
             key={shape.src}
-            src={shape.src}
+            src={thumb(shape.src)}
             alt={shape.alt}
             className="absolute inset-0 h-full w-full object-cover"
             initial={{ opacity: 0, scale: 1.06 }}
@@ -264,7 +267,7 @@ function HeroKit() {
         {/* Preload the rest so each step is instant. */}
         <span className="hidden">
           {KIT_SHAPES.map((s) => (
-            <img key={s.src} src={s.src} alt={s.alt} />
+            <img key={s.src} src={thumb(s.src)} alt={s.alt} />
           ))}
         </span>
 

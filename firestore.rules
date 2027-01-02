@@ -233,16 +233,22 @@ service cloud.firestore {
           && request.resource.data.note is string && request.resource.data.note.size() <= 4000;
     }
 
-    function isValidItem(it) {
-      return it.keys().hasOnly(['sku', 'slug', 'name', 'variant', 'qty', 'unitPrice'])
-          && it.size() == 6
-          && it.sku is string     && it.sku.size() > 0  && it.sku.size() <= 60
-          && it.slug is string    && it.slug.size() <= 80
-          && it.name is string    && it.name.size() > 0 && it.name.size() <= 160
-          && it.variant is string && it.variant.size() <= 80
-          && it.qty is int        && it.qty >= 1        && it.qty <= 999
-          // Whole rupees.
-          && it.unitPrice is int  && it.unitPrice >= 0  && it.unitPrice <= 10000000;
+    // One line of an order: its amount in whole rupees, or a number so far below
+    // zero that the order's sum can never come out right when the line is not
+    // valid. One function does both jobs on purpose: rules may evaluate 1000 steps
+    // per request and have no loops, and a cart holds up to 6 lines. Six fields,
+    // and six named ones checked = no other field can be there. The texts are not
+    // capped one by one: Firestore itself refuses a document over 1 MiB, and an
+    // order is read only by its own customer and the admin.
+    // `job`: the order has a printing job. A print line without one is refused: nobody could check its price.
+    function lineOf(it, job) {
+      return it.size() == 6
+          && it.sku is string && it.slug is string && it.name is string && it.variant is string
+          && it.qty is int && it.qty >= 1 && it.qty <= 999
+          && it.unitPrice is int && it.unitPrice >= 0 && it.unitPrice <= 10000000
+          && (it.slug == '3d-printing') == job
+        ? it.qty * it.unitPrice
+        : -1000000000000000;
     }
 
     // A print's price comes from the customer's browser. It can be confirmed only when the admin has
@@ -255,8 +261,12 @@ service cloud.firestore {
                && (d.payment.status != 'waiting' || d.payment.amount == d.answer.total))));
     }
 
-    function lineTotal(items, i) {
-      return items.size() <= i ? 0 : items[i].qty * items[i].unitPrice;
+    // The sum of all lines, 1 to 6 of them.
+    function subtotalOf(items, job) {
+      let n = items.size();
+      return lineOf(items[0], job)
+          + (n > 1 ? lineOf(items[1], job) : 0) + (n > 2 ? lineOf(items[2], job) : 0) + (n > 3 ? lineOf(items[3], job) : 0)
+          + (n > 4 ? lineOf(items[4], job) : 0) + (n > 5 ? lineOf(items[5], job) : 0);
     }
 
     function isValidNewOrder(d, uid) {
@@ -264,26 +274,22 @@ service cloud.firestore {
                                'discountPercent', 'discount', 'shipping', 'total', 'note',
                                'status', 'print', 'createdAt', 'updatedAt'])
           // `print` is the only field that may be missing: a 3D printing job, as text.
-          // A print line without its job is refused: nobody could check its price.
-          && (d.size() == 15 ? !('print' in d) && d.items[0].slug != '3d-printing'
-                && (d.items.size() < 2 || d.items[1].slug != '3d-printing')
-                && (d.items.size() < 3 || d.items[2].slug != '3d-printing')
+          && (d.size() == 15 ? !('print' in d)
               : d.size() == 16 && d.print is string && d.print.size() > 0 && d.print.size() <= 30000
-                && d.items.size() == 1 && d.items[0].slug == '3d-printing')
+                && d.items.size() == 1)
           && d.uid == uid
           && d.email == request.auth.token.email
           && d.name is string && d.name.size() > 0 && d.name.size() <= 120
           // Always the account's own number, so an order cannot hide behind another one.
           && d.phone == get(/databases/$(database)/documents/customers/$(uid)).data.phone
           && isValidAddress(d.address)
-          // Up to 3 different products in one order. Rules may evaluate 1000 steps
-          // per request and have no loops; tests/rules proves the fullest order fits.
-          // Bigger orders go through a quotation.
-          && d.items is list && d.items.size() >= 1 && d.items.size() <= 3
-          && isValidItem(d.items[0])
-          && (d.items.size() < 2 || isValidItem(d.items[1]))
-          && (d.items.size() < 3 || isValidItem(d.items[2]))
-          && d.subtotal == lineTotal(d.items, 0) + lineTotal(d.items, 1) + lineTotal(d.items, 2)
+          // Up to 6 different products in one order (a cart). Rules may evaluate
+          // 1000 steps per request and have no loops: 7 was measured to fit, 8 not,
+          // so 6 leaves room. tests/rules proves the fullest order fits. Bigger
+          // orders go through a quotation.
+          && d.items is list && d.items.size() >= 1 && d.items.size() <= 6
+          && d.subtotal >= 0
+          && d.subtotal == subtotalOf(d.items, 'print' in d)
           // The discount comes from the admin's record, not from the browser.
           && orderAccountOk(d, uid)
           && d.discount == d.subtotal * d.discountPercent / 100

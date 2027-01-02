@@ -12,12 +12,15 @@ import {
   products,
   videos,
 } from '@/content/site'
-import { availabilityLabel, categories, listed, priceText, productPath } from '@/content/catalog'
+import { availabilityLabel, categories, imageAlt, listed, priceText, productPath } from '@/content/catalog'
+import { thumb } from '@/content/thumbs'
 import { policies } from '@/content/policies'
 import { faq, publishedDocs } from '@/content/docs'
 import { print, printOpen } from '@/content/print'
 import { wires } from '@/content/wires'
 import { navigate } from '@/lib/router'
+import { hay, matcher, plain } from '@/lib/search'
+import type { Hay } from '@/lib/search'
 import { pauseScroll, resumeScroll } from '@/lib/scroll'
 import { useWaitlist } from '@/lib/waitlistContext'
 
@@ -30,14 +33,20 @@ type Entry = {
   to?: string
   href?: string
   waitlist?: string
+  /** A product: its picture, and its price and availability under the name. */
+  image?: string
+  detail?: string
 }
+
+/** An entry with its words prepared for matching (see lib/search.ts). */
+type Indexed = Entry & { inTitle: Hay; inAll: Hay }
 
 
 /**
  * Everything worth finding, built from site content — so a new product,
  * shape, video or page section is searchable the moment it's added there.
  */
-function buildIndex(): Entry[] {
+function buildIndex(): Indexed[] {
   const out: Entry[] = [{ title: 'Home', group: 'Page', to: '/' }]
 
   for (const d of publishedDocs) {
@@ -55,15 +64,18 @@ function buildIndex(): Entry[] {
     }
   }
 
-  out.push({ title: `${wires.name}: custom wires and plugs`, group: 'Shop', keywords: 'cable connector jst xt30 xt60 servo st3215 so-101 length crimp', to: wires.path })
-  if (printOpen) out.push({ title: '3D printing service', group: 'Shop', keywords: 'print printer stl step 3mf obj pla tpu filament upload price gram', to: print.path })
+  out.push({ title: `${wires.name}: custom wires and plugs`, group: 'Shop', keywords: 'cable connector jst xh ph gh xt30 xt60 servo st3215 so-101 length crimp harness extension lead battery drone', to: wires.path })
+  if (printOpen) out.push({ title: '3D printing service', group: 'Shop', keywords: 'print printer fdm stl step 3mf obj pla tpu filament plastic flexible upload price gram prototype custom part bengaluru', to: print.path })
 
   for (const p of listed) {
+    const cost = priceText(p)
     out.push({
-      title: `${p.name} — ${priceText(p) ?? availabilityLabel[p.availability]}`,
+      title: p.name,
       group: categories[p.category].label,
-      keywords: `buy price cost order shop ${p.brand} ${p.short} ${p.sku}`,
+      keywords: `buy price cost order shop ${p.brand} ${p.short} ${p.sku} ${cost ?? ''}`,
       to: productPath(p),
+      image: p.images[0],
+      detail: [cost, availabilityLabel[p.availability]].filter(Boolean).join(' · '),
     })
   }
   for (const p of products) {
@@ -112,12 +124,14 @@ function buildIndex(): Entry[] {
     })
   }
 
-  return out
+  return out.map((e) => ({ ...e, inTitle: hay(e.title), inAll: hay(`${e.title} ${e.group} ${e.keywords ?? ''}`) }))
 }
 
 /** Shown before anything is typed — the things most people come for. */
 const QUICK = [
   'Shop',
+  'Tetrobot Kit V1.0 Large',
+  'SO-101 Robot Arm Kit — Leader + Follower',
   'R&D pre-orders',
   'Download the Tetrobot app — free',
   'Join the waitlist',
@@ -126,18 +140,21 @@ const QUICK = [
   'Join the Discord',
 ]
 
-function search(index: Entry[], query: string): Entry[] {
-  const q = query.trim().toLowerCase()
-  if (!q) return QUICK.map((t) => index.find((e) => e.title === t)).filter((e): e is Entry => !!e)
+function search(index: Indexed[], query: string): Entry[] {
+  const match = matcher(query)
+  if (!match) return QUICK.map((t) => index.find((e) => e.title === t)).filter((e): e is Indexed => !!e)
 
-  const words = q.split(/\s+/)
+  const q = plain(query)
   const scored: { e: Entry; score: number }[] = []
   for (const e of index) {
-    const title = e.title.toLowerCase()
-    const hay = `${title} ${e.group.toLowerCase()} ${(e.keywords ?? '').toLowerCase()}`
-    if (!words.every((w) => hay.includes(w))) continue
-    const score = title.startsWith(q) ? 3 : title.includes(q) ? 2 : words.some((w) => title.includes(w)) ? 1 : 0
-    scored.push({ e, score })
+    const fits = match(e.inAll)
+    if (!fits) continue
+    // First what has the typed words in its own name, then other names and near spellings.
+    const title = e.inTitle.text.trim()
+    const named = title.startsWith(q) ? 300 : title.includes(q) ? 200 : match(e.inTitle) ? 100 : 0
+    // Same fit: a product first, then the thing itself before a question about it.
+    const kind = e.group === 'FAQ' || e.group === 'Blog' ? 0 : 'detail' in e && e.detail ? 12 : 5
+    scored.push({ e, score: named + fits + kind })
   }
   return scored
     .sort((a, b) => b.score - a.score)
@@ -233,7 +250,19 @@ export function SiteSearch({ open, onClose }: { open: boolean; onClose: () => vo
                     i === cursor ? 'bg-chalk/[0.07] text-chalk' : 'text-chalk/75'
                   }`}
                 >
-                  <span className="min-w-0 truncate">{e.title}</span>
+                  {e.detail ? (
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span className="bg-ink block h-11 w-11 shrink-0 overflow-hidden rounded-lg">
+                        {e.image && <img src={thumb(e.image, 's')} alt={imageAlt[e.image] ?? ''} width={44} height={44} loading="lazy" className="h-full w-full object-cover" />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold">{e.title}</span>
+                        <span className="text-chalk/60 block truncate text-[12px]">{e.detail}</span>
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="min-w-0 truncate">{e.title}</span>
+                  )}
                   <span className="text-chalk/40 shrink-0 text-[11px]">
                     {e.group}
                     {e.href && !e.href.startsWith('mailto:') ? ' ↗' : ''}
@@ -242,8 +271,14 @@ export function SiteSearch({ open, onClose }: { open: boolean; onClose: () => vo
               </li>
             ))}
             {results.length === 0 && (
-              <li className="text-chalk/50 px-3 py-6 text-center text-sm">
-                Nothing matches “{query}”. Try “price”, “download” or “arm”.
+              <li className="text-chalk/60 px-3 py-6 text-center text-sm leading-relaxed">
+                Nothing matches “{query}”. Try “kit”, “servo”, “3D printing” or “download”.
+                <br />
+                Looking for a part we do not list?{' '}
+                <a href={links.whatsapp} target="_blank" rel="noreferrer noopener" className="text-accent font-semibold underline underline-offset-4">
+                  Ask us on WhatsApp
+                </a>
+                .
               </li>
             )}
           </ul>

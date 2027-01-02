@@ -4,19 +4,21 @@ import { Fragment, useMemo, useState } from 'react'
 import { DepartmentButtons, SectionTiles, UpcomingList } from '@/components/shop/DepartmentButtons'
 import { CompareTable, KitCards } from '@/components/shop/KitParts'
 import { ProductCard } from '@/components/shop/ShopParts'
+import { RecentlyViewed } from '@/components/shop/Recent'
 import { PrintCard } from '@/components/print/PrintCard'
 import { WiresCard } from '@/components/wires/WiresCard'
 import { useReviewSummaries } from '@/lib/reviews'
 import { Link } from '@/components/ui/Link'
 import { Reveal } from '@/components/ui/primitives'
-import { SHOP_DESCRIPTION, categories, freeShippingLine, listed, shopDeliveryLine, store } from '@/content/catalog'
-import type { CatalogItem, CategoryId } from '@/content/catalog'
+import { SHOP_DESCRIPTION, availabilityLabel, categories, freeShippingLine, listed, shopDeliveryLine, store } from '@/content/catalog'
+import type { Availability, CatalogItem, CategoryId } from '@/content/catalog'
 import { printOpen } from '@/content/print'
 import { findDepartment, tileNames } from '@/content/departments'
-import { links } from '@/content/site'
+import { SHOP_TITLE_TEXT, links } from '@/content/site'
 import { upcomingDepartments, upcomingProducts } from '@/content/upcoming'
 import { usePageMeta } from '@/lib/head'
 import { navigate, useLocation } from '@/lib/router'
+import { hay, matcher, plain } from '@/lib/search'
 import { scrollToId } from '@/lib/scroll'
 
 type Sort = 'featured' | 'price-asc' | 'price-desc' | 'rating'
@@ -54,21 +56,40 @@ export function TrustStrip({ preorder = false, delivery = shopDeliveryLine }: { 
   )
 }
 
-/** "SO-101", "so101" and "So 101" must all find the same things. */
-const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, '')
+/** What the shop search looks through for each product, prepared once. Matching: lib/search.ts. */
+const productWords = new Map(
+  listed.map((p) => [
+    p.slug,
+    {
+      all: hay(`${p.name} ${p.brand} ${p.short} ${p.sku} ${categories[p.category].label} ${(p.variants ?? []).map((v) => `${v.label} ${v.brand ?? ''} ${v.sku}`).join(' ')}`),
+      name: hay(p.name),
+    },
+  ]),
+)
 
-/** Words that mean our custom wires, which are not in the product list. */
-const WIRE_WORDS = /wire|cable|plug|crimp|jst|xt ?[36]0/
+/** Every way a product can be had: its own, and each version's (one servo version is in stock, the others on backorder). */
+const stockOf = (p: CatalogItem): readonly Availability[] => [...new Set([p.availability, ...(p.variants ?? []).flatMap((v) => v.availability ?? [])])]
+
+/** The order of the "Show" buttons. Only those that fit a product on the page are shown. */
+const STOCK_ORDER: readonly Availability[] = ['in_stock', 'backorder', 'made_to_order', 'preorder', 'out_of_stock']
+
+/** Our two services are cards, not products: the words that should bring each card up. */
+const WIRES_WORDS = hay('tetro wires custom wire cable plug connector crimp harness extension jst xh ph gh xt30 xt60 servo cable st3215 so-101')
+/** Its own names: only these put the wires card above the products. */
+const WIRES_NAME = hay('tetro wires custom wire cable plug connector crimp harness extension jst xh ph gh xt30 xt60')
+const PRINT_WORDS = hay('3d printing print service fdm pla tpu filament stl step 3mf obj upload custom part prototype')
 
 export function ShopPage() {
-  usePageMeta({ title: 'Shop — Nischay Robotics', description: SHOP_DESCRIPTION, path: '/shop' })
+  usePageMeta({ title: SHOP_TITLE_TEXT, description: SHOP_DESCRIPTION, path: '/shop' })
   const summaries = useReviewSummaries()
 
   // The address says which button is on (/shop#motors), so links, refresh and Back all work.
   const { hash } = useLocation()
   const [sort, setSort] = useState<Sort>('featured')
   const [query, setQuery] = useState('')
-  const q = plain(query).trim()
+  const [stock, setStock] = useState<Availability | ''>('')
+  const q = plain(query)
+  const match = useMemo(() => matcher(query), [query])
   // A search always looks through the whole shop, whatever button was on.
   const { department, category } = findDepartment(q ? '' : hash)
 
@@ -85,37 +106,63 @@ export function ShopPage() {
 
   const pick = (id: string) => {
     setQuery('')
+    setStock('')
     navigate(id ? `/shop#${id}` : '/shop', { replace: true })
     // Tapped from far down the page: go back up to where the new list starts.
     const top = document.getElementById('shop-list')?.getBoundingClientRect().top ?? 0
     if (top < 0) scrollToId('shop-list', 110)
   }
 
-  const shown = useMemo(() => {
-    const words = q.split(/ +/)
+  /** What fits the button and the search, before the "Show" choice: its buttons count from this. */
+  const fitting = useMemo(() => {
+    const score = new Map<string, number>()
     const list = listed.filter((p) => {
       if (!sections.includes(p.category)) return false
-      const text = plain(`${p.name} ${p.brand} ${p.short} ${p.sku} ${categories[p.category].label}`)
-      return words.every((w) => text.includes(w))
+      if (!match) return true
+      const words = productWords.get(p.slug)!
+      const fits = match(words.all)
+      // The typed words in the product's own name count most, then other names and near spellings.
+      if (fits) score.set(p.slug, fits + (match(words.name) ? 100 : 0))
+      return fits > 0
     })
+    return { list, score }
+  }, [sections, match])
+
+  const stockChoices = useMemo(
+    () => STOCK_ORDER.map((a) => ({ id: a, count: fitting.list.filter((p) => stockOf(p).includes(a)).length })).filter((c) => c.count > 0),
+    [fitting],
+  )
+  /** A choice that no longer fits anything (after a new search) counts as "All". */
+  const stockOn = stockChoices.some((c) => c.id === stock) ? stock : ''
+
+  const shown = useMemo(() => {
+    const { score } = fitting
+    const list = stockOn ? fitting.list.filter((p) => stockOf(p).includes(stockOn)) : fitting.list
     const price = (n: number | null, empty: number) => n ?? empty
     if (sort === 'price-asc') return [...list].sort((a, b) => price(a.price, Infinity) - price(b.price, Infinity))
     if (sort === 'price-desc') return [...list].sort((a, b) => price(b.price, -1) - price(a.price, -1))
     if (sort === 'rating')
       return [...list].sort((a, b) => (summaries.get(b.slug)?.average ?? 0) - (summaries.get(a.slug)?.average ?? 0))
-    // Searching: products with the word in their own name come first.
-    const named = (p: CatalogItem) => (words.every((w) => plain(p.name).includes(w)) ? 0 : 1)
-    return q ? [...list].sort((a, b) => named(a) - named(b)) : list
-  }, [sections, sort, q, summaries])
+    // Searching: the best fit comes first.
+    return match ? [...list].sort((a, b) => score.get(b.slug)! - score.get(a.slug)!) : list
+  }, [fitting, stockOn, sort, match, summaries])
 
   /** Opened fresh, the shop reads in sections: kits, modules, tips, the rest, then the R&D line on its own. */
-  const browsing = sort === 'featured' && !q
+  const browsing = sort === 'featured' && !q && !stockOn
   const place = category ? categories[category].label : department?.label
   const sorts = (Object.keys(SORTS) as Sort[]).filter((s) => s !== 'rating' || summaries.size > 0)
 
   /** Searching for something we do not sell yet: say that it is upcoming, not only "Nothing found". */
-  const words = q.split(/ +/)
-  const upcomingFound = q ? [...upcomingDepartments, ...Object.values(upcomingProducts).flat()].filter((name) => words.every((w) => plain(name).includes(w))) : []
+  const upcomingFound = match ? [...upcomingDepartments, ...Object.values(upcomingProducts).flat()].filter((name) => match(hay(name)) > 0) : []
+
+  /** A search for "cable" or "fdm" means one of our two services: its card goes above the products. */
+  const wiresFit = match ? match(WIRES_WORDS) > 0 : false
+  const printFit = match && printOpen ? match(PRINT_WORDS) > 0 : false
+
+  /** What the line above the list counts: the products, and a service card that answers the search. */
+  /** Above the products when asked for by name, or when no product fits. Below them when it only goes with them. */
+  const wiresFirst = wiresFit && (shown.length === 0 || (match ? match(WIRES_NAME) > 0 : false))
+  const found = shown.length + (wiresFirst ? 1 : 0) + (printFit ? 1 : 0)
 
   const grid = (items: readonly CatalogItem[]) => (
     <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
@@ -204,7 +251,8 @@ export function ShopPage() {
           <div id="shop-list" className="min-w-0">
             <div className="flex min-h-10 items-center justify-between gap-3">
               <p className="text-chalk/65 text-[13px]" aria-live="polite">
-                <b className="text-chalk font-semibold">{shown.length}</b> product{shown.length === 1 ? '' : 's'}
+                <b className="text-chalk font-semibold">{found}</b> {q ? 'result' : 'product'}
+                {found === 1 ? '' : 's'}
                 {q && ` for “${query.trim()}”`}
               </p>
               <label className="text-chalk/60 flex items-center gap-2 text-[13px]">
@@ -223,10 +271,32 @@ export function ShopPage() {
               </label>
             </div>
 
+            {stockChoices.length > 1 && (
+              <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Show by availability">
+                <span className="text-chalk/60 shrink-0 text-[13px]">Show</span>
+                {[{ id: '' as const, count: fitting.list.length }, ...stockChoices].map((c) => (
+                  <button
+                    key={c.id || 'all'}
+                    type="button"
+                    aria-pressed={stockOn === c.id}
+                    onClick={() => setStock(c.id)}
+                    className={`min-h-9 shrink-0 rounded-full border px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                      stockOn === c.id ? 'border-gold bg-gold/20 text-chalk' : 'border-chalk/15 text-chalk/70 hover:border-chalk/40 hover:text-chalk'
+                    }`}
+                  >
+                    {c.id ? availabilityLabel[c.id] : 'All'} <span className="text-chalk/50 font-medium">{c.count}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {department && <SectionTiles department={department} category={category} onPick={pick} />}
 
+            {wiresFirst && <WiresCard />}
+            {printFit && <PrintCard />}
+
             {shown.length === 0 ? (
-              !WIRE_WORDS.test(q) && upcomingFound.length === 0 && (
+              !wiresFit && !printFit && upcomingFound.length === 0 && (
                 <p className="text-chalk/65 mt-8 text-center text-sm">
                   Nothing found. Try another word, or{' '}
                   <a href={links.whatsapp} target="_blank" rel="noreferrer noopener" className="text-accent font-semibold underline">
@@ -245,8 +315,12 @@ export function ShopPage() {
                   </h2>
                   <p className={`text-chalk/65 mt-2 max-w-2xl text-sm leading-relaxed ${sections.length === 1 ? 'sm:hidden' : ''}`}>{categories[c].blurb}</p>
                   {c === 'kits' ? (
-                    <div className="mt-5 space-y-8">
-                      <KitCards />
+                    <div className="@container mt-5 space-y-8">
+                      {/* Three tall cards side by side need room. With less, the kits are small cards like the rest, so the whole shop fits a few screens. */}
+                      <div className="hidden @3xl:block">
+                        <KitCards />
+                      </div>
+                      <div className="@3xl:hidden">{grid(shown.filter((p) => p.category === c))}</div>
                       <CompareTable />
                     </div>
                   ) : (
@@ -261,8 +335,10 @@ export function ShopPage() {
 
             <UpcomingList title="Upcoming, not for sale yet" names={upcomingFound} className="mt-8" />
 
-            <WiresCard />
-            {printOpen && <PrintCard />}
+            {!wiresFirst && <WiresCard />}
+            {printOpen && !printFit && <PrintCard />}
+
+            <RecentlyViewed className="mt-12" />
 
             <div className="mt-12">
               <TrustStrip />

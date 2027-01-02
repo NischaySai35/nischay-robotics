@@ -72,7 +72,7 @@ th:first-child{width:42mm;color:#6b5f4c;font-weight:500}thead th{background:#ffe
 </style>
 <div class="page cover"><p class="brand">NISCHAY ROBOTICS · DATASHEET</p>
 <h1 style="margin-top:8mm">SO-101 robot arms</h1>
-<p class="lead">The open-source LeRobot arm, as a leader and follower pair, a single follower arm or a DIY kit. Built, calibrated and tested in Bengaluru.</p>
+<p class="lead">The open-source LeRobot arm, as a leader and follower pair, a single follower arm or a DIY kit. Built and tested in Bengaluru, with the motor numbers set.</p>
 <div class="pics"><figure><img src="${file('scripts/so101_datasheet/leader.jpg')}"><figcaption>Leader: you move it by hand</figcaption></figure><figure><img src="${file('scripts/so101_datasheet/follower.jpg')}"><figcaption>Follower: it copies every move</figcaption></figure></div>
 <div class="facts"><div><b>6</b><span>servos per arm: 5 joints and the gripper</span></div><div><b>7.4V or 12V</b><span>servo versions</span></div><div><b>4,096</b><span>steps per turn, read by a magnetic sensor</span></div><div><b>LeRobot</b><span>Python, open source</span></div></div>
 <p class="note" style="margin-top:10mm">Photos: the SO-101 open-source project. Yours is printed in the colour you choose.</p>${foot(1)}</div>
@@ -94,8 +94,8 @@ th:first-child{width:42mm;color:#6b5f4c;font-weight:500}thead th{background:#ffe
 <p class="note">Figures from the servo maker, for the servo with 1:345 gears. Stall torque is the most a servo can give for a moment, not what it can hold for long.</p></section>
 <section><h2>Same in both versions</h2><table><tbody>${common.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></section>
 <section><h2>Which one to order</h2><table><thead><tr><th>Product</th><th>You get</th><th>You need to add</th></tr></thead><tbody>
-<tr><th>Leader + follower</th><td>Both arms assembled, calibrated and tested together</td><td>A computer</td></tr>
-<tr><th>Follower arm</th><td>One working arm, assembled, calibrated and tested</td><td>A computer, and a leader arm if you want to teleoperate</td></tr>
+<tr><th>Leader + follower</th><td>Both arms assembled, motor numbers set, and tested together</td><td>A computer</td></tr>
+<tr><th>Follower arm</th><td>One working arm, assembled, motor numbers set and tested</td><td>A computer, and a leader arm if you want to teleoperate</td></tr>
 <tr><th>DIY kits</th><td>Every part, unassembled. About an evening of work per arm</td><td>A computer and your time</td></tr>
 <tr><th>Printed parts</th><td>Printed parts only, in PLA+ or PETG</td><td>Servos, driver board, screws, power supply</td></tr></tbody></table></section>${foot(3)}</div>
 <div class="page"><section><h2>In the box</h2><div class="two">${[pair, one, diyPair, diyOne].map(box).join('')}</div></section>

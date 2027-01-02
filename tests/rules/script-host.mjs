@@ -28,7 +28,7 @@ export function host() {
     },
     UrlFetchApp: {
       fetch(url, o) {
-        const local = url.replace('https://firestore.googleapis.com', 'http://127.0.0.1:8791').replace('projects/nischay-robotics/', 'projects/demo-nischay-robotics/')
+        const local = url.replace('https://firestore.googleapis.com', `http://${process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8791'}`).replace('projects/nischay-robotics/', 'projects/demo-nischay-robotics/')
         if (!local.startsWith('http://127.0.0.1')) throw new Error('only the local database')
         const out = execFileSync('curl', ['-s', '-w', '\n%{http_code}', '-H', `Authorization: ${o.headers.Authorization}`, local]).toString()
         const cut = out.lastIndexOf('\n')

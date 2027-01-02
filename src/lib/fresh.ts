@@ -76,8 +76,19 @@ export async function reloadIfOld(saved = false): Promise<boolean> {
   return true
 }
 
+/** Coming back to a tab that was left open: at most this often, look if a newer version is online. */
+const LOOK_EVERY = 10 * 60_000
+
 export function watchParts() {
   window.addEventListener('vite:preloadError', () => void reloadIfOld())
+  // A tab left open for hours or days: when the visitor comes back to it, move to the
+  // newest version. Nothing typed is lost: a busy page only shows the notice.
+  let looked = Date.now()
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || Date.now() - looked < LOOK_EVERY) return
+    looked = Date.now()
+    void reloadIfOld()
+  })
   const typed = () => holdPage()
   document.addEventListener('input', typed, true)
   const left = () => {

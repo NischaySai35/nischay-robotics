@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { AccountButton } from '@/components/account/AccountButton'
+import { CartButton } from '@/components/shop/CartParts'
 import { SearchIcon, SiteSearch } from '@/components/SiteSearch'
 import { Wordmark } from '@/components/ui/Logo'
 import { Link } from '@/components/ui/Link'
 import { ChannelIconView, DiscordIcon } from '@/components/ui/SocialIcons'
+import { findDoc } from '@/content/docs'
 import { hasPriceRange, inr, listed, productPath } from '@/content/catalog'
 import { announcement, channels, contact, links } from '@/content/site'
 import { wires } from '@/content/wires'
@@ -353,6 +356,8 @@ const MOBILE_GROUPS = [
     items: [
       { path: '/tetrobot', label: 'TETROBOT' },
       { path: '/how-it-works', label: 'How it works' },
+      // A draft page until the guides are switched on (content/drafts.ts).
+      ...(findDoc('/getting-started') ? [{ path: '/getting-started', label: 'Getting started' }] : []),
       { path: '/build', label: 'Build guides' },
       { path: '/use-cases', label: 'Use cases' },
       { path: '/faq', label: 'FAQ' },
@@ -495,14 +500,21 @@ export function Nav() {
               </span>
             </button>
 
-            <ThemeToggle />
+            {/* On phones the theme button moves into the menu sheet: the bar holds the account button instead. */}
+            <span className={accountsOpen ? 'hidden sm:block' : undefined}>
+              <ThemeToggle />
+            </span>
+
+            {accountsOpen && <AccountButton />}
+            {accountsOpen && <CartButton />}
 
             {/* The call to action on every page: demos and workshop rentals.
                 The waitlist stays in the Shop panel. */}
             <Link
               to="/contact"
-              className="from-sun via-gold to-ember text-onbrand rounded-full bg-gradient-to-br px-4 py-2 text-[13px] font-semibold whitespace-nowrap shadow-[0_10px_36px_-10px_rgba(255,201,60,0.75)] transition-transform hover:-translate-y-0.5"
+              className={`from-sun via-gold to-ember text-onbrand rounded-full bg-gradient-to-br px-4 py-2 text-[13px] font-semibold whitespace-nowrap shadow-[0_10px_36px_-10px_rgba(255,201,60,0.75)] transition-transform hover:-translate-y-0.5 ${accountsOpen ? 'hidden sm:block' : ''}`}
             >
+              {/* With the account and cart buttons, a phone bar has no room for it: it is in the menu sheet there. */}
               <span className="sm:hidden">Demo</span>
               <span className="hidden sm:inline">Book a demo</span>
             </Link>
@@ -544,6 +556,12 @@ export function Nav() {
               >
                 <SearchIcon size={15} /> Search modules, prices, shapes…
               </button>
+              {accountsOpen && (
+                <div className="text-chalk/80 flex items-center justify-between px-4 py-1.5 text-sm font-medium sm:hidden">
+                  Light or dark theme
+                  <ThemeToggle />
+                </div>
+              )}
               {MOBILE_GROUPS.map((g) => (
                 <div key={g.title} className="py-1">
                   <p className="text-chalk/35 px-4 pt-2 pb-1 text-[10px] font-semibold tracking-[0.2em] uppercase">

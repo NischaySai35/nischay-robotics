@@ -552,3 +552,16 @@
     padding-bottom: 7rem;
   }
 }
+
+/* -- Account button in the header ---------------------------------------------
+   Two faces in one button: "Sign in", or the first letter of the name. Which
+   one shows comes from `data-account` on <html>, set by index.html before the
+   first paint (lib/account/session.ts), so the prerendered page never flashes
+   the wrong one. */
+html[data-account] .account-out,
+html:not([data-account]) .account-in {
+  display: none;
+}
+.account-in::before {
+  content: var(--account-initial, '');
+}

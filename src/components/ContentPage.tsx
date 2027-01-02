@@ -7,11 +7,12 @@ import { RenderTag } from '@/components/shop/CardPhotos'
 import { CompareTable, KitCards } from '@/components/shop/KitParts'
 import { Link } from '@/components/ui/Link'
 import { ArrowIcon, Button, Reveal } from '@/components/ui/primitives'
+import { Upcoming } from '@/components/ui/Upcoming'
 import { YouTubeThumb } from '@/components/YouTubeThumb'
 import { PlayBadge } from '@/components/VideoPlayer'
 import { cta, posts, publishedDocs } from '@/content/docs'
 import type { Block, Doc } from '@/content/docs'
-import { thumb } from '@/content/thumbs'
+import { fitted, thumb } from '@/content/thumbs'
 import { contact } from '@/content/site'
 import { seo } from '@/content/site'
 import { docJsonLd } from '@/content/structuredData'
@@ -24,7 +25,7 @@ import { LIMITS, submitWaitlist } from '@/lib/waitlist'
 
 export function Rich({ text }: { text: string }) {
   const parts: ReactNode[] = []
-  const re = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g
+  const re = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`/g
   let last = 0
   let m: RegExpExecArray | null
   while ((m = re.exec(text))) {
@@ -41,6 +42,12 @@ export function Rich({ text }: { text: string }) {
             {m[1]}
           </a>
         ),
+      )
+    } else if (m[4]) {
+      parts.push(
+        <code key={m.index} className="bg-chalk/8 text-chalk/85 rounded px-1.5 py-0.5 font-mono text-[0.88em] break-words">
+          {m[4]}
+        </code>,
       )
     } else {
       parts.push(
@@ -87,6 +94,18 @@ function BlockView({ block }: { block: Block }) {
       <p className={prose}>
         <Rich text={block.p} />
       </p>
+    )
+  if ('upcoming' in block)
+    return (
+      <div>
+        <Upcoming className="rounded-full px-5 py-2.5 text-sm font-semibold">{block.upcoming}</Upcoming>
+      </div>
+    )
+  if ('code' in block)
+    return (
+      <pre className="glass max-w-3xl overflow-x-auto p-4 text-[13px] leading-relaxed" tabIndex={0}>
+        <code className="text-chalk/85 relative z-10 font-mono whitespace-pre">{block.code}</code>
+      </pre>
     )
   if ('ul' in block)
     return (
@@ -158,7 +177,7 @@ function BlockView({ block }: { block: Block }) {
     return (
       <figure className="max-w-3xl">
         <span className="relative block">
-          <img src={block.image.src} alt={block.image.alt} loading="lazy" width={1600} height={1200} className="glass w-full rounded-2xl object-cover" />
+          <img {...fitted(block.image.src, '(min-width: 1024px) 760px, 100vw')} alt={block.image.alt} loading="lazy" width={1600} height={1200} className="glass w-full rounded-2xl object-cover" />
           <RenderTag src={block.image.src} />
         </span>
         {block.image.caption && <figcaption className="text-chalk/50 mt-2.5 text-sm">{block.image.caption}</figcaption>}
@@ -346,7 +365,7 @@ export function CtaBand() {
 
 /* -- The page ---------------------------------------------------------------- */
 
-const ORDER = ['/tetrobot', '/how-it-works', '/build', '/use-cases', '/faq', '/about', '/blog', '/contact']
+const ORDER = ['/tetrobot', '/how-it-works', '/getting-started', '/build', '/ros2', '/so101-setup', '/use-cases', '/faq', '/about', '/blog', '/contact']
 
 function pagerFor(d: Doc) {
   // Guides and posts page within their parent's children; top pages in ORDER.

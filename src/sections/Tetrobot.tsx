@@ -1,3 +1,4 @@
+import { fitted } from '@/content/thumbs'
 import { DownloadPanel } from '@/components/DownloadPanel'
 import { GraphVsTree } from '@/components/GraphVsTree'
 import { scrollToId } from '@/lib/scroll'
@@ -36,6 +37,22 @@ export function TetrobotPage() {
         </>
       }
       lead={tetrobot.intro}
+      hero={
+        <p className="glass text-chalk/75 mt-6 max-w-3xl p-4 text-sm leading-relaxed">
+          <span className="relative z-10 block">
+            <strong className="text-chalk font-semibold">Future research, not TETROBOT V1.</strong> This page is about the graph software for robots that
+            change shape by themselves. TETROBOT V1 does not do that: you join and separate its modules by hand. For the robot you can buy today, see{' '}
+            <Link to="/tetrobot" className="text-accent font-medium underline-offset-4 hover:underline">
+              TETROBOT
+            </Link>{' '}
+            and the{' '}
+            <Link to="/software#download" className="text-accent font-medium underline-offset-4 hover:underline">
+              free app
+            </Link>
+            .
+          </span>
+        </p>
+      }
       sections={SECTIONS}
       aside={
         <AsideCard title={tetrobot.name} body="The free Tetrobot app is out for Windows and Android.">
@@ -82,7 +99,7 @@ export function TetrobotPage() {
           <div className="glass grid gap-0 overflow-hidden md:grid-cols-[0.9fr_1.1fr]">
             <div className="relative min-h-56 overflow-hidden">
               <img
-                src={`/visuals/${keystoneConfig.slug}.jpg`}
+                {...fitted(`/visuals/${keystoneConfig.slug}.jpg`, '(min-width: 768px) 45vw, 100vw')}
                 alt={keystoneConfig.title}
                 loading="lazy"
                 className="absolute inset-0 h-full w-full object-cover"

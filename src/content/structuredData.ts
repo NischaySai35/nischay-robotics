@@ -172,7 +172,7 @@ export function breadcrumbJsonLd(siteUrl: string, trail: readonly { name: string
 
 
 /** Inline markup off: [text](/x) → text, **x** → x. */
-const bare = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1')
+const bare = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1')
 
 const founderId = (siteUrl: string) => `${siteUrl}/about#founder`
 
@@ -254,6 +254,17 @@ function tetrobotProductJsonLd(siteUrl: string, d: Doc) {
   }
 }
 
+/** Questions and answers that are shown on a page, for search engines. Only ever the page's own text. */
+export const faqJsonLd = (items: readonly { q: string; a: string }[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((x) => ({
+    '@type': 'Question',
+    name: x.q,
+    acceptedAnswer: { '@type': 'Answer', text: bare(x.a) },
+  })),
+})
+
 /** Every JSON-LD block for a content page, keyed by script id. */
 export function docJsonLd(d: Doc, siteUrl: string): Record<string, object> {
   const out: Record<string, object> = {
@@ -267,15 +278,7 @@ export function docJsonLd(d: Doc, siteUrl: string): Record<string, object> {
       break
     }
     case 'faq':
-      out['ld-faq'] = {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: faq.map((x) => ({
-          '@type': 'Question',
-          name: x.q,
-          acceptedAnswer: { '@type': 'Answer', text: bare(x.a) },
-        })),
-      }
+      out['ld-faq'] = faqJsonLd(faq)
       break
     case 'about':
       out['ld-person'] = personJsonLd(siteUrl)
@@ -292,7 +295,8 @@ export function docJsonLd(d: Doc, siteUrl: string): Record<string, object> {
           .flatMap((s) => (s.id === 'parts' ? s.blocks : []))
           .flatMap((b) => ('ul' in b ? b.ul : []))
           .map((name) => ({ '@type': 'HowToSupply', name: bare(name) })),
-        step: d.sections
+        // A page with a second build on it (the rover with an arm) lists the steps of its first build only.
+        step: (d.sections.some((s) => s.id === 'steps') ? d.sections.filter((s) => s.id === 'steps' || s.id === 'use') : d.sections)
           .flatMap((s) => s.blocks)
           .flatMap((b) => ('steps' in b ? b.steps : []))
           .map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.title, text: bare(s.body) })),

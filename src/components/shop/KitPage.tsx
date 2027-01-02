@@ -18,6 +18,7 @@ import type { Kit } from '@/content/prices'
 import { kitVideo } from '@/content/site'
 import { thumb } from '@/content/thumbs'
 import { useOrderButton } from '@/lib/account/orderContext'
+import { AddToCart } from '@/components/shop/CartParts'
 import { emailOrder, whatsappAsk } from '@/lib/order'
 
 function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -39,6 +40,7 @@ function BuyButtons({ item, ref }: { item: CatalogItem; ref: Ref<HTMLDivElement>
       <Button {...order.props} className="w-full !py-3.5 !text-[15px] sm:w-auto sm:!px-8">
         {order.label}
       </Button>
+      <AddToCart item={item} />
       {order.saved ? (
         <Button variant="glass" href={whatsappAsk(item)} external className="w-full sm:w-auto">
           Ask on WhatsApp
@@ -258,7 +260,7 @@ export function KitPage({ item, kit, crumbs, reviews }: { item: CatalogItem; kit
 
         <div className="mt-16 sm:mt-20">{reviews}</div>
       </div>
-      <StickyBuyBar kit={kit} item={item} buttons={buttons} />
+      <StickyBuyBar label={`${kit.size} kit`} price={kit.price} item={item} buttons={buttons} />
     </main>
   )
 }

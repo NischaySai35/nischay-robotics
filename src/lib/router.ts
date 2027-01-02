@@ -1,6 +1,7 @@
 // REUSE-CHECKED: pushState|popstate|navigate|router|Link -> only useHashRoute() in App.tsx (hash-only, admin view); this replaces it with real paths.
 
 import { useSyncExternalStore } from 'react'
+import { ROVER_PATH, ROVER_PATH_OLD } from '@/content/drafts'
 
 /**
  * Path routing, hand-rolled — the site has seven pages and one admin view, and
@@ -30,6 +31,8 @@ const REDIRECTS: Record<string, string> = {
   '/shop/tetrobot-tool-tips': '/shop/custom-tool-tips',
   '/shop/tetrobot-gripper-tip': '/shop/custom-tool-tips',
   '/shop/tetrobot-wheel-tip': '/shop/custom-tool-tips',
+  // The rover guide moved when it got its real steps. Nothing to resolve while the guides are off.
+  ...(ROVER_PATH === ROVER_PATH_OLD ? {} : { [ROVER_PATH_OLD]: ROVER_PATH }),
 }
 
 const resolveAlias = (to: string) => REDIRECTS[to.split('#')[0].replace(/\/+$/, '') || '/'] ?? to

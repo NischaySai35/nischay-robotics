@@ -201,7 +201,7 @@ export const policies: readonly Policy[] = [
       {
         heading: 'Before you switch on',
         body: [
-          'Switch the master box off before you join or separate any part. Push each part on straight and fully.',
+          'Switch the master box off before you join or separate any part. Line up the marks on the two faces and push each part straight on until it locks. To take a part off, press all four buttons on the connector and pull it straight off.',
           'Put the robot on the floor or on a wide table, away from the edge, and keep an arm’s length free around it.',
           'Keep fingers, hair and loose clothes away from the joints, the gripper and the wheels. The motors are strong and do not feel you.',
           'Never turn a twist joint by hand more than half a turn from its straight position, even when the robot is off. The wires inside can break.',
@@ -279,7 +279,7 @@ export const policies: readonly Policy[] = [
       {
         heading: 'Cookies and tracking',
         body: [
-          'The site has no advertising or analytics trackers. Your browser stores your theme choice and your tick for the app terms. Both stay on your device. YouTube videos load only when you press play.',
+          `The site has no advertising or analytics trackers. Your browser stores your theme choice, your tick for the app terms and the short “You looked at” list of products you opened, which you can clear with the button beside that list.${ACCOUNTS_LIVE ? ' Your cart and the products you save with the heart are kept in your browser too. If you sign in, it also keeps you signed in on that device until you sign out, and remembers the first letter of your name for the account button.' : ''} These stay on your device. YouTube videos load only when you press play.`,
         ],
       },
       {

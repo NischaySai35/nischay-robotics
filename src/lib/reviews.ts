@@ -108,14 +108,29 @@ export async function submitReview(input: {
   }
 }
 
-/** Approved reviews, loaded once per visit. `null` until they arrive. */
+/** The first sign that somebody is using the page. Until then the database code (about 100 kB) is not fetched at all. */
+const FIRST_USE = ['scroll', 'pointerdown', 'keydown', 'touchstart'] as const
+
+/**
+ * Approved reviews, loaded once per visit. `null` until they arrive.
+ * They are fetched when the visitor first scrolls, taps or types, not with the page:
+ * the first screen shows faster, and a visit that only looks and leaves never loads the database code.
+ */
 export function useApprovedReviews(): Review[] | null {
   const [reviews, setReviews] = useState<Review[] | null>(null)
   useEffect(() => {
     let live = true
-    loadApprovedReviews().then((r) => live && setReviews(r))
+    const load = () => {
+      stop()
+      loadApprovedReviews().then((r) => live && setReviews(r))
+    }
+    const stop = () => FIRST_USE.forEach((e) => window.removeEventListener(e, load))
+    // Already fetched on an earlier page of this visit, or the page opened part-way down: no reason to wait.
+    if (cache || window.scrollY > 0) load()
+    else FIRST_USE.forEach((e) => window.addEventListener(e, load, { passive: true }))
     return () => {
       live = false
+      stop()
     }
   }, [])
   return reviews

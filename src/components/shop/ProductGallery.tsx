@@ -8,7 +8,7 @@ import { imageAltFor, imageNote } from '@/content/catalog'
 import { RenderTag } from '@/components/shop/CardPhotos'
 import { NoPhoto } from '@/components/shop/ShopParts'
 import type { CatalogItem } from '@/content/catalog'
-import { thumb } from '@/content/thumbs'
+import { fitted, thumb } from '@/content/thumbs'
 import { useReducedMotion } from '@/hooks/useEnvironment'
 import { pauseScroll, resumeScroll } from '@/lib/scroll'
 
@@ -16,6 +16,8 @@ import { pauseScroll, resumeScroll } from '@/lib/scroll'
 const ADVANCE_MS = 4000
 /** After someone picks a photo, wait this long before moving on by itself again. */
 const REST_MS = 12000
+/** How wide the stage is shown: half the page beside the text on a computer, the whole width on a phone. */
+const STAGE_SIZES = '(min-width: 1024px) 50vw, 100vw'
 /** Horizontal drag, in px, that counts as a swipe. */
 const SWIPE_PX = 40
 const ZOOM = 2.2
@@ -271,7 +273,7 @@ function Lightbox({
                   i === index ? 'border-gold' : 'border-transparent opacity-55 hover:opacity-100'
                 }`}
               >
-                <img src={thumb(img)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <img src={thumb(img, 's')} alt="" loading="lazy" className="h-full w-full object-cover" />
               </button>
             ))}
           </div>
@@ -327,7 +329,12 @@ export function ProductGallery({ item }: { item: CatalogItem }) {
   useEffect(() => {
     if (n < 2) return
     const img = new Image()
-    img.src = item.images[(index + 1) % n]
+    const next = fitted(item.images[(index + 1) % n], STAGE_SIZES)
+    if (next.srcSet) {
+      img.sizes = next.sizes!
+      img.srcset = next.srcSet
+    }
+    img.src = next.src
   }, [index, n, item.images])
 
   // Keep the active thumbnail in view inside its row (horizontal only).
@@ -377,9 +384,11 @@ export function ProductGallery({ item }: { item: CatalogItem }) {
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.img
               key={src}
-              src={src}
+              {...fitted(src, STAGE_SIZES)}
               alt={imageAltFor(item, src, index)}
               draggable={false}
+              // The first picture is what the page is about: never wait for it.
+              fetchPriority={index === 0 ? 'high' : 'auto'}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -461,7 +470,7 @@ export function ProductGallery({ item }: { item: CatalogItem }) {
                 i === index ? 'border-gold' : 'border-transparent opacity-70 hover:opacity-100'
               }`}
             >
-              <img src={thumb(img)} alt={imageAltFor(item, img, i)} loading="lazy" className="h-full w-full object-cover" />
+              <img src={thumb(img, 's')} alt={imageAltFor(item, img, i)} loading="lazy" className="h-full w-full object-cover" />
             </button>
           ))}
         </div>
