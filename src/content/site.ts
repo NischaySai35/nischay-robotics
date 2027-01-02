@@ -448,6 +448,11 @@ export const waitlist = {
   successBlurb:
     "You'll hear from me directly when the modules are ready to ship. If you added a note, I'll answer that too.",
   confirmationNote: 'A confirmation is on its way to your inbox — check spam if it hides.',
+  /* The same form for things the shop shows as "Upcoming". No price and no date: nothing is fixed yet. */
+  notifyTitle: 'Tell me when it is here',
+  notifyBlurb:
+    'This is not for sale yet, and it has no price or date so far. Leave your email and you get one email when it can be ordered, and nothing else. Your details go to Nischay directly.',
+  notifySuccess: 'You get one email from me when it can be ordered. If you added a note, I will answer that too.',
 }
 
 /* -- Community ------------------------------------------------------------- */

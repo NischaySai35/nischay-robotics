@@ -1076,6 +1076,7 @@ export const catalog: readonly CatalogItem[] = [
     seeAlso: [
       { to: '/shop#so101', label: 'LeRobot SO-101 arms and kits that use this servo' },
       { to: wires.path, label: 'Servo cables in any length' },
+      { to: '/blog/st3215-servo-setup', label: 'ST3215 servo setup guide' },
     ],
     brand: 'Feetech',
     category: 'components',
@@ -1175,6 +1176,31 @@ export const catalog: readonly CatalogItem[] = [
 export const listed = catalog.filter((p) => !p.draft)
 
 export const findProduct = (slug: string) => listed.find((p) => p.slug === slug)
+
+/**
+ * Guides, downloads and answers for a product page: the same block on every
+ * page, filled by the KIND of product, never by one product. Only pages that
+ * exist on this site.
+ */
+const TETROBOT_HELP = [
+  { to: '/getting-started', label: 'Getting started: from the box to the first move' },
+  { to: '/build', label: 'Build guides, step by step' },
+  { to: '/how-it-works', label: 'How the parts join and work together' },
+  { to: '/software#download', label: 'Download the free Tetrobot app' },
+] as const
+const HELP: Record<CategoryId, readonly { to: string; label: string }[]> = {
+  kits: TETROBOT_HELP,
+  modules: TETROBOT_HELP,
+  accessories: TETROBOT_HELP,
+  arms: [
+    { to: '/so101-setup', label: 'SO-101 setup guide: from the box to the first move' },
+    { to: '/blog/so101-in-india-what-to-buy', label: 'SO-101 in India: what to buy' },
+  ],
+  components: [],
+  rnd: [{ to: '/modules', label: 'About the self-reconfiguring research line' }],
+}
+export const helpFor = (item: CatalogItem): readonly { to: string; label: string }[] => [...HELP[item.category], { to: '/faq', label: 'Questions and answers' }]
+
 
 export const productPath = (p: Pick<CatalogItem, 'slug'>) => `/shop/${p.slug}`
 

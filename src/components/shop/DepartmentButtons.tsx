@@ -10,6 +10,7 @@ import { departments, tileNames } from '@/content/departments'
 import type { Department } from '@/content/departments'
 import { thumb } from '@/content/thumbs'
 import { upcomingDepartments } from '@/content/upcoming'
+import { useWaitlist } from '@/lib/waitlistContext'
 
 // Phones: picture on top, name under it, four in a row. Wider: picture left, name right.
 const BOX = 'flex h-full w-full flex-col items-center gap-1.5 rounded-2xl border px-1 py-2 text-center transition-colors sm:flex-row sm:gap-2.5 sm:p-2 sm:text-left lg:gap-3'
@@ -103,10 +104,16 @@ export function DepartmentButtons({
 
 /** Grey names of products we do not sell yet, after the real ones. */
 export function UpcomingList({ title, names, className = 'mt-5' }: { title: string; names: readonly string[]; className?: string }) {
+  const join = useWaitlist()
   if (names.length === 0) return null
   return (
     <div className={className}>
-      <p className="text-chalk/60 text-[13px] font-semibold">{title}</p>
+      <p className="text-chalk/60 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px] font-semibold">
+        {title}
+        <button type="button" onClick={() => join(undefined, names)} className="text-accent hover:text-sun font-semibold underline underline-offset-4">
+          Tell me when one is here
+        </button>
+      </p>
       <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
         {names.map((name) => (
           <li key={name}>

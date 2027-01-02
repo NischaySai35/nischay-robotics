@@ -169,7 +169,7 @@ function TopBar({ hidden }: { hidden: boolean }) {
             onClick={close}
             tabIndex={tab}
             aria-label="Dismiss announcement"
-            className="text-void/60 hover:text-void -mr-1 p-1"
+            className="text-void/60 hover:text-void -my-3 -mr-3 p-3.5"
           >
             <svg width="11" height="11" viewBox="0 0 15 15" fill="none" aria-hidden="true">
               <path d="M3 3l9 9M12 3l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />

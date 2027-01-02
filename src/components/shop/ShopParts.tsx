@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { Link } from '@/components/ui/Link'
 import { availabilityLabel, categories, hasPriceRange, inr, productPath } from '@/content/catalog'
 import { CardPhotos } from '@/components/shop/CardPhotos'
+import { AddToCart, Heart } from '@/components/shop/CartParts'
+import { accountsOpen } from '@/lib/account/types'
 import { kits, saving, separatePrice } from '@/content/prices'
 import type { CatalogItem } from '@/content/catalog'
 import type { ReviewSummary } from '@/content/structuredData'
@@ -220,8 +222,19 @@ export function ProductCard({ item, summary, label = true }: { item: CatalogItem
           </span>
         </span>
       </Link>
-      <div className="relative z-10 p-3.5 pt-3 sm:p-5 sm:pt-4">
-        <CardButton item={item} />
+      {/* Over the photo, outside the link: a press on the heart must not open the product. */}
+      {accountsOpen && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 aspect-[4/3]">
+          <span className="pointer-events-auto absolute right-2 bottom-2">
+            <Heart item={item} className="bg-void/70 backdrop-blur" />
+          </span>
+        </div>
+      )}
+      <div className="relative z-10 flex items-center gap-2 p-3.5 pt-3 sm:p-5 sm:pt-4">
+        <span className="min-w-0 flex-1">
+          <CardButton item={item} />
+        </span>
+        <AddToCart item={item} look="icon" className="w-11 shrink-0" />
       </div>
     </article>
   )

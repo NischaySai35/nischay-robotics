@@ -35,7 +35,7 @@ export function PolicyPage({ policy }: { policy: Policy }) {
         </nav>
 
         <article>
-          <nav aria-label="Breadcrumb" className="text-chalk/40 flex items-center gap-2 text-[12px]">
+          <nav aria-label="Breadcrumb" className="text-chalk/40 [&_a]:-my-2 [&_a]:py-2 flex items-center gap-2 text-[12px]">
             <Link to="/" className="hover:text-accent">
               Home
             </Link>

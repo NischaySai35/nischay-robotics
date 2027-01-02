@@ -440,7 +440,7 @@ export function ProductGallery({ item }: { item: CatalogItem }) {
               setTouched(true)
               setLightbox('grid')
             }}
-            className="text-chalk/70 hover:text-accent inline-flex items-center gap-1.5 font-semibold transition-colors"
+            className="text-chalk/70 hover:text-accent -my-2 inline-flex items-center gap-1.5 py-2 font-semibold transition-colors"
           >
             <GridIcon /> See all {n} photos
           </button>
