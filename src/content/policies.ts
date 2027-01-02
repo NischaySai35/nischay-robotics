@@ -16,7 +16,7 @@
 import { shopDeliveryLine, store } from './catalog.ts'
 import { kits, rupees } from './prices.ts'
 import { contact, founder } from './site.ts'
-import { ACCOUNTS_LIVE } from './switches.ts'
+import { ACCOUNTS_LIVE, PRINT_ORDERS_LIVE } from './switches.ts'
 
 export const seller = {
   name: 'Nischay Robotics',
@@ -59,6 +59,7 @@ export const policies: readonly Policy[] = [
         body: [
           `Orders are delivered in ${s.deliveryDays.join('–')} days. That includes building, testing and packing your order, and the courier from Bengaluru.`,
           `SO-101 arms, DIY kits and printed parts are on backorder. They are delivered within ${s.backorder.days} days.`,
+          `The ST3215 servo is also on backorder, within ${s.backorder.days} days, except the 12V strong version.`,
           `${kits.mega.name} is made to order, without a fixed time. We confirm the delivery date on WhatsApp.`,
           'You get the tracking number by email or WhatsApp as soon as it ships.',
         ],
@@ -266,6 +267,9 @@ export const policies: readonly Policy[] = [
         body: [
           'Form entries and reviews are stored in Google Firebase. Waitlist confirmation emails are sent through EmailJS.',
           ...(ACCOUNTS_LIVE ? ['Accounts and orders are stored in Google Firebase. Only you and Nischay Robotics can read them.'] : []),
+          ...(PRINT_ORDERS_LIVE
+            ? ['Emails about your order are sent through EmailJS.', '3D files you send with a print order are stored in Google Firebase. Only you and Nischay Robotics can open them. We use them only to print your order, and they are deleted 90 days after you send them.']
+            : []),
           'We use your details only to answer you, deliver your order and tell you when products you asked about are ready. We never sell or share them for marketing.',
         ],
       },

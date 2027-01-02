@@ -252,8 +252,11 @@ service cloud.firestore {
     function isValidNewOrder(d, uid) {
       return d.keys().hasOnly(['uid', 'email', 'name', 'phone', 'address', 'items', 'subtotal',
                                'discountPercent', 'discount', 'shipping', 'total', 'note',
-                               'status', 'createdAt', 'updatedAt'])
-          && d.size() == 15
+                               'status', 'print', 'createdAt', 'updatedAt'])
+          // `print` is the only field that may be missing: a 3D printing job, as text.
+          && (d.size() == 15 ? !('print' in d)
+              : d.size() == 16 && d.print is string && d.print.size() > 0 && d.print.size() <= 30000
+                && d.items.size() == 1 && d.items[0].slug == '3d-printing')
           && d.uid == uid
           && d.email == request.auth.token.email
           && d.name is string && d.name.size() > 0 && d.name.size() <= 120
@@ -292,7 +295,7 @@ service cloud.firestore {
       // Order status and payment status are two things: an order can be confirmed and still unpaid.
       // `payment` is also where an online payment (Cashfree) will write later, from a server.
       allow update: if (isAdmin()
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'payment', 'tracking', 'updatedAt'])
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'payment', 'tracking', 'answer', 'updatedAt'])
               && request.resource.data.status in ['placed', 'confirmed', 'building', 'shipped', 'delivered', 'cancelled', 'returned']
               && request.resource.data.updatedAt == request.time
               && (!('payment' in request.resource.data) || (
@@ -308,10 +311,19 @@ service cloud.firestore {
                    request.resource.data.tracking.keys().hasOnly(['courier', 'number', 'url'])
                    && request.resource.data.tracking.courier is string && request.resource.data.tracking.courier.size() <= 80
                    && request.resource.data.tracking.number is string && request.resource.data.tracking.number.size() <= 80
-                   && request.resource.data.tracking.url is string && request.resource.data.tracking.url.size() <= 300)))
-          // The customer may cancel, and only before the admin has confirmed.
+                   && request.resource.data.tracking.url is string && request.resource.data.tracking.url.size() <= 300))
+              // Our answer to a print order: the corrected total and the reason. What was ordered stays as it was.
+              && (!('answer' in request.resource.data) || (
+                   request.resource.data.answer.keys().hasOnly(['total', 'note'])
+                   && request.resource.data.answer.total is int
+                   && request.resource.data.answer.total >= 0 && request.resource.data.answer.total <= 10000000
+                   && request.resource.data.answer.note is string && request.resource.data.answer.note.size() <= 500)))
+          // The customer may cancel before the admin has confirmed, and also when the
+          // admin changed the price and nothing is paid yet: nobody is held to a new price.
           || (isOwner(resource.data.uid)
-              && resource.data.status == 'placed'
+              && (resource.data.status == 'placed'
+                  || (resource.data.status == 'confirmed' && 'answer' in resource.data
+                      && 'payment' in resource.data && resource.data.payment.status == 'waiting'))
               && request.resource.data.status == 'cancelled'
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
               && request.resource.data.updatedAt == request.time);

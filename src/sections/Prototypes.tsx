@@ -87,10 +87,10 @@ export function PrototypesPage() {
           It only counts when it <span className="text-gold-grad">moves</span>.
         </>
       }
-      lead="Build logs from the desk. More going up as the next revisions come off the printer."
+      lead="Watch TETROBOT and our earlier robots move. New videos are added as we build."
       sections={sections}
       aside={
-        <AsideCard title="New uploads first" body="Subscribe for every new revision as it comes off the printer.">
+        <AsideCard title="New uploads first" body="Subscribe to see every new build first.">
           <Button href={links.youtube} external className="w-full !py-2.5 !text-[13px]">
             YouTube channel
           </Button>

@@ -3,11 +3,8 @@
 /* ============================================================================
    THE CATEGORY BUTTONS IN THE SHOP, in the order they are shown.
 
-   TO ADD ONE THAT IS NOT READY YET: copy the LED lights line, change `id` and
-   `label`. It shows in grey with "Coming soon" and cannot be tapped.
-
-   TO OPEN IT LATER: remove `soon`, and add either `categories` (sections from
-   catalog.ts that have products) or `to` (its own page).
+   TO ADD ONE: give it either `categories` (sections from catalog.ts that have
+   products) or `to` (its own page). Ones we do not sell yet are in upcoming.ts.
 
    Every category in catalog.ts must be in one button here.
    ========================================================================= */
@@ -23,10 +20,9 @@ export type Department = {
   /** A few words under the label, on wide screens. */
   hint?: string
   /** A product photo, or the name of a drawing. */
-  picture: { src: string } | { icon: 'wires' | 'light' | 'soon' }
+  picture: { src: string } | { icon: 'wires' }
   categories?: readonly CategoryId[]
   to?: string
-  soon?: true
 }
 
 export const departments: readonly Department[] = [
@@ -54,7 +50,6 @@ export const departments: readonly Department[] = [
   },
   { id: 'wires', label: 'Wires & plugs', hint: 'Custom, any length', picture: { icon: 'wires' }, to: wires.path },
   ...(printOpen ? [{ id: 'printing', label: '3D printing', hint: 'Upload, see the price', picture: { src: '/products/printing/print.svg' }, to: print.path }] : []),
-  { id: 'led', label: 'LED lights', picture: { icon: 'light' }, soon: true },
 ]
 
 /** Short names for the picture tiles inside a button. Without one, the full category name is used. */

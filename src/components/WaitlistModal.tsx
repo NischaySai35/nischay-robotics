@@ -203,8 +203,8 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
                     <h3 className="text-xl">One more tap</h3>
                     <p className="text-chalk/60 mx-auto mt-3 max-w-sm text-sm leading-relaxed">
                       {failReason === 'error'
-                        ? 'Something went wrong saving your signup — possibly the connection. This opens a prefilled email instead, with everything you typed already in it. Send it and you’re on the list.'
-                        : 'The signup list isn’t connected yet, so this opens a prefilled email instead — everything you typed is already in it. Send it and you’re on the list.'}
+                        ? 'We could not save your signup. Please check your internet connection, or send it by email: everything you typed is already in it. Send it and you’re on the list.'
+                        : 'This opens an email with everything you typed already in it. Send it and you’re on the list.'}
                     </p>
                     <a
                       href={mailto}
@@ -290,7 +290,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
                           rows={3}
                           maxLength={LIMITS.message}
                           className={`${field} resize-none`}
-                          placeholder="Tells me which tool tip to build first."
+                          placeholder="Your answer helps us choose which tool tip to make first."
                         />
                       </label>
                     </div>

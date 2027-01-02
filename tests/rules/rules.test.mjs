@@ -350,6 +350,57 @@ describe('orders', () => {
   })
 })
 
+/* -- 3D printing orders ------------------------------------------------------ */
+
+describe('print orders', () => {
+  const job = (n = 200) => 'x'.repeat(n)
+  const printItem = item({ sku: 'PRINT-PLA', slug: '3d-printing', name: '3D printing' })
+  const printOrder = (over = {}) => ashaOrder({ items: [printItem], print: job(), ...over })
+  const ref = (db) => doc(db, 'orders', ORDER)
+  beforeEach(() => registerAsha())
+
+  test('a print order with its job is saved, also the fullest one', async () => {
+    await assertSucceeds(setDoc(ref(asha()), printOrder()))
+    await setDoc(doc(admin(), 'accounts', 'asha'), account({ discountPercent: 12, phoneVerified: true }))
+    await assertSucceeds(setDoc(doc(asha(), 'orders', 'NR-270102-FULL'), printOrder({
+      print: job(30000), discountPercent: 12, shipping: 79, address: address({ label: 'Office', phone: PHONE_B, line2: 'Near the big tree' }),
+    })))
+  })
+
+  test('the job has limits and belongs to print orders only', async () => {
+    await assertFails(setDoc(ref(asha()), printOrder({ print: job(30001) })))
+    await assertFails(setDoc(ref(asha()), printOrder({ print: '' })))
+    await assertFails(setDoc(ref(asha()), printOrder({ print: { a: 1 } })))
+    await assertFails(setDoc(ref(asha()), ashaOrder({ print: job() })))
+    await assertFails(setDoc(ref(asha()), printOrder({ items: [printItem, item()] })))
+    await assertFails(setDoc(ref(asha()), ashaOrder({ extra: 1 })))
+    await assertFails(setDoc(ref(asha()), printOrder({ answer: { total: 1, note: '' } })))
+  })
+
+  test('only the admin answers with a price, and the order itself stays', async () => {
+    await setDoc(ref(asha()), printOrder())
+    const answer = { total: 1200, note: 'Needs more support' }
+    await assertFails(updateDoc(ref(asha()), { answer, ...now() }))
+    await assertSucceeds(updateDoc(ref(admin()), { status: 'confirmed', answer, payment: { method: '', status: 'waiting', ref: '', amount: 1200, link: '' }, ...now() }))
+    await assertFails(updateDoc(ref(admin()), { answer: { total: -1, note: '' }, ...now() }))
+    await assertFails(updateDoc(ref(admin()), { answer: { total: 1.5, note: '' }, ...now() }))
+    await assertFails(updateDoc(ref(admin()), { answer: { total: 1, note: 'x'.repeat(501) }, ...now() }))
+    await assertFails(updateDoc(ref(admin()), { print: job(5), ...now() }))
+  })
+
+  test('a changed price can be refused by the customer until it is paid', async () => {
+    await setDoc(ref(asha()), printOrder())
+    const pay = (status) => ({ method: '', status, ref: '', amount: 1200, link: '' })
+    const cancel = () => updateDoc(ref(asha()), { status: 'cancelled', ...now() })
+    await updateDoc(ref(admin()), { status: 'confirmed', payment: pay('waiting'), ...now() })
+    await assertFails(cancel())
+    await updateDoc(ref(admin()), { answer: { total: 1200, note: 'Bigger' }, payment: pay('paid'), ...now() })
+    await assertFails(cancel())
+    await updateDoc(ref(admin()), { payment: pay('waiting'), ...now() })
+    await assertSucceeds(cancel())
+  })
+})
+
 /* -- The old parts still work ------------------------------------------------ */
 
 describe('waitlist and reviews are unchanged', () => {

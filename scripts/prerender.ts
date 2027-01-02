@@ -425,7 +425,7 @@ function llmsFullTxt() {
       '',
       ...p.description,
       ...(p.specs.length ? ['', ...p.specs.map(([k, v]) => `- ${k}: ${v}`)] : []),
-      ...(p.variants ?? []).map((v) => `- ${v.label}: ${v.note} ${(v.specs ?? []).map(([k, x]) => `${k} ${x}`).join('; ')}`),
+      ...(p.variants ?? []).map((v) => `- ${v.label}${v.price === null ? '' : ` (${availabilityLabel[v.availability ?? p.availability].toLowerCase()})`}: ${v.note} ${(v.specs ?? []).map(([k, x]) => `${k} ${x}`).join('; ')}`),
     ].join('\n'),
   )
   return `# Nischay Robotics — full text

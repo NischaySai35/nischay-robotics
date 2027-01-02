@@ -42,7 +42,16 @@ export function warmUp() {
   worker.postMessage({ cmd: 'warmup' })
 }
 
-export function slice(mesh: Tri, choice: SliceChoice, file: FileSupports | null, onProgress: (share: number) => void, signal: AbortSignal): Promise<Sliced> {
+/** There is one slicer, and its answers do not say which part they belong to: one part at a time, the others wait. */
+let last: Promise<unknown> = Promise.resolve()
+
+export function slice(...job: Parameters<typeof sliceNow>): Promise<Sliced> {
+  const mine = last.then(() => sliceNow(...job))
+  last = mine.catch(() => {})
+  return mine
+}
+
+function sliceNow(mesh: Tri, choice: SliceChoice, file: FileSupports | null, onProgress: (share: number) => void, signal: AbortSignal): Promise<Sliced> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) return reject(new DOMException('Stopped', 'AbortError'))
     if (spent) stop()
