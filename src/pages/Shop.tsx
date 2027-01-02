@@ -1,7 +1,7 @@
 // REUSE-CHECKED: shop|grid|filter|sort -> ConfigGallery filters photos by family (lightbox gallery, not products); PageShell is a long-read layout with scrollspy. A product grid with category/sort/search is new.
 
 import { Fragment, useMemo, useState } from 'react'
-import { DepartmentButtons, SectionTiles } from '@/components/shop/DepartmentButtons'
+import { DepartmentButtons, SectionTiles, UpcomingList } from '@/components/shop/DepartmentButtons'
 import { CompareTable, KitCards } from '@/components/shop/KitParts'
 import { ProductCard } from '@/components/shop/ShopParts'
 import { WiresCard } from '@/components/wires/WiresCard'
@@ -12,6 +12,7 @@ import { SHOP_DESCRIPTION, categories, freeShippingLine, listed, shopDeliveryLin
 import type { CatalogItem, CategoryId } from '@/content/catalog'
 import { findDepartment, tileNames } from '@/content/departments'
 import { links } from '@/content/site'
+import { upcomingDepartments, upcomingProducts } from '@/content/upcoming'
 import { usePageMeta } from '@/lib/head'
 import { navigate, useLocation } from '@/lib/router'
 import { scrollToId } from '@/lib/scroll'
@@ -110,6 +111,10 @@ export function ShopPage() {
   const place = category ? categories[category].label : department?.label
   const sorts = (Object.keys(SORTS) as Sort[]).filter((s) => s !== 'rating' || summaries.size > 0)
 
+  /** Searching for something we do not sell yet: say that it is upcoming, not only "Nothing found". */
+  const words = q.split(/ +/)
+  const upcomingFound = q ? [...upcomingDepartments, ...Object.values(upcomingProducts).flat()].filter((name) => words.every((w) => plain(name).includes(w))) : []
+
   const grid = (items: readonly CatalogItem[]) => (
     <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
       {items.map((p) => (
@@ -190,7 +195,7 @@ export function ShopPage() {
 
         <div className="mt-5 grid gap-5 lg:mt-7 lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-8">
           {/* On phones the buttons step aside during a search, so the results are right under the search bar. */}
-          <div className={`${q ? 'hidden lg:block' : ''} lg:sticky lg:top-24 lg:self-start`}>
+          <div className={`${q ? 'hidden lg:block' : ''} min-w-0 lg:sticky lg:top-24 lg:self-start`}>
             <DepartmentButtons department={department} onPick={pick} />
           </div>
 
@@ -219,7 +224,7 @@ export function ShopPage() {
             {department && <SectionTiles department={department} category={category} onPick={pick} />}
 
             {shown.length === 0 ? (
-              !WIRE_WORDS.test(q) && (
+              !WIRE_WORDS.test(q) && upcomingFound.length === 0 && (
                 <p className="text-chalk/65 mt-8 text-center text-sm">
                   Nothing found. Try another word, or{' '}
                   <a href={links.whatsapp} target="_blank" rel="noreferrer noopener" className="text-accent font-semibold underline">
@@ -245,11 +250,14 @@ export function ShopPage() {
                   ) : (
                     grid(shown.filter((p) => p.category === c))
                   )}
+                  <UpcomingList title="Upcoming" names={upcomingProducts[c] ?? []} />
                 </section>
               ))
             ) : (
               grid(shown)
             )}
+
+            <UpcomingList title="Upcoming, not for sale yet" names={upcomingFound} className="mt-8" />
 
             <WiresCard />
 

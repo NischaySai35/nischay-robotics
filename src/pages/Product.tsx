@@ -10,6 +10,7 @@ import {
   Stars,
 } from '@/components/shop/ShopParts'
 import { KitPage } from '@/components/shop/KitPage'
+import { UpcomingOptions } from '@/components/shop/UpcomingOptions'
 import { KitSavesMore, Promises, QuotationLink } from '@/components/shop/KitParts'
 import { ProductGallery } from '@/components/shop/ProductGallery'
 import { TrustStrip } from '@/pages/Shop'
@@ -483,6 +484,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                     <span className="font-semibold">Any colour.</span> Tell us yours when you order.
                   </p>
                 )}
+                <UpcomingOptions category={item.category} />
               </div>
 
               <div className="mt-6">

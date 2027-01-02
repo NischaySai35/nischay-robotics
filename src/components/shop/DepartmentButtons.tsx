@@ -2,12 +2,14 @@
 
 import { Link } from '@/components/ui/Link'
 import { ArrowIcon } from '@/components/ui/primitives'
+import { Upcoming } from '@/components/ui/Upcoming'
 import { WireIcon } from '@/components/ui/WireIcon'
 import { categories, listed } from '@/content/catalog'
 import type { CategoryId } from '@/content/catalog'
 import { departments, tileNames } from '@/content/departments'
 import type { Department } from '@/content/departments'
 import { thumb } from '@/content/thumbs'
+import { upcomingDepartments } from '@/content/upcoming'
 
 // Phones: picture on top, name under it, four in a row. Wider: picture left, name right.
 const BOX = 'flex h-full w-full flex-col items-center gap-1.5 rounded-2xl border px-1 py-2 text-center transition-colors sm:flex-row sm:gap-2.5 sm:p-2 sm:text-left lg:gap-3'
@@ -22,7 +24,7 @@ function Picture({ of }: { of: Department['picture'] | 'all' }) {
         <img src={thumb(of.src)} alt="" className="h-full w-full object-cover" />
       </span>
     )
-  if (of !== 'all' && of.icon === 'wires')
+  if (of !== 'all')
     return (
       <span className={box}>
         <WireIcon size={26} />
@@ -31,13 +33,7 @@ function Picture({ of }: { of: Department['picture'] | 'all' }) {
   return (
     <span className={box}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {of === 'all' ? (
-          <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
-        ) : of.icon === 'light' ? (
-          <path d="M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.5 14.5c-.6.6-.5 1.5-.5 1.5H9s.1-.9-.5-1.5Z" />
-        ) : (
-          <path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
-        )}
+        <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
       </svg>
     </span>
   )
@@ -74,15 +70,7 @@ export function DepartmentButtons({
           const on = d.id === department?.id
           return (
             <li key={d.id}>
-              {d.soon ? (
-                <div className={`${BOX} bg-chalk/[0.04] border-chalk/10 text-chalk/55 border-dashed`}>
-                  <Picture of={d.picture} />
-                  <span className="w-full min-w-0 sm:flex-1">
-                    <span className="block text-[11px] leading-tight font-semibold sm:text-[13px] lg:text-sm">{d.label}</span>
-                    <span className="mt-0.5 block text-[10px] leading-tight sm:text-[11px]">Coming soon</span>
-                  </span>
-                </div>
-              ) : d.to ? (
+              {d.to ? (
                 <Link to={d.to} className={`${BOX} ${OFF}`}>
                   <Picture of={d.picture} />
                   <Words label={d.label} hint={d.hint} />
@@ -100,7 +88,33 @@ export function DepartmentButtons({
           )
         })}
       </ul>
+      {/* Phones: one row to swipe, so the products stay close to the top. */}
+      <p className="text-chalk/60 mt-3 text-[11px] font-semibold lg:mt-4">Upcoming categories</p>
+      <ul className="-mx-5 mt-1 flex gap-1.5 overflow-x-auto px-5 pt-1 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+        {upcomingDepartments.map((name) => (
+          <li key={name} className="shrink-0">
+            <Upcoming className="rounded-xl px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap">{name}</Upcoming>
+          </li>
+        ))}
+      </ul>
     </nav>
+  )
+}
+
+/** Grey names of products we do not sell yet, after the real ones. */
+export function UpcomingList({ title, names, className = 'mt-5' }: { title: string; names: readonly string[]; className?: string }) {
+  if (names.length === 0) return null
+  return (
+    <div className={className}>
+      <p className="text-chalk/60 text-[13px] font-semibold">{title}</p>
+      <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+        {names.map((name) => (
+          <li key={name}>
+            <Upcoming className="h-full w-full rounded-2xl px-3 py-3 text-[13px] leading-tight font-semibold">{name}</Upcoming>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
