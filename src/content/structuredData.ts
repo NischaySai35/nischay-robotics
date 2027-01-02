@@ -48,24 +48,16 @@ const days = (range: readonly [number, number]) => ({
  * The return policy, as stated on /policies/returns. Sits on the Organization
  * (the site-wide default) and on every Offer.
  *
- * The buyer books and pays for their own return courier, which Google calls
- * ReturnFeesCustomerResponsibility. Don't change it to ReturnShippingFees:
- * that means WE charge a set fee, and Google then demands the amount.
+ * No returns for a change of mind, so the category is "not permitted". Google
+ * wants no day count or fees with that category. What happens to a damaged,
+ * faulty or wrong item is on the linked page.
  */
-const returnPolicyJsonLd = () => ({
+const returnPolicyJsonLd = (siteUrl: string) => ({
   '@type': 'MerchantReturnPolicy',
   applicableCountry: store.shipping.country,
   returnPolicyCountry: store.shipping.country,
-  returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-  merchantReturnDays: store.returns.days,
-  returnMethod: 'https://schema.org/ReturnByMail',
-  returnFees: store.returns.customerPaysReturnShipping
-    ? 'https://schema.org/ReturnFeesCustomerResponsibility'
-    : 'https://schema.org/FreeReturn',
-  // /policies/returns: refunds go back in full; a faulty or wrong item costs the buyer nothing to return.
-  refundType: 'https://schema.org/FullRefund',
-  itemCondition: 'https://schema.org/NewCondition',
-  itemDefectReturnFees: 'https://schema.org/FreeReturn',
+  returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+  merchantReturnLink: `${siteUrl}/policies/returns`,
 })
 
 /**
@@ -104,7 +96,7 @@ function offerJsonLd(p: CatalogItem, siteUrl: string) {
         },
       }),
     },
-    hasMerchantReturnPolicy: returnPolicyJsonLd(),
+    hasMerchantReturnPolicy: returnPolicyJsonLd(siteUrl),
   }
 }
 
@@ -222,7 +214,7 @@ export function organizationJsonLd(siteUrl: string) {
     },
     founder: { '@type': 'Person', '@id': founderId(siteUrl), name: 'Nischay Sai D R', jobTitle: 'Robotics Engineer & Founder' },
     award: facts.milestones[0],
-    hasMerchantReturnPolicy: returnPolicyJsonLd(),
+    hasMerchantReturnPolicy: returnPolicyJsonLd(siteUrl),
     knowsAbout: ['Modular robotics', 'Robotics education', 'Robot building kits', 'Serial bus servos', 'ESP32'],
     sameAs: [social.linkedinCompany, social.youtube, social.github, social.linktree, ...(social.discord ? [social.discord] : [])],
   }

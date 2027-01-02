@@ -529,7 +529,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                   <li className="flex gap-2.5">
                     <span className="bg-chalk/25 mt-[7px] h-1 w-1 shrink-0 rounded-full" />
                     <span>
-                      {store.returns.days}-day returns ·{' '}
+                      No returns. Damaged, faulty or wrong items are repaired, replaced or refunded ·{' '}
                       <Link to="/policies/returns" className="hover:text-accent underline">
                         read the policy
                       </Link>

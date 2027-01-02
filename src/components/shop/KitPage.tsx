@@ -87,7 +87,7 @@ function Terms({ item }: { item: CatalogItem }) {
   const rows = [
     { title: 'Delivery', body: `${deliveryLineFor(item).replace(/\.$/, '')}. Shipping is free.`, to: '/policies/shipping', link: 'Shipping policy' },
     { title: 'Warranty', body: `${store.kitWarrantyMonths} months on motors and electronics, from the day of delivery.`, to: '/policies/warranty', link: 'What is covered' },
-    { title: 'Returns', body: `${store.returns.days} days on unused items.`, to: '/policies/returns', link: 'Returns policy' },
+    { title: 'Returns', body: 'No returns. An item that arrives damaged, faulty or wrong is repaired, replaced or refunded free.', to: '/policies/returns', link: 'Returns & refunds' },
     { title: 'Safety', body: `For age ${store.kitMinAge} and above. Lab equipment.`, to: '/policies/safety', link: 'Safety page' },
   ]
   return (

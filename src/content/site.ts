@@ -45,7 +45,7 @@ export const links = {
 export const contact = {
   /** General questions. */
   email: 'hello@nischayrobotics.in',
-  /** Orders, delivery, returns, complaints. */
+  /** Orders, delivery, repairs, refunds, complaints. */
   support: 'support@nischayrobotics.in',
   /** The founder directly: partnerships, incubation, press. */
   founder: 'nischay@nischayrobotics.in',
@@ -474,7 +474,7 @@ export const community = {
  */
 export const channels = [
   { icon: 'mail', label: 'Email', handle: contact.email, href: `mailto:${contact.email}`, note: 'General questions' },
-  { icon: 'mail', label: 'Orders & support', handle: contact.support, href: `mailto:${contact.support}`, note: 'Orders, delivery, returns' },
+  { icon: 'mail', label: 'Orders & support', handle: contact.support, href: `mailto:${contact.support}`, note: 'Orders, delivery, repairs' },
   { icon: 'mail', label: 'Founder', handle: contact.founder, href: `mailto:${contact.founder}`, note: 'Partnerships, incubation, press' },
   { icon: 'whatsapp', label: 'WhatsApp', handle: contact.phone, href: links.whatsapp, note: 'Quick questions' },
   { icon: 'linkedin', label: 'LinkedIn', handle: 'in/nischaysai35', href: links.linkedin, note: 'Company updates' },

@@ -18,7 +18,7 @@ import type { Kit, KitId } from './prices.ts'
 
 export const promises: readonly { text: string; to?: string }[] = [
   { text: 'Free shipping across India', to: '/policies/shipping' },
-  { text: `${store.returns.days}-day returns on unused items`, to: '/policies/returns' },
+  { text: 'Damaged, faulty or wrong on arrival: repaired, replaced or refunded free', to: '/policies/returns' },
   { text: `${store.kitWarrantyMonths}-month warranty on motors and electronics`, to: '/policies/warranty' },
   { text: 'Built and tested in Bengaluru' },
   { text: 'Free app for Windows and Android', to: '/software#download' },

@@ -25,14 +25,14 @@ const SORTS: Record<Sort, string> = {
   rating: 'Top rated',
 }
 
-/** The promises every product page repeats — the strip under robu.in's header. Pre-orders promise no delivery or returns. */
+/** The promises every product page repeats — the strip under robu.in's header. Pre-orders promise no delivery or repair terms. */
 export function TrustStrip({ preorder = false, delivery = shopDeliveryLine }: { preorder?: boolean; delivery?: string }) {
   const items = [
     ...(preorder
       ? [{ title: 'Not shipping yet', body: 'Join the waitlist and pay only when your unit is ready' }]
       : [
           { title: freeShippingLine, body: delivery },
-          { title: `${store.returns.days}-day returns`, body: 'Faulty items replaced or refunded free' },
+          { title: 'Arrives damaged, faulty or wrong?', body: 'Repaired, replaced or refunded free. No other returns' },
         ]),
     { title: 'Built & tested in Bengaluru', body: 'Every unit checked before it ships' },
     { title: 'Talk to the maker', body: 'WhatsApp, email or Discord — a person answers' },

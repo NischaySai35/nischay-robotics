@@ -58,11 +58,17 @@ export const store = {
   kitWarrantyMonths: 6,
   /** TETROBOT is lab equipment for this age and above, not a toy. */
   kitMinAge: 14,
+  /**
+   * No returns for a change of mind, on any product (Nischay, 2027-01-02).
+   * An item that arrives damaged, faulty or wrong is repaired or replaced, or
+   * refunded if that isn't possible: the Consumer Protection (E-Commerce)
+   * Rules, 2020 do not let a seller refuse those, or an order delivered late.
+   */
   returns: {
-    /** Days after delivery to ask for a return. */
-    days: 7,
-    /** Who pays return shipping when the item isn't faulty. */
-    customerPaysReturnShipping: true,
+    /** Days after delivery to tell us that an item arrived damaged, faulty or wrong. */
+    reportDays: 7,
+    /** Orders placed before this day keep the 7-day return terms the site showed then. */
+    noReturnsFrom: '3 January 2027',
   },
 } as const
 
