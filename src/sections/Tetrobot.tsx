@@ -1,3 +1,4 @@
+import { fitted } from '@/content/thumbs'
 import { DownloadPanel } from '@/components/DownloadPanel'
 import { GraphVsTree } from '@/components/GraphVsTree'
 import { scrollToId } from '@/lib/scroll'
@@ -98,7 +99,7 @@ export function TetrobotPage() {
           <div className="glass grid gap-0 overflow-hidden md:grid-cols-[0.9fr_1.1fr]">
             <div className="relative min-h-56 overflow-hidden">
               <img
-                src={`/visuals/${keystoneConfig.slug}.jpg`}
+                {...fitted(`/visuals/${keystoneConfig.slug}.jpg`, '(min-width: 768px) 45vw, 100vw')}
                 alt={keystoneConfig.title}
                 loading="lazy"
                 className="absolute inset-0 h-full w-full object-cover"
