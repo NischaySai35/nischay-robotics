@@ -1,19 +1,23 @@
 // REUSE-CHECKED: order window|checkout|dialog -> WaitlistModal is the only pop-up window (its frame is copied here); an order needs sign-in, an address and a saved record, which nothing did.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AddressForm, Labelled, Problem, ProfileForm } from '@/components/account/forms'
 import { Button } from '@/components/ui/primitives'
 import { Link } from '@/components/ui/Link'
 import { inr, store } from '@/content/catalog'
 import type { CatalogItem, Variant } from '@/content/catalog'
+import { mailNewOrder } from '@/lib/account/mail'
 import { whatsappPlaced } from '@/lib/account/orderContext'
 import type { SignedIn } from '@/lib/account/store'
 import {
-  LIMITS, accountPath, addressLines, discountOf, emptyAddress, noAccountRecord, showPhone, totals,
+  LIMITS, accountPath, addressLines, discountOf, emptyAddress, newOrderNo, noAccountRecord, showPhone, totals,
 } from '@/lib/account/types'
 import type { AccountRecord, Address, Customer, Order, OrderItem } from '@/lib/account/types'
 import { accountStore, field, message, quiet } from '@/lib/account/ui'
 import { whatsappAsk } from '@/lib/order'
+import { jobFilePath, jobItem, packJob } from '@/lib/print/job'
+import type { PrintJob } from '@/lib/print/job'
+import { whatsappPrintHelp } from '@/lib/print/order'
 import { pauseScroll, resumeScroll } from '@/lib/scroll'
 
 /* ============================================================================
@@ -22,6 +26,9 @@ import { pauseScroll, resumeScroll } from '@/lib/scroll'
    A returning customer sees only the last step. The order is saved first, with
    its number; then WhatsApp opens with that number so the order is confirmed
    the way it always was.
+
+   A 3D print uses the same window. Its files go up first, then the order is
+   saved, so an order never reaches us without its files. No WhatsApp step.
    ========================================================================= */
 
 type State =
@@ -29,7 +36,12 @@ type State =
   | { at: 'signed-out' }
   | { at: 'ready'; user: SignedIn; customer: Customer | null; record: AccountRecord }
 
-export default function OrderDialog({ item, variant, onClose }: { item: CatalogItem; variant?: Variant; onClose: () => void }) {
+/** A job and its files, in the order of `job.files`. */
+export type PrintRequest = { job: PrintJob; files: readonly File[] }
+
+type Props = { onClose: () => void } & ({ item: CatalogItem; variant?: Variant; print?: undefined } | { print: PrintRequest; item?: undefined; variant?: undefined })
+
+export default function OrderDialog({ item, variant, print, onClose: closeNow }: Props) {
   const [state, setState] = useState<State>({ at: 'loading' })
   const [problem, setProblem] = useState<string | null>(null)
   const [qty, setQty] = useState(1)
@@ -38,6 +50,15 @@ export default function OrderDialog({ item, variant, onClose }: { item: CatalogI
   const [pick, setPick] = useState(0)
   const [busy, setBusy] = useState(false)
   const [placed, setPlaced] = useState<Order | null>(null)
+  /** 0 to 1 while files go up. */
+  const [sent, setSent] = useState<number | null>(null)
+  /** Kept over a second try, so files that arrived are not sent again. */
+  const upload = useRef<{ orderNo: string; uid: string; done: Set<number> } | null>(null)
+  const stop = useRef<AbortController | null>(null)
+  const [onClose] = useState(() => () => {
+    stop.current?.abort()
+    closeNow()
+  })
 
   useEffect(() => {
     pauseScroll()
@@ -75,8 +96,10 @@ export default function OrderDialog({ item, variant, onClose }: { item: CatalogI
     }
   }, [])
 
-  const unitPrice = (variant ? variant.price : item.price) ?? 0
-  const line: OrderItem = { sku: variant?.sku ?? item.sku, slug: item.slug, name: item.name, variant: variant?.label ?? '', qty, unitPrice }
+  const line: OrderItem = print
+    ? jobItem(print.job)
+    : { sku: variant?.sku ?? item.sku, slug: item.slug, name: item.name, variant: variant?.label ?? '', qty, unitPrice: (variant ? variant.price : item.price) ?? 0 }
+  const unitPrice = line.unitPrice
   const ready = state.at === 'ready' ? state : null
   const customer = ready?.customer ?? null
   const money = totals([line], ready ? discountOf(ready.record) : 0)
@@ -100,21 +123,51 @@ export default function OrderDialog({ item, variant, onClose }: { item: CatalogI
     setPick(next.addresses.length - 1)
   }
 
+  /** Every file, one after the other. Returns the order number they lie under. */
+  const sendFiles = async ({ job, files }: PrintRequest, uid: string): Promise<string> => {
+    // A file that was cut off half way is not there at all, so its name is still free.
+    if (upload.current?.uid !== uid) upload.current = { orderNo: newOrderNo(), uid, done: new Set() }
+    const { orderNo, done } = upload.current
+    stop.current = new AbortController()
+    const { putFile } = await import('@/lib/print/files')
+    const all = files.reduce((n, f) => n + f.size, 0)
+    let before = 0
+    setSent(0)
+    for (const [i, f] of files.entries()) {
+      if (!done.has(i)) {
+        await putFile(jobFilePath(uid, orderNo, i, job.files[i].name), f, (b) => setSent((before + b) / all), stop.current.signal)
+        done.add(i)
+      }
+      before += f.size
+      setSent(before / all)
+    }
+    return orderNo
+  }
+
   const place = async () => {
     if (!ready || !customer || !address || busy) return
     setBusy(true)
     setProblem(null)
     try {
-      setPlaced(await (await accountStore()).placeOrder(ready.user, customer, { items: [line], address, note }))
+      const s = await accountStore()
+      const order = await s.placeOrder(ready.user, customer, {
+        items: [line],
+        address,
+        note,
+        ...(print && { print: { orderNo: await sendFiles(print, ready.user.uid), job: packJob(print.job) } }),
+      })
+      setPlaced(order)
+      void mailNewOrder(order)
     } catch (e) {
-      setProblem(message(e))
+      if (!stop.current?.signal.aborted) setProblem(message(e))
     }
+    setSent(null)
     setBusy(false)
   }
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto p-4 py-10 sm:items-center" role="dialog" aria-modal="true" aria-label={`Order ${item.name}`}>
-      <button type="button" aria-label="Close" onClick={onClose} className="fixed inset-0 cursor-default bg-black/85 backdrop-blur-xl" />
+    <div className="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto p-4 py-10 sm:items-center" role="dialog" aria-modal="true" aria-label={`Order ${line.name}`}>
+      <button type="button" aria-label="Close" onClick={busy ? undefined : onClose} className="fixed inset-0 cursor-default bg-black/85 backdrop-blur-xl" />
       <div className="glass-strong relative z-10 w-full max-w-lg p-6 sm:p-9">
         <button
           type="button"
@@ -130,30 +183,40 @@ export default function OrderDialog({ item, variant, onClose }: { item: CatalogI
         <div className="relative z-10">
           {placed ? (
             <div className="py-2 text-center">
-              <h3 className="text-2xl">Order saved</h3>
+              <h3 className="text-2xl">{print ? 'Order placed' : 'Order saved'}</h3>
               <p className="text-chalk/55 mt-3 text-sm">Your order number</p>
               <p className="text-gold-grad font-display mt-1 text-3xl font-bold tracking-tight select-all">{placed.orderNo}</p>
               <p className="text-chalk/65 mx-auto mt-4 max-w-sm text-sm leading-relaxed">
-                One step left: send it to us on WhatsApp. We confirm it there and tell you how to pay {inr(placed.total)}.
+                {print
+                  ? 'We have your files. We check them and confirm the price. Then you pay in My orders, and we start printing.'
+                  : `One step left: send it to us on WhatsApp. We confirm it there and tell you how to pay ${inr(placed.total)}.`}
               </p>
               <div className="mt-6 flex flex-col items-center gap-3">
-                <Button href={whatsappPlaced(placed)} external className="w-full sm:w-auto">
-                  Send on WhatsApp
-                </Button>
-                <Link to={accountPath} className={quiet}>
-                  See my orders
-                </Link>
+                {print ? (
+                  <Button href={accountPath} className="w-full sm:w-auto">
+                    See my orders
+                  </Button>
+                ) : (
+                  <>
+                    <Button href={whatsappPlaced(placed)} external className="w-full sm:w-auto">
+                      Send on WhatsApp
+                    </Button>
+                    <Link to={accountPath} className={quiet}>
+                      See my orders
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           ) : (
             <>
               <p className="text-chalk/45 text-[11px] font-semibold tracking-[0.18em] uppercase">Your order</p>
               <h3 className="mt-1 pr-10 text-xl leading-snug">
-                {item.name}
+                {line.name}
                 {variant && <span className="text-chalk/55">, {variant.label}</span>}
               </h3>
               <p className="text-chalk/60 mt-1 text-sm">
-                {inr(unitPrice)} each · {store.priceNote.toLowerCase()}
+                {print ? line.variant : `${inr(unitPrice)} each`} · {store.priceNote.toLowerCase()}
               </p>
 
               {state.at === 'loading' && <p className="text-chalk/45 mt-8 text-sm">Loading…</p>}
@@ -165,7 +228,7 @@ export default function OrderDialog({ item, variant, onClose }: { item: CatalogI
                   </p>
                   <div className="mt-5 flex flex-wrap items-center gap-4">
                     <Button onClick={signIn}>Sign in with Google</Button>
-                    <a href={whatsappAsk(item)} target="_blank" rel="noreferrer noopener" className={quiet}>
+                    <a href={item ? whatsappAsk(item) : whatsappPrintHelp()} target="_blank" rel="noreferrer noopener" className={quiet}>
                       Ask a question on WhatsApp
                     </a>
                   </div>
@@ -218,8 +281,8 @@ export default function OrderDialog({ item, variant, onClose }: { item: CatalogI
 
                   {!typing && (
                     <>
-                      <div className="grid gap-3 sm:grid-cols-[110px_1fr]">
-                        <Labelled label="Quantity">
+                      <div className={print ? '' : 'grid gap-3 sm:grid-cols-[110px_1fr]'}>
+                        {!print && <Labelled label="Quantity">
                           <input
                             className={field}
                             type="number"
@@ -229,15 +292,15 @@ export default function OrderDialog({ item, variant, onClose }: { item: CatalogI
                             value={qty}
                             onChange={(e) => setQty(Math.min(LIMITS.qty, Math.max(1, Math.round(Number(e.target.value)) || 1)))}
                           />
-                        </Labelled>
-                        <Labelled label={item.anyColour ? 'Colour or note' : 'Note'} hint="optional">
+                        </Labelled>}
+                        <Labelled label={item?.anyColour ? 'Colour or note' : 'Note'} hint="optional">
                           <input className={field} value={note} onChange={(e) => setNote(e.target.value)} maxLength={LIMITS.note} />
                         </Labelled>
                       </div>
 
                       <dl className="border-chalk/10 grid grid-cols-[1fr_auto] gap-y-1.5 border-t pt-4 text-sm">
                         <dt className="text-chalk/60">
-                          {qty} × {inr(unitPrice)}
+                          {print ? `Printing, ${print.files.length} ${print.files.length === 1 ? 'file' : 'files'}` : `${qty} × ${inr(unitPrice)}`}
                         </dt>
                         <dd className="text-right">{inr(money.subtotal)}</dd>
                         {money.discount > 0 && (
@@ -254,11 +317,18 @@ export default function OrderDialog({ item, variant, onClose }: { item: CatalogI
 
                       <div>
                         <Button onClick={busy ? undefined : place} disabled={busy} className="w-full !py-3.5 !text-[15px]">
-                          {busy ? 'Saving your order…' : 'Place order'}
+                          {sent !== null && sent < 1 ? `Sending your files… ${Math.floor(sent * 100)}%` : busy ? 'Saving your order…' : 'Place order'}
                         </Button>
+                        {sent !== null && (
+                          <div className="bg-chalk/10 mt-3 h-2 overflow-hidden rounded-full" role="progressbar" aria-label="Sending your files" aria-valuenow={Math.floor(sent * 100)} aria-valuemin={0} aria-valuemax={100}>
+                            <div className="bg-accent h-full rounded-full transition-[width]" style={{ width: `${sent * 100}%` }} />
+                          </div>
+                        )}
                         <Problem>{problem}</Problem>
                         <p className="text-chalk/45 mt-3 text-[12px] leading-relaxed">
-                          No payment now. We confirm on WhatsApp ({showPhone(customer.phone)}) and then tell you how to pay. You can cancel until we confirm.
+                          {print
+                            ? 'No payment now. We check your files and confirm the price first. You can cancel until we confirm.'
+                            : `No payment now. We confirm on WhatsApp (${showPhone(customer.phone)}) and then tell you how to pay. You can cancel until we confirm.`}
                         </p>
                       </div>
                     </>

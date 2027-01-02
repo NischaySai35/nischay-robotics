@@ -1,0 +1,7 @@
+[
+  {
+    "origin": ["https://nischayrobotics.in", "https://www.nischayrobotics.in"],
+    "method": ["GET"],
+    "maxAgeSeconds": 3600
+  }
+]

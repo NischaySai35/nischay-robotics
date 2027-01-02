@@ -222,11 +222,11 @@ export function sameShape(a: Tri, b: Tri): boolean {
   return true
 }
 
-/** Equal parts become one part with a count. */
-export function countSame<T extends { mesh: Tri; supports?: unknown }>(parts: readonly T[]): (T & { count: number })[] {
+/** Equal parts become one part with a count. Parts with painted supports stay apart: the paint may differ. */
+export function countSame<T extends { mesh: Tri; supports?: { paint: unknown } | null }>(parts: readonly T[]): (T & { count: number })[] {
   const out: (T & { count: number })[] = []
   for (const p of parts) {
-    const same = p.supports ? undefined : out.find((q) => !q.supports && sameShape(q.mesh, p.mesh))
+    const same = p.supports?.paint ? undefined : out.find((q) => !q.supports?.paint && sameShape(q.mesh, p.mesh))
     if (same) same.count++
     else out.push({ ...p, count: 1 })
   }

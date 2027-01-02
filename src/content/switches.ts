@@ -9,3 +9,14 @@
  * (firebase deploy --only firestore:rules), or every order is refused.
  */
 export const ACCOUNTS_LIVE = true
+
+/**
+ * 3D printing orders with files: "Place order" on /3d-printing uploads the
+ * customer's files into private storage and saves the order like a shop order.
+ *
+ * `false` = the page orders on WhatsApp, as before.
+ * Turn it on only after all of these (steps: storage/README.md):
+ * the storage bucket exists, storage.rules and firestore.rules are deployed,
+ * and the bucket has its download and clean-up settings.
+ */
+export const PRINT_ORDERS_LIVE = false

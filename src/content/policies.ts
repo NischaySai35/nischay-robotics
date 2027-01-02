@@ -16,7 +16,7 @@
 import { shopDeliveryLine, store } from './catalog.ts'
 import { kits, rupees } from './prices.ts'
 import { contact, founder } from './site.ts'
-import { ACCOUNTS_LIVE } from './switches.ts'
+import { ACCOUNTS_LIVE, PRINT_ORDERS_LIVE } from './switches.ts'
 
 export const seller = {
   name: 'Nischay Robotics',
@@ -265,7 +265,10 @@ export const policies: readonly Policy[] = [
         heading: 'How it is stored and used',
         body: [
           'Form entries and reviews are stored in Google Firebase. Waitlist confirmation emails are sent through EmailJS.',
-          ...(ACCOUNTS_LIVE ? ['Accounts and orders are stored in Google Firebase. Only you and Nischay Robotics can read them.'] : []),
+          ...(ACCOUNTS_LIVE ? ['Accounts and orders are stored in Google Firebase. Only you and Nischay Robotics can read them.', 'Emails about your order are sent through EmailJS.'] : []),
+          ...(PRINT_ORDERS_LIVE
+            ? ['3D files you send with a print order are stored in Google Firebase. Only you and Nischay Robotics can open them. We use them only to print your order, and they are deleted 90 days after you send them.']
+            : []),
           'We use your details only to answer you, deliver your order and tell you when products you asked about are ready. We never sell or share them for marketing.',
         ],
       },

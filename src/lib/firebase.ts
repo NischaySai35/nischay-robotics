@@ -4,6 +4,8 @@ import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
 import type { Firestore } from 'firebase/firestore'
 import { connectAuthEmulator, getAuth } from 'firebase/auth'
 import type { Auth } from 'firebase/auth'
+import { connectStorageEmulator, getStorage } from 'firebase/storage'
+import type { FirebaseStorage } from 'firebase/storage'
 import { firebaseConfig, isFirebaseConfigured } from '@/lib/firebase.config'
 
 /**
@@ -29,6 +31,7 @@ function getApp(): FirebaseApp | null {
     if (import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === '1') {
       connectAuthEmulator(getAuth(app), 'http://127.0.0.1:9099', { disableWarnings: true })
       connectFirestoreEmulator(getFirestore(app), '127.0.0.1', 8791)
+      connectStorageEmulator(getStorage(app), '127.0.0.1', 9199)
     }
   }
   return app
@@ -42,4 +45,10 @@ export function getDb(): Firestore | null {
 export function getFirebaseAuth(): Auth | null {
   const a = getApp()
   return a ? getAuth(a) : null
+}
+
+/** Customers' 3D files (lib/print/files.ts). */
+export function getFiles(): FirebaseStorage | null {
+  const a = getApp()
+  return a && firebaseConfig.storageBucket ? getStorage(a) : null
 }

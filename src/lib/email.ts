@@ -24,10 +24,14 @@ const cfg = {
   publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY as string | undefined,
   adminTemplate: import.meta.env.VITE_EMAILJS_TEMPLATE_ADMIN as string | undefined,
   confirmTemplate: import.meta.env.VITE_EMAILJS_TEMPLATE_CONFIRM as string | undefined,
+  /** Order news to customers. May be the same form as CONFIRM once that form has the order parts (storage/README.md). */
+  customerTemplate: import.meta.env.VITE_EMAILJS_TEMPLATE_CUSTOMER as string | undefined,
 }
 
 export const isEmailConfigured = Boolean(cfg.serviceId && cfg.publicKey && cfg.adminTemplate)
 export const isConfirmationConfigured = isEmailConfigured && Boolean(cfg.confirmTemplate)
+
+export const isCustomerMailReady = Boolean(cfg.serviceId && cfg.publicKey && cfg.customerTemplate)
 
 const ENDPOINT = 'https://api.emailjs.com/api/v1.0/email/send'
 
@@ -50,6 +54,15 @@ async function send(templateId: string, params: Record<string, string>): Promise
     return false
   }
 }
+
+/* During a test with the local emulators nothing is sent: the mail form is the real one. */
+const testing = import.meta.env.VITE_USE_EMULATORS === '1'
+
+export const sendToOwner = (params: Record<string, string>): Promise<boolean> =>
+  isEmailConfigured && !testing ? send(cfg.adminTemplate!, params) : Promise.resolve(false)
+
+export const sendToCustomer = (params: Record<string, string>): Promise<boolean> =>
+  isCustomerMailReady && !testing ? send(cfg.customerTemplate!, params) : Promise.resolve(false)
 
 export type EmailOutcome = { adminSent: boolean; confirmationSent: boolean }
 
