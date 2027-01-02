@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { AccountButton } from '@/components/account/AccountButton'
 import { SearchIcon, SiteSearch } from '@/components/SiteSearch'
 import { Wordmark } from '@/components/ui/Logo'
 import { Link } from '@/components/ui/Link'
@@ -498,7 +499,12 @@ export function Nav() {
               </span>
             </button>
 
-            <ThemeToggle />
+            {/* On phones the theme button moves into the menu sheet: the bar holds the account button instead. */}
+            <span className={accountsOpen ? 'hidden sm:block' : undefined}>
+              <ThemeToggle />
+            </span>
+
+            {accountsOpen && <AccountButton />}
 
             {/* The call to action on every page: demos and workshop rentals.
                 The waitlist stays in the Shop panel. */}
@@ -547,6 +553,12 @@ export function Nav() {
               >
                 <SearchIcon size={15} /> Search modules, prices, shapes…
               </button>
+              {accountsOpen && (
+                <div className="text-chalk/80 flex items-center justify-between px-4 py-1.5 text-sm font-medium sm:hidden">
+                  Light or dark theme
+                  <ThemeToggle />
+                </div>
+              )}
               {MOBILE_GROUPS.map((g) => (
                 <div key={g.title} className="py-1">
                   <p className="text-chalk/35 px-4 pt-2 pb-1 text-[10px] font-semibold tracking-[0.2em] uppercase">

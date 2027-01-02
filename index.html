@@ -27,6 +27,18 @@
       } catch (e) {
         /* storage blocked — light theme it is */
       }
+      // The account button in the header shows the right face at once: "Sign in",
+      // or the first letter of the name. Same note as src/lib/account/session.ts.
+      try {
+        var account = JSON.parse(localStorage.getItem('nr-account') || 'null')
+        if (account && typeof account.i === 'string') {
+          var letter = account.i.codePointAt(0)
+          document.documentElement.setAttribute('data-account', '1')
+          document.documentElement.style.setProperty('--account-initial', letter ? '"\\' + letter.toString(16) + '"' : '""')
+        }
+      } catch (e) {
+        /* storage blocked or an old note: the button says "Sign in" until the login code answers */
+      }
     </script>
 
     <!-- Without JavaScript, the server-rendered page is still readable:

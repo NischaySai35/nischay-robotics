@@ -20,6 +20,8 @@ import {
 } from 'firebase/firestore'
 import type { DocumentData, Firestore } from 'firebase/firestore'
 import { getDb, getFirebaseAuth } from '@/lib/firebase'
+import { ADMIN_EMAIL } from '@/lib/firebase.config'
+import { rememberAccount } from '@/lib/account/session'
 import {
   LIMITS, cleanAddress, discountOf, newOrderNo, noAccountRecord, totals,
 } from '@/lib/account/types'
@@ -59,6 +61,17 @@ export function watchUser(cb: (user: SignedIn | null) => void): () => void {
     return () => {}
   }
   return onAuthStateChanged(auth, (u) => cb(toSignedIn(u)))
+}
+
+/*
+ * One listener for the whole site, from the moment this file is loaded: it keeps
+ * the small "signed in" note for the header button true (lib/account/session.ts).
+ * It runs in the browser only, and after Firebase has read its saved login, so
+ * a page that is still loading never wipes the note.
+ */
+if (typeof window !== 'undefined') {
+  const auth = getFirebaseAuth()
+  if (auth) onAuthStateChanged(auth, (u) => rememberAccount(u && u.email ? { name: u.displayName ?? '', email: u.email } : null, ADMIN_EMAIL))
 }
 
 export async function signInWithGoogle(): Promise<void> {

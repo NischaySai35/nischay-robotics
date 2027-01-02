@@ -279,7 +279,7 @@ export const policies: readonly Policy[] = [
       {
         heading: 'Cookies and tracking',
         body: [
-          'The site has no advertising or analytics trackers. Your browser stores your theme choice and your tick for the app terms. Both stay on your device. YouTube videos load only when you press play.',
+          `The site has no advertising or analytics trackers. Your browser stores your theme choice and your tick for the app terms.${ACCOUNTS_LIVE ? ' If you sign in, it also keeps you signed in on that device until you sign out, and remembers the first letter of your name for the account button.' : ''} These stay on your device. YouTube videos load only when you press play.`,
         ],
       },
       {

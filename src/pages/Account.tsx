@@ -16,6 +16,8 @@ import type { AccountRecord, Address, Customer, Order } from '@/lib/account/type
 import type { SignedIn } from '@/lib/account/store'
 import { isFirebaseConfigured } from '@/lib/firebase.config'
 import { usePageMeta } from '@/lib/head'
+import { useLocation } from '@/lib/router'
+import { scrollToId } from '@/lib/scroll'
 import { JobDetails } from '@/components/print/JobDetails'
 import { readJob, statusText } from '@/lib/print/job'
 
@@ -26,9 +28,9 @@ import { readJob, statusText } from '@/lib/print/job'
    customer may read or change is decided by firestore.rules, not here.
    ========================================================================= */
 
-function Card({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
+function Card({ id, title, children, action }: { id?: string; title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <section className="glass p-6 sm:p-7">
+    <section id={id} className="glass p-6 sm:p-7">
       <div className="relative z-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg">{title}</h2>
@@ -220,6 +222,14 @@ export default function AccountPage() {
   }, [])
 
   const ready = state.at === 'ready' ? state : null
+
+  // The header menu links to one part of this page (#orders, #addresses…). The parts
+  // exist only after the account has loaded, so the jump waits for that.
+  const { hash } = useLocation()
+  const loaded = ready !== null
+  useEffect(() => {
+    if (loaded && hash.length > 1) scrollToId(hash.slice(1), 110)
+  }, [loaded, hash])
   const customer = ready?.customer ?? null
 
   const saveAddresses = async (addresses: Address[]) => {
@@ -287,7 +297,7 @@ export default function AccountPage() {
             <Problem>{problem}</Problem>
 
             {!customer || editProfile ? (
-              <Card title={customer ? 'Your details' : 'One step left: your name and mobile number'}>
+              <Card id="profile" title={customer ? 'Your details' : 'One step left: your name and mobile number'}>
                 <p className="text-chalk/50 mb-4 text-[13px]">Signed in as {ready.user.email}</p>
                 <ProfileForm
                   user={ready.user}
@@ -302,6 +312,7 @@ export default function AccountPage() {
               </Card>
             ) : (
               <Card
+                id="profile"
                 title={customer.name}
                 action={
                   <button type="button" className={quiet} onClick={() => setEditProfile(true)}>
@@ -337,6 +348,7 @@ export default function AccountPage() {
 
             {customer && (
               <Card
+                id="addresses"
                 title="Delivery addresses"
                 action={
                   editAddress === null && customer.addresses.length < LIMITS.addresses ? (
@@ -382,7 +394,7 @@ export default function AccountPage() {
             )}
 
             {customer && (
-              <Card title="My orders">
+              <Card id="orders" title="My orders">
                 {ready.orders.length === 0 ? (
                   <p className="text-chalk/55 text-sm">
                     No orders yet.{' '}
@@ -401,7 +413,8 @@ export default function AccountPage() {
               </Card>
             )}
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-1">
+            <Card id="settings" title="Settings">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <button type="button" className={quiet} onClick={async () => (await accountStore()).signOutNow()}>
                 Sign out
               </button>
@@ -422,6 +435,7 @@ export default function AccountPage() {
                   </button>
                 ))}
             </div>
+            </Card>
           </div>
         )}
       </div>
