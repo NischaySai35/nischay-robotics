@@ -1,8 +1,8 @@
 // REUSE-CHECKED: card|price|stars|rating -> PriceCard in sections/Products.tsx is the Modules page's large plan card (features list, waitlist CTA); shop needs a compact image-led card and rating stars, which didn't exist.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from '@/components/ui/Link'
-import { availabilityLabel, categories, hasPriceRange, inr, productPath } from '@/content/catalog'
+import { availabilityLabel, categories, deliveryDaysFor, hasPriceRange, inr, productPath } from '@/content/catalog'
 import { CardPhotos } from '@/components/shop/CardPhotos'
 import { AddToCart, Heart } from '@/components/shop/CartParts'
 import { accountsOpen } from '@/lib/account/types'
@@ -193,6 +193,29 @@ function CardButton({ item }: { item: CatalogItem }) {
 }
 
 /** `label`: show the category above the name, for lists that mix categories. */
+/**
+ * "Paid today: with you by Sat, 16 Jan". The promised days of this product,
+ * counted from today. Worked out in the visitor's browser after the page is
+ * there, so the built files never carry yesterday's date. Nothing for a
+ * product without a fixed time.
+ */
+export function DeliveryDate({ item, className = '' }: { item: Pick<CatalogItem, 'stockNote' | 'availability' | 'price'>; className?: string }) {
+  const days = deliveryDaysFor(item)
+  const [by, setBy] = useState('')
+  useEffect(() => {
+    if (days === null) return setBy('')
+    const d = new Date()
+    d.setDate(d.getDate() + days)
+    setBy(d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }))
+  }, [days])
+  if (!by) return null
+  return (
+    <p className={`text-chalk/75 ${className}`}>
+      Paid today: with you by <span className="text-chalk font-bold">{by}</span>. <span className="text-chalk/60">An estimate. The days count from your payment.</span>
+    </p>
+  )
+}
+
 export function ProductCard({ item, summary, label = true }: { item: CatalogItem; summary?: ReviewSummary; label?: boolean }) {
   return (
     <article className="glass group relative flex h-full flex-col overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1">

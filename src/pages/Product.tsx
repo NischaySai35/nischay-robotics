@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
+  DeliveryDate,
   Price,
   ProductCard,
   RatingLine,
@@ -113,6 +114,7 @@ function Availability({ item }: { item: CatalogItem }) {
         </p>
       )}
       {line && <p className="text-chalk/75">{line}</p>}
+      <DeliveryDate item={item} />
     </div>
   )
 }

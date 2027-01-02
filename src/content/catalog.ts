@@ -1233,6 +1233,18 @@ export const metaDescription = (p: CatalogItem) => {
 /** What to call a product's delivery, next to the buy button. */
 export const deliveryLineFor = (p: Pick<CatalogItem, 'stockNote' | 'availability'>) => p.stockNote ?? (p.availability === 'backorder' ? backorderLine : deliveryLine)
 
+/**
+ * The longest time the site promises for this product, in days from payment.
+ * `null` = no fixed time: made to order, a quote, a pre-order, or sold out.
+ * The same numbers as deliveryLineFor, so the date and the words cannot disagree.
+ */
+export const deliveryDaysFor = (p: Pick<CatalogItem, 'stockNote' | 'availability' | 'price'>): number | null =>
+  p.stockNote || p.price === null || p.availability === 'preorder' || p.availability === 'out_of_stock' || p.availability === 'made_to_order'
+    ? null
+    : p.availability === 'backorder'
+      ? store.shipping.backorder.days
+      : store.shipping.deliveryDays[1]
+
 export const availabilityLabel: Record<Availability, string> = {
   in_stock: 'In stock',
   backorder: 'On backorder',

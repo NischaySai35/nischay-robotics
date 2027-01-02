@@ -7,7 +7,7 @@ import { RenderTag } from '@/components/shop/CardPhotos'
 import { AddMoreLater, CompareTable, InTheBox, KitBadge, KitPrice, Promises, QuotationLink, StickyBuyBar, UpgradeToLarge } from '@/components/shop/KitParts'
 import { UpcomingOptions } from '@/components/shop/UpcomingOptions'
 import { ProductGallery } from '@/components/shop/ProductGallery'
-import { StockBadge } from '@/components/shop/ShopParts'
+import { DeliveryDate, StockBadge } from '@/components/shop/ShopParts'
 import { Link } from '@/components/ui/Link'
 import { ArrowIcon, Button, Reveal } from '@/components/ui/primitives'
 import { deliveryLineFor, store } from '@/content/catalog'
@@ -146,6 +146,7 @@ export function KitPage({ item, kit, crumbs, reviews }: { item: CatalogItem; kit
               <StockBadge item={item} />
               <span className="text-chalk/60 text-[12px]">SKU {item.sku}</span>
             </div>
+            <DeliveryDate item={item} className="mt-3 text-sm leading-relaxed" />
             {(kit.notIncluded ?? kit.madeToOrder) && (
               <p className="border-ember bg-ember/10 mt-5 rounded-2xl border-l-4 px-4 py-3 text-sm font-semibold">{kit.notIncluded ?? kit.madeToOrder}</p>
             )}

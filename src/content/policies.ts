@@ -61,6 +61,7 @@ export const policies: readonly Policy[] = [
         heading: 'How long it takes',
         body: [
           `Orders are delivered in ${s.deliveryDays.join('–')} days. That includes building, testing and packing your order, and the courier from Bengaluru.`,
+          'The days count from the day your payment reaches us. The date on a product page is an estimate for a payment made that day.',
           `SO-101 arms, DIY kits and printed parts are on backorder. They are delivered within ${s.backorder.days} days.`,
           `The ST3215 servo is also on backorder, within ${s.backorder.days} days, except the 12V strong version.`,
           `${kits.mega.name} is made to order, without a fixed time. We confirm the delivery date on WhatsApp.`,
