@@ -240,21 +240,33 @@ service cloud.firestore {
     // and six named ones checked = no other field can be there. The texts are not
     // capped one by one: Firestore itself refuses a document over 1 MiB, and an
     // order is read only by its own customer and the admin.
-    function lineOf(it) {
+    // `job`: the order has a printing job. A print line without one is refused: nobody could check its price.
+    function lineOf(it, job) {
       return it.size() == 6
           && it.sku is string && it.slug is string && it.name is string && it.variant is string
           && it.qty is int && it.qty >= 1 && it.qty <= 999
           && it.unitPrice is int && it.unitPrice >= 0 && it.unitPrice <= 10000000
+          && (it.slug == '3d-printing') == job
         ? it.qty * it.unitPrice
         : -1000000000000000;
     }
 
+    // A print's price comes from the customer's browser. It can be confirmed only when the admin has
+    // the files and wrote the checked total (`answer`), and a pay link needs that, a confirmed order and the same amount.
+    function printIsChecked(d) {
+      return !('print' in d) || (
+          (d.status in ['placed', 'cancelled'] || ('answer' in d && d.get('files', '') == 'arrived'))
+          && (!('payment' in d) || d.payment.get('link', '') == '' || (
+               'answer' in d && d.status != 'placed'
+               && (d.payment.status != 'waiting' || d.payment.amount == d.answer.total))));
+    }
+
     // The sum of all lines, 1 to 6 of them.
-    function subtotalOf(items) {
+    function subtotalOf(items, job) {
       let n = items.size();
-      return lineOf(items[0])
-          + (n > 1 ? lineOf(items[1]) : 0) + (n > 2 ? lineOf(items[2]) : 0) + (n > 3 ? lineOf(items[3]) : 0)
-          + (n > 4 ? lineOf(items[4]) : 0) + (n > 5 ? lineOf(items[5]) : 0);
+      return lineOf(items[0], job)
+          + (n > 1 ? lineOf(items[1], job) : 0) + (n > 2 ? lineOf(items[2], job) : 0) + (n > 3 ? lineOf(items[3], job) : 0)
+          + (n > 4 ? lineOf(items[4], job) : 0) + (n > 5 ? lineOf(items[5], job) : 0);
     }
 
     function isValidNewOrder(d, uid) {
@@ -264,7 +276,7 @@ service cloud.firestore {
           // `print` is the only field that may be missing: a 3D printing job, as text.
           && (d.size() == 15 ? !('print' in d)
               : d.size() == 16 && d.print is string && d.print.size() > 0 && d.print.size() <= 30000
-                && d.items.size() == 1 && d.items[0].slug == '3d-printing')
+                && d.items.size() == 1)
           && d.uid == uid
           && d.email == request.auth.token.email
           && d.name is string && d.name.size() > 0 && d.name.size() <= 120
@@ -277,7 +289,7 @@ service cloud.firestore {
           // orders go through a quotation.
           && d.items is list && d.items.size() >= 1 && d.items.size() <= 6
           && d.subtotal >= 0
-          && d.subtotal == subtotalOf(d.items)
+          && d.subtotal == subtotalOf(d.items, 'print' in d)
           // The discount comes from the admin's record, not from the browser.
           && orderAccountOk(d, uid)
           && d.discount == d.subtotal * d.discountPercent / 100
@@ -302,9 +314,11 @@ service cloud.firestore {
       // Order status and payment status are two things: an order can be confirmed and still unpaid.
       // `payment` is also where an online payment (Cashfree) will write later, from a server.
       allow update: if (isAdmin()
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'payment', 'tracking', 'answer', 'updatedAt'])
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'payment', 'tracking', 'answer', 'files', 'updatedAt'])
               && request.resource.data.status in ['placed', 'confirmed', 'building', 'shipped', 'delivered', 'cancelled', 'returned']
               && request.resource.data.updatedAt == request.time
+              && printIsChecked(request.resource.data)
+              && (!('files' in request.resource.data) || ('print' in request.resource.data && request.resource.data.files in ['sent', 'arrived', 'again']))
               && (!('payment' in request.resource.data) || (
                    request.resource.data.payment.keys().hasOnly(['method', 'status', 'ref', 'amount', 'link'])
                    && request.resource.data.payment.method is string && request.resource.data.payment.method.size() <= 40
@@ -325,11 +339,18 @@ service cloud.firestore {
                    && request.resource.data.answer.total is int
                    && request.resource.data.answer.total >= 0 && request.resource.data.answer.total <= 10000000
                    && request.resource.data.answer.note is string && request.resource.data.answer.note.size() <= 500)))
+          // The customer's 3D files went off by mail: the first time, or after the admin asked again.
+          || (isOwner(resource.data.uid)
+              && 'print' in resource.data && resource.data.status == 'placed'
+              && resource.data.get('files', 'again') == 'again' && request.resource.data.files == 'sent'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['files', 'updatedAt'])
+              && request.resource.data.updatedAt == request.time)
           // The customer may cancel before the admin has confirmed, and also when the
           // admin changed the price and nothing is paid yet: nobody is held to a new price.
           || (isOwner(resource.data.uid)
               && (resource.data.status == 'placed'
                   || (resource.data.status == 'confirmed' && 'answer' in resource.data
+                      && resource.data.answer.total != resource.data.total
                       && 'payment' in resource.data && resource.data.payment.status == 'waiting'))
               && request.resource.data.status == 'cancelled'
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])

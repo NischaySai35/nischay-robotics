@@ -16,14 +16,14 @@ import type { Order, OrderItem, OrderStatus } from '@/lib/account/types'
 import { isFirebaseConfigured } from '@/lib/firebase.config'
 import type { Supports } from '@/lib/print/params'
 
+/** The script that mails the files (print-mail/README.md). Public, like the Firebase settings: the script itself checks who calls. */
+export const mailUrl = (import.meta.env.VITE_PRINT_MAIL_URL as string | undefined) || 'https://script.google.com/macros/s/AKfycbwn2Oqyh_nGdyZWPsv29wcRzfFCTsuWsdse-XYreJV-L26U0VWrKAB1zA5j7kQcKSEL/exec'
+
 /** VITE_PRINT_ORDERS=1 shows it on this computer for testing. */
-export const printOrdersOpen = accountsOpen && isFirebaseConfigured && (PRINT_ORDERS_LIVE || import.meta.env.VITE_PRINT_ORDERS === '1')
+export const printOrdersOpen = accountsOpen && isFirebaseConfigured && mailUrl !== '' && (PRINT_ORDERS_LIVE || import.meta.env.VITE_PRINT_ORDERS === '1')
 
-/** Same numbers in firestore.rules (text) and storage.rules (files; the size of one file is PRINT_LIMITS.fileMb). */
+/** Same numbers in firestore.rules. How big the files may be: MAIL_MB in content/print.ts. */
 export const JOB_LIMITS = { files: 10, text: 30_000 } as const
-
-/** Files are deleted this many days after upload, by the bucket itself (storage/lifecycle.json). */
-export const FILE_DAYS = 90
 
 export type JobFile = { name: string; bytes: number }
 export type JobPart = {
@@ -139,7 +139,3 @@ export function jobItem(j: PrintJob): OrderItem {
   const m = materials.find((x) => x.id === j.material)!
   return { sku: `PRINT-${m.id.toUpperCase()}`, slug: SLUG, name: print.name, variant: `${m.label}, ${n} ${n === 1 ? 'piece' : 'pieces'}, ${jobGrams(j).toFixed(1)} g`, qty: 1, unitPrice: jobPrice(j) }
 }
-
-/** Where file number `i` lies. The name the customer gave stays in the order, never in the path. */
-export const jobFilePath = (uid: string, orderNo: string, i: number, name: string) =>
-  `prints/${uid}/${orderNo}/${i}.${name.slice(name.lastIndexOf('.') + 1).toLowerCase()}`

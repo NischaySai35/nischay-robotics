@@ -9,7 +9,7 @@ import { UpcomingColours, UpcomingTile } from '@/components/print/Upcoming'
 import type { Shown } from '@/components/print/PrintScene'
 import { store } from '@/content/catalog'
 import { printExtra, printPrices, rupees } from '@/content/prices'
-import { BED, PRINT_FORMATS, PRINT_LIMITS, extraOf, extraText, fitting, layers, materials, noLayer, noNozzle, nozzles, piecePrice, strengths, upcoming } from '@/content/print'
+import { BED, MAIL_MB, PRINT_FORMATS, PRINT_LIMITS, extraOf, extraText, fitting, layers, materials, noLayer, noNozzle, nozzles, piecePrice, strengths, upcoming } from '@/content/print'
 import type { Layer, MaterialId, Nozzle, Strength } from '@/content/print'
 import { QUARTER, arrange, bestTurn, bounds, fits, scaled, turned, volume } from '@/lib/print/mesh'
 import type { Tri } from '@/lib/print/mesh'
@@ -189,7 +189,8 @@ export function PrintStudio() {
   const [working, setWorking] = useState<{ id: string; share: number } | null>(null)
   const [zoom, setZoom] = useState(1)
   const [sent, setSent] = useState(false)
-  const [ordering, setOrdering] = useState<{ job: PrintJob; files: readonly File[] } | null>(null)
+  const [ordering, setOrdering] = useState<{ job: PrintJob; files: readonly File[]; zipped: Uint8Array } | null>(null)
+  const [packing, setPacking] = useState(false)
   const priceBox = useRef<HTMLDivElement>(null)
   const [priceSeen, setPriceSeen] = useState(true)
   const open = parts.length > 0
@@ -388,12 +389,22 @@ export function PrintStudio() {
       },
     }
   }
-  const startOrder = () => {
+  const startOrder = async () => {
+    if (packing) return
     const made = makeJob()
     if (made.files.length > JOB_LIMITS.files) return setProblems([`One order can have up to ${JOB_LIMITS.files} files. Place this one in two orders.`])
     if (packJob(made.job).length > JOB_LIMITS.text) return setProblems(['This order has too many different parts. Place it in two orders.'])
     setProblems([])
-    setOrdering(made)
+    setPacking(true)
+    try {
+      const { packFiles, tooBig, tooBigText } = await import('@/lib/print/mail')
+      const zipped = await packFiles(made.files)
+      if (tooBig(zipped)) setProblems([tooBigText(zipped, made.files.length)])
+      else setOrdering({ ...made, zipped })
+    } catch {
+      setProblems(['The files could not be read. Add them again.'])
+    }
+    setPacking(false)
   }
 
   /* The picture */
@@ -806,9 +817,9 @@ export function PrintStudio() {
                 printOrdersOpen ? (
                 <>
                   <button type="button" onClick={startOrder} className={`${primary} mt-4 w-full`}>
-                    Place order <ArrowIcon />
+                    {packing ? 'Packing your files…' : 'Place order'} <ArrowIcon />
                   </button>
-                  <p className="text-chalk/70 mt-3 text-sm leading-relaxed">No payment now: we check your files and confirm the price first.</p>
+                  <p className="text-chalk/70 mt-3 text-sm leading-relaxed">No payment now. We check your files, then you pay. All files of one order together: up to {MAIL_MB} MB in a zip, which we make for you.</p>
                   {problems.length > 0 && <p role="alert" className="mt-2 text-sm font-semibold text-[#e5484d]">{problems[0]}</p>}
                   <a href={whatsappPrintHelp()} target="_blank" rel="noreferrer noopener" className="text-chalk/65 hover:text-accent mt-1 inline-block min-h-9 content-center text-[13px] underline underline-offset-4">
                     Ask a question on WhatsApp

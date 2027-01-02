@@ -1,4 +1,4 @@
-// REUSE-CHECKED: weigh|preview|PrintScene -> PrintStudio weighs the customer's own choices in their browser; this opens a saved order's files on the admin page and weighs them again, because the numbers in an order come from a browser.
+// REUSE-CHECKED: weigh|preview|PrintScene -> PrintStudio weighs the customer's own choices in their browser; this opens the files from the order's mail on the admin page and weighs them again, because the numbers in an order come from a browser.
 
 import { useEffect, useRef, useState } from 'react'
 import PrintScene from '@/components/print/PrintScene'
@@ -8,7 +8,7 @@ import { BED, materials, piecePrice } from '@/content/print'
 import { totals } from '@/lib/account/types'
 import type { Order } from '@/lib/account/types'
 import { message } from '@/lib/account/ui'
-import { jobFilePath, jobItem } from '@/lib/print/job'
+import { jobItem } from '@/lib/print/job'
 import type { PrintJob } from '@/lib/print/job'
 import { arrange, bounds, scaled, turned } from '@/lib/print/mesh'
 import type { Tri } from '@/lib/print/mesh'
@@ -19,25 +19,24 @@ type Checked = { mesh: Tri | null; lines?: Float32Array; grams: number; each: nu
 /** More pieces than this are counted, not drawn. */
 const MAX_DRAWN = 40
 
-export default function PrintReview({ order, job, onPrice }: { order: Order; job: PrintJob; onPrice: (total: number) => void }) {
+export default function PrintReview({ order, job, files, onPrice }: { order: Order; job: PrintJob; files: readonly File[]; onPrice: (total: number) => void }) {
   const [done, setDone] = useState<Checked[]>([])
   const [doing, setDoing] = useState('Loading the files…')
   const [zoom, setZoom] = useState(1)
   // A save reloads the order list; the files of one order never change, so they are read once.
-  const first = useRef({ order, job })
+  const first = useRef({ job, files })
 
   useEffect(() => {
-    const { order, job } = first.current
+    const { job, files } = first.current
     const stop = new AbortController()
     void (async () => {
       try {
-        const [{ getFile }, { loadFile, splitBodies }, { slice }] = await Promise.all([import('@/lib/print/files'), import('@/lib/print/load'), import('@/lib/print/slice')])
+        const [{ loadFile, splitBodies }, { slice }] = await Promise.all([import('@/lib/print/load'), import('@/lib/print/slice')])
         const all: Checked[] = []
         for (const [f, file] of job.files.entries()) {
           if (stop.signal.aborted) return
           setDoing(`Opening ${file.name}…`)
-          const blob = await getFile(jobFilePath(order.uid, order.orderNo, f, file.name))
-          const parts = blob ? await loadFile(new File([blob], file.name)).catch(() => null) : null
+          const parts = await loadFile(files[f]).catch(() => null)
           const split = new Map<number, Awaited<ReturnType<typeof splitBodies>>>()
           for (const [i, p] of job.parts.entries()) {
             if (p.file !== f || stop.signal.aborted) continue
@@ -48,7 +47,7 @@ export default function PrintReview({ order, job, onPrice }: { order: Order; job
               base = split.get(p.part)?.[p.body]?.mesh ?? null
             }
             if (!base) {
-              all[i] = { mesh: null, grams: 0, each: 0, why: !blob ? 'File deleted' : !parts ? 'File cannot be read' : 'Part not found in the file' }
+              all[i] = { mesh: null, grams: 0, each: 0, why: !parts ? 'File cannot be read' : 'Part not found in the file' }
               continue
             }
             let mesh = p.factor === 1 ? base : scaled(base, p.factor)

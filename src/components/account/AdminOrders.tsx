@@ -4,9 +4,9 @@ import { Part } from '@/components/ui/Part'
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { findProduct, inr } from '@/content/catalog'
 import {
-  LIMITS, ORDER_STATUSES, PAYMENT_STATUSES, PAYMENT_TEXT, addressLines, customerCode, dueOf, noAccountRecord, payLink, showPhone,
+  FILES_TEXT, LIMITS, ORDER_STATUSES, PAYMENT_STATUSES, PAYMENT_TEXT, addressLines, customerCode, dueOf, isPrintOrder, noAccountRecord, payLink, showPhone,
 } from '@/lib/account/types'
-import type { AccountRecord, Answer, Customer, Order, OrderItem, OrderStatus, Payment, PaymentStatus, Tracking } from '@/lib/account/types'
+import type { AccountRecord, Answer, Customer, FilesState, Order, OrderItem, OrderStatus, Payment, PaymentStatus, Tracking } from '@/lib/account/types'
 import { mailNews, newsMailto, newsOf } from '@/lib/account/mail'
 import { ordersSheet, saveFile } from '@/lib/account/sheet'
 import { accountStore, field, message } from '@/lib/account/ui'
@@ -48,19 +48,39 @@ function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
   const [answer, setAnswer] = useState<Answer>(order.answer ?? { total: order.total, note: '' })
-  const [checking, setChecking] = useState(false)
+  const [files, setFiles] = useState<FilesState | undefined>(order.files)
+  /** The files out of the zip that Nischay saved from the mail. */
+  const [opened, setOpened] = useState<readonly File[] | null>(null)
+  const openMail = async (zip: File | undefined) => {
+    if (!zip || !job) return
+    setNote(null)
+    try {
+      const { openZip } = await import('@/lib/print/mail')
+      setOpened(await openZip(new Uint8Array(await zip.arrayBuffer()), job))
+      setFiles('arrived')
+    } catch (e) {
+      setNote(message(e))
+    }
+  }
 
   const job = readJob(order.print)
+  const isPrint = isPrintOrder(order)
+  /** Nischay's own tick. Until it is saved, a print cannot be confirmed and its pay link cannot go out. */
+  const wasChecked = order.answer !== undefined && order.status !== 'cancelled'
+  const [checked, setChecked] = useState(wasChecked)
   // A print has no shop price. Its own check opens the files and weighs them.
   const wrong = order.items.filter((i) => !isPrintItem(i) && shopPrice(i) !== i.unitPrice)
   const answered = JSON.stringify(answer) !== JSON.stringify(order.answer ?? { total: order.total, note: '' })
   /** The amount to pay follows the corrected total. */
   const correct = (total: number) => {
+    setChecked(false)
     setAnswer((a) => ({ ...a, total }))
     setPay((p) => ({ ...p, amount: total }))
   }
   const changed =
     answered ||
+    checked !== wasChecked ||
+    files !== order.files ||
     status !== order.status ||
     JSON.stringify(pay) !== JSON.stringify({ ...blankPay(order), ...order.payment }) ||
     JSON.stringify(track) !== JSON.stringify(order.tracking ?? { courier: '', number: '', url: '' })
@@ -69,12 +89,17 @@ function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?
   const save = async () => {
     if (link && !/^https:\/\/\S+$/.test(link)) return setNote('The payment link must start with https:// and have no spaces.')
     if (job && status === 'cancelled' && order.status !== 'cancelled' && !answer.note.trim()) return setNote('Write the reason for the customer first.')
+    if (isPrint && !checked && status !== 'cancelled' && (order.answer || answered || link || status !== 'placed')) return setNote('Check the price of this print and tick the box first.')
+    if (isPrint && !['placed', 'cancelled'].includes(status) && files !== 'arrived') return setNote('Find the files in your mail first, then choose "Arrived in my mail".')
+    if (isPrint && link && status === 'placed') return setNote('Confirm the order first. Then the pay link can go out.')
+    if (isPrint && link && pay.status === 'waiting' && Math.round(pay.amount) !== Math.round(answer.total)) return setNote(`The amount must be the checked total, ${inr(answer.total)}.`)
     setBusy(true)
     setNote(null)
     try {
       const change = {
         status,
-        ...((answered || order.answer) && { answer: { total: Math.max(0, Math.round(answer.total) || 0), note: answer.note.trim() } }),
+        ...(files && { files }),
+        ...((isPrint ? checked || answer.note.trim() !== '' : answered || order.answer) && { answer: { total: Math.max(0, Math.round(answer.total) || 0), note: answer.note.trim() } }),
         payment: { ...pay, method: pay.method.trim(), ref: pay.ref.trim(), amount: Math.max(0, Math.round(pay.amount) || 0), link: (pay.link ?? '').trim() },
         tracking: { courier: track.courier.trim(), number: track.number.trim(), url: track.url.trim() },
       }
@@ -142,20 +167,33 @@ function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?
 
         {order.note && <p className="text-chalk/70 text-sm">Note: {order.note}</p>}
 
-        {order.print !== undefined && !job && <p className="text-sm font-semibold text-[#E5484D]">The print details of this order cannot be read. Ask the customer before you confirm.</p>}
-        {job && (
+        {isPrint && !job && <p className="text-sm font-semibold text-[#E5484D]">The print details of this order cannot be read. Ask the customer before you confirm.</p>}
+        {isPrint && (
           <div className="border-chalk/10 grid grid-cols-1 gap-3 border-t pt-3">
-            <JobDetails order={order} job={job} />
-            {checking ? (
+            {job && <JobDetails job={job} />}
+            <label>
+              <span className={label}>3D files</span>
+              <select className={`${small} ${files === 'arrived' ? '' : '!border-[#E5484D]/60'}`} value={files ?? ''} onChange={(e) => setFiles((e.target.value || undefined) as FilesState | undefined)}>
+                {files === undefined && <option value="">Nothing sent yet</option>}
+                {(Object.keys(FILES_TEXT) as FilesState[]).map((f) => (
+                  <option key={f} value={f} disabled={f === 'again' && status !== 'placed'}>
+                    {FILES_TEXT[f]}
+                  </option>
+                ))}
+              </select>
+              {files !== 'arrived' && <span className="text-chalk/55 mt-1 block text-[12px]">Look in your mail for: {order.orderNo}</span>}
+            </label>
+            {!job ? null : opened ? (
               <Part>
                 <Suspense fallback={<p className="text-chalk/60 text-[13px]">Loading the 3D view…</p>}>
-                  <PrintReview order={order} job={job} onPrice={correct} />
+                  <PrintReview order={order} job={job} files={opened} onPrice={correct} />
                 </Suspense>
               </Part>
             ) : (
-              <button type="button" onClick={() => setChecking(true)} className={`${pill} justify-self-start`}>
-                Open in 3D and check the price
-              </button>
+              <label className={`${pill} focus-within:ring-gold/60 cursor-pointer justify-self-start focus-within:ring-2`}>
+                Choose the zip from the mail: see it in 3D, check the price
+                <input type="file" accept=".zip" className="sr-only" onChange={(e) => void openMail(e.target.files?.[0])} />
+              </label>
             )}
             <div className="grid gap-3 sm:grid-cols-[130px_1fr]">
               <label>
@@ -167,6 +205,11 @@ function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?
                 <input className={small} value={answer.note} maxLength={LIMITS.answer} onChange={(e) => setAnswer({ ...answer, note: e.target.value })} />
               </label>
             </div>
+            <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm font-semibold">
+              <input type="checkbox" className="accent-gold h-5 w-5 shrink-0" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+              I checked this price: {inr(answer.total)}
+            </label>
+            {!checked && <p className="text-chalk/55 text-[12px]">The price came from the customer's browser. You can confirm and send a pay link after this tick.</p>}
           </div>
         )}
 

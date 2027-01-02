@@ -84,21 +84,42 @@ export type Payment = {
   link?: string
 }
 
-/** The link to pay this order now, or null. Only https, and only while the money is still awaited. */
-export const payLink = (o: Pick<Order, 'status' | 'payment'>): string | null =>
-  o.payment?.status === 'waiting' && o.status !== 'cancelled' && o.status !== 'returned' && /^https:\/\/\S+$/.test(o.payment.link ?? '')
+/** A 3D print. Its price comes from the customer's browser, and no price list can prove it. */
+export const isPrintOrder = (o: Pick<Order, 'items' | 'print'>): boolean => o.print !== undefined || o.items.some((i) => i.slug === '3d-printing')
+
+/**
+ * The link to pay this order now, or null. Only https, and only while the money is still awaited.
+ * A print also needs our checked total (`answer`) and our confirmation. Same in firestore.rules.
+ */
+export const payLink = (o: Pick<Order, 'status' | 'payment' | 'items' | 'print' | 'answer'>): string | null =>
+  (!isPrintOrder(o) || (o.answer !== undefined && o.status !== 'placed')) && o.payment?.status === 'waiting' && o.status !== 'cancelled' && o.status !== 'returned' && /^https:\/\/\S+$/.test(o.payment.link ?? '')
     ? (o.payment.link as string)
     : null
 
-/** `total` is what the customer pays, delivery included. */
+/** Our checked price of a print. `total` is what the customer pays, delivery included; it may equal the order's own. */
 export type Answer = { total: number; note: string }
 
 /** What the customer owes: our corrected total if there is one. */
 export const dueOf = (o: Pick<Order, 'total' | 'answer'>): number => o.answer?.total ?? o.total
 
 /** Until we confirm; after that only when we changed the price and nothing is paid yet. Same in firestore.rules. */
-export const canCancel = (o: Pick<Order, 'status' | 'answer' | 'payment'>): boolean =>
-  o.status === 'placed' || (o.status === 'confirmed' && o.answer !== undefined && o.payment?.status === 'waiting')
+export const canCancel = (o: Pick<Order, 'status' | 'total' | 'answer' | 'payment'>): boolean =>
+  o.status === 'placed' || (o.status === 'confirmed' && o.answer !== undefined && o.answer.total !== o.total && o.payment?.status === 'waiting')
+
+/**
+ * Where the files of a print are. They come by mail, and a mail can get lost:
+ * only Nischay can say that they arrived. Missing = nothing was sent yet.
+ */
+export const FILES_TEXT = {
+  sent: 'By mail, not checked yet',
+  arrived: 'Arrived in my mail',
+  again: 'Ask the customer to send them again',
+} as const
+export type FilesState = keyof typeof FILES_TEXT
+
+/** The customer can send the files now. Same in firestore.rules. */
+export const needsFiles = (o: Pick<Order, 'status' | 'print' | 'files'>): boolean =>
+  o.print !== undefined && o.status === 'placed' && (o.files === undefined || o.files === 'again')
 
 export type Tracking = { courier: string; number: string; url: string }
 
@@ -123,7 +144,8 @@ export type Order = {
   tracking?: Tracking
   /** A 3D printing job as text: lib/print/job.ts reads it. Only on print orders. */
   print?: string
-  /** Our answer after checking a print: the right total if it differs, and why. Written by the admin. */
+  files?: FilesState
+  /** Our answer after checking a print: the right total, and why if it differs. Without it a print cannot be confirmed or paid. */
   answer?: Answer
   /** Milliseconds; 0 while the server has not answered yet. */
   createdAt: number

@@ -26,7 +26,7 @@ import {
   LIMITS, cleanAddress, discountOf, newOrderNo, noAccountRecord, totals,
 } from '@/lib/account/types'
 import type {
-  AccountRecord, Address, Answer, Customer, Order, OrderItem, OrderStatus, Payment, Tracking,
+  AccountRecord, Address, Answer, Customer, FilesState, Order, OrderItem, OrderStatus, Payment, Tracking,
 } from '@/lib/account/types'
 
 function db(): Firestore {
@@ -197,6 +197,7 @@ function toOrder(orderNo: string, d: DocumentData): Order {
     payment: d.payment as Payment | undefined,
     tracking: d.tracking as Tracking | undefined,
     ...(typeof d.print === 'string' && { print: d.print }),
+    ...(typeof d.files === 'string' && { files: d.files as FilesState }),
     ...(d.answer && { answer: { total: Number(d.answer.total ?? 0), note: String(d.answer.note ?? '') } }),
     createdAt: millis(d.createdAt),
     updatedAt: millis(d.updatedAt),
@@ -213,8 +214,8 @@ const newestFirst = (a: Order, b: Order) => b.createdAt - a.createdAt
 export async function placeOrder(
   user: SignedIn,
   customer: Customer,
-  /** A print order brings its own number: its files were uploaded under it. */
-  input: { items: readonly OrderItem[]; address: Address; note: string; print?: { orderNo: string; job: string } },
+  /** `print` is the job of a 3D print, as text. Its files follow by mail: sendOrderFiles. */
+  input: { items: readonly OrderItem[]; address: Address; note: string; print?: string },
 ): Promise<Order> {
   const d = db()
   const record = await loadAccountRecord(user.uid)
@@ -231,16 +232,16 @@ export async function placeOrder(
     ...money,
     note: input.note.trim().slice(0, LIMITS.note),
     status: 'placed' as const,
-    ...(input.print && { print: input.print.job }),
+    ...(input.print && { print: input.print }),
   }
   // A number that is already taken is refused by the rules; a new one is drawn.
   for (let attempt = 0; attempt < 3; attempt++) {
-    const orderNo = input.print?.orderNo ?? newOrderNo()
+    const orderNo = newOrderNo()
     try {
       await setDoc(doc(d, 'orders', orderNo), { ...body, createdAt: serverTimestamp(), updatedAt: serverTimestamp() })
       return { ...body, items: [...items], orderNo, createdAt: Date.now(), updatedAt: Date.now() }
     } catch (e) {
-      if (!refused(e) || attempt === 2 || input.print) {
+      if (!refused(e) || attempt === 2) {
         if (refused(e)) throw new AccountError('refused', 'The order could not be saved. Please order on WhatsApp and tell us what happened.')
         throw e
       }
@@ -253,6 +254,15 @@ export async function placeOrder(
 export async function loadMyOrders(uid: string): Promise<Order[]> {
   const snap = await getDocs(query(collection(db(), 'orders'), where('uid', '==', uid)))
   return snap.docs.map((o) => toOrder(o.id, o.data())).sort(newestFirst)
+}
+
+/** Mails the files of a saved print order, then notes on the order that they are on the way. */
+export async function sendOrderFiles(orderNo: string, zipped: Uint8Array, signal?: AbortSignal): Promise<void> {
+  const user = getFirebaseAuth()?.currentUser
+  if (!user) throw new AccountError('signin', 'Please sign in again.')
+  const { mailFiles } = await import('@/lib/print/mail')
+  await mailFiles(orderNo, zipped, await user.getIdToken(), signal)
+  await updateDoc(doc(db(), 'orders', orderNo), { files: 'sent', updatedAt: serverTimestamp() })
 }
 
 /** When this is allowed: canCancel in types.ts. */
@@ -294,7 +304,7 @@ export async function adminSetAccountRecord(uid: string, record: AccountRecord):
 /** Moves an order on. Only status, payment, tracking and our answer can change; what was ordered never does. */
 export async function adminUpdateOrder(
   orderNo: string,
-  change: { status?: OrderStatus; payment?: Payment; tracking?: Tracking; answer?: Answer },
+  change: { status?: OrderStatus; payment?: Payment; tracking?: Tracking; answer?: Answer; files?: FilesState },
 ): Promise<void> {
   await updateDoc(doc(db(), 'orders', orderNo), { ...change, updatedAt: serverTimestamp() })
 }

@@ -489,6 +489,12 @@
 }
 
 /* Product gallery: the active dot fills while the photo waits to move on. */
+/* A bar for work whose end we cannot see (files on their way). */
+@keyframes slide {
+  to {
+    transform: translateX(200%);
+  }
+}
 @keyframes nr-fill {
   to {
     width: 100%;

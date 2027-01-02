@@ -1,5 +1,4 @@
 node_modules/
 .tmp/
 firestore.rules
-storage.rules
 *.log

@@ -24,7 +24,7 @@ const cfg = {
   publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY as string | undefined,
   adminTemplate: import.meta.env.VITE_EMAILJS_TEMPLATE_ADMIN as string | undefined,
   confirmTemplate: import.meta.env.VITE_EMAILJS_TEMPLATE_CONFIRM as string | undefined,
-  /** Order news to customers. May be the same form as CONFIRM once that form has the order parts (storage/README.md). */
+  /** Order news to customers. May be the same form as CONFIRM once that form has the order parts (print-mail/README.md). */
   customerTemplate: import.meta.env.VITE_EMAILJS_TEMPLATE_CUSTOMER as string | undefined,
 }
 
