@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react'
 import { HeroDownloadButton } from '@/components/DownloadPanel'
 import { Link } from '@/components/ui/Link'
 import { Button, ArrowIcon } from '@/components/ui/primitives'
+import { WireIcon } from '@/components/ui/WireIcon'
 import { findProduct, inr, productPath } from '@/content/catalog'
 import { kitContents, kits } from '@/content/prices'
 import { whatsappOrder } from '@/lib/order'
 import { company, hero, kitVideo, links } from '@/content/site'
+import { wires } from '@/content/wires'
 import { navigate } from '@/lib/router'
 import { useVideoPlayer } from '@/lib/videoContext'
 
@@ -76,8 +78,9 @@ export function Hero() {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: EASE }}
-          className="glass-soft inline-flex items-center gap-2.5 !rounded-full px-4 py-2"
+          className="flex flex-wrap items-center gap-2.5"
         >
+         <span className="glass-soft inline-flex items-center gap-2.5 !rounded-full px-4 py-2">
           <span className="relative flex h-2 w-2">
             <span className="bg-gold absolute inline-flex h-full w-full rounded-full opacity-75 [animation:pulse-ring_2.4s_ease-out_infinite]" />
             <span className="bg-gold relative inline-flex h-2 w-2 rounded-full" />
@@ -85,6 +88,14 @@ export function Hero() {
           <span className="text-chalk/75 text-[11px] font-semibold tracking-[0.22em] uppercase">
             {hero.eyebrow}
           </span>
+         </span>
+          {/* The small door to the other thing we make. */}
+          <Link
+            to={wires.path}
+            className="glass-soft text-chalk hover:text-accent inline-flex items-center gap-2 !rounded-full px-3.5 py-2 text-[12px] font-semibold transition-colors"
+          >
+            <WireIcon /> {wires.line} <ArrowIcon />
+          </Link>
         </motion.div>
 
         {/* Title */}

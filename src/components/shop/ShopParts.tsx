@@ -7,6 +7,7 @@ import { CardPhotos } from '@/components/shop/CardPhotos'
 import { kits, saving, separatePrice } from '@/content/prices'
 import type { CatalogItem } from '@/content/catalog'
 import type { ReviewSummary } from '@/content/structuredData'
+import { whatsappOrder } from '@/lib/order'
 
 /* -- Stars ----------------------------------------------------------------- */
 
@@ -151,36 +152,67 @@ export function NoPhoto({ item, large = false }: { item: CatalogItem; large?: bo
 
 /* -- Card ------------------------------------------------------------------ */
 
-export function ProductCard({ item, summary }: { item: CatalogItem; summary?: ReviewSummary }) {
+/** What the button on a card does: order at once when nothing has to be chosen, otherwise open the product. */
+function CardButton({ item }: { item: CatalogItem }) {
+  const cls = 'inline-flex w-full items-center justify-center gap-2 rounded-full px-2 py-2.5 text-center text-[12px] font-semibold transition-colors sm:text-[13px]'
+  const main = `${cls} from-sun via-gold to-ember text-onbrand bg-gradient-to-br hover:brightness-105`
+  const quiet = `${cls} border-chalk/15 text-chalk/80 hover:border-gold hover:text-chalk border`
+  if (item.checkout.type === 'waitlist' || item.availability === 'out_of_stock' || item.availability === 'preorder') {
+    return (
+      <Link to={productPath(item)} className={quiet}>
+        See details
+      </Link>
+    )
+  }
+  if (item.variants) {
+    return (
+      <Link to={productPath(item)} className={main}>
+        Choose version
+      </Link>
+    )
+  }
+  const pay = item.checkout.type === 'link' ? item.checkout.url : null
   return (
-    <Link
-      to={productPath(item)}
-      className="glass group flex h-full flex-col overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1"
-    >
-      <span className="bg-ink relative block aspect-[4/3] overflow-hidden">
-        {item.images[0] ? <CardPhotos item={item} /> : <NoPhoto item={item} />}
-        {item.variants && (
-          <span className="bg-ink/85 text-chalk absolute top-3 right-3 z-10 rounded-full px-2.5 py-1 text-[11px] font-bold backdrop-blur">
-            {item.variants.map((v) => v.label).join(' · ')}
-          </span>
-        )}
-        {item.kit && kits[item.kit].badge && (
-          <span className="bg-gold text-onbrand absolute top-3 left-3 z-10 rounded-full px-2.5 py-1 text-[11px] font-bold">
-            {kits[item.kit].badge}
-          </span>
-        )}
-      </span>
-      <span className="relative z-10 flex flex-1 flex-col gap-2 p-5">
-        <span className="text-chalk/40 text-[10px] font-semibold tracking-[0.18em] uppercase">
-          {categories[item.category].label}
+    <a href={pay ?? whatsappOrder(item)} target="_blank" rel="noreferrer noopener" className={item.price === null ? quiet : main}>
+      {pay ? 'Buy now' : item.price === null ? 'Ask for a price' : 'Order on WhatsApp'}
+      <span className="sr-only">: {item.name}</span>
+    </a>
+  )
+}
+
+/** `label`: show the category above the name, for lists that mix categories. */
+export function ProductCard({ item, summary, label = true }: { item: CatalogItem; summary?: ReviewSummary; label?: boolean }) {
+  return (
+    <article className="glass group relative flex h-full flex-col overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1">
+      <Link to={productPath(item)} className="flex flex-1 flex-col">
+        <span className="bg-ink relative block aspect-[4/3] overflow-hidden">
+          {item.images[0] ? <CardPhotos item={item} /> : <NoPhoto item={item} />}
+          {item.variants && (
+            <span className="bg-ink/85 text-chalk absolute top-3 right-3 z-10 rounded-full px-2.5 py-1 text-[11px] font-bold backdrop-blur">
+              {item.variants.length > 3 ? `${item.variants.length} versions` : item.variants.map((v) => v.label).join(' · ')}
+            </span>
+          )}
+          {item.kit && kits[item.kit].badge && (
+            <span className="bg-gold text-onbrand absolute top-3 left-3 z-10 rounded-full px-2.5 py-1 text-[11px] font-bold">
+              {kits[item.kit].badge}
+            </span>
+          )}
         </span>
-        <span className="group-hover:text-accent text-[15px] leading-snug font-semibold transition-colors">{item.name}</span>
-        <RatingLine summary={summary} size={12} />
-        <span className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
-          <Price item={item} />
-          <StockBadge item={item} />
+        <span className="relative z-10 flex flex-1 flex-col gap-2 p-3.5 pb-0 sm:p-5 sm:pb-0">
+          {label && (
+            <span className="text-chalk/50 text-[10px] font-semibold tracking-[0.14em] uppercase">{categories[item.category].label}</span>
+          )}
+          <span className="group-hover:text-accent line-clamp-3 text-[13px] leading-snug font-semibold transition-colors sm:text-[15px]">{item.name}</span>
+          {summary && summary.count > 0 && <RatingLine summary={summary} size={12} />}
+          <span className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
+            <Price item={item} />
+            <StockBadge item={item} />
+          </span>
         </span>
-      </span>
-    </Link>
+      </Link>
+      <div className="relative z-10 p-3.5 pt-3 sm:p-5 sm:pt-4">
+        <CardButton item={item} />
+      </div>
+    </article>
   )
 }

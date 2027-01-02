@@ -1,6 +1,7 @@
 // REUSE-CHECKED: shop|grid|filter|sort -> ConfigGallery filters photos by family (lightbox gallery, not products); PageShell is a long-read layout with scrollspy. A product grid with category/sort/search is new.
 
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
+import { DepartmentButtons, SectionTiles } from '@/components/shop/DepartmentButtons'
 import { CompareTable, KitCards } from '@/components/shop/KitParts'
 import { ProductCard } from '@/components/shop/ShopParts'
 import { WiresCard } from '@/components/wires/WiresCard'
@@ -9,7 +10,11 @@ import { Link } from '@/components/ui/Link'
 import { Reveal } from '@/components/ui/primitives'
 import { SHOP_DESCRIPTION, categories, deliveryLine, freeShippingLine, listed, store } from '@/content/catalog'
 import type { CatalogItem, CategoryId } from '@/content/catalog'
+import { findDepartment, tileNames } from '@/content/departments'
+import { links } from '@/content/site'
 import { usePageMeta } from '@/lib/head'
+import { navigate, useLocation } from '@/lib/router'
+import { scrollToId } from '@/lib/scroll'
 
 type Sort = 'featured' | 'price-asc' | 'price-desc' | 'rating'
 
@@ -46,14 +51,23 @@ export function TrustStrip({ preorder = false, delivery = deliveryLine }: { preo
   )
 }
 
+/** "SO-101", "so101" and "So 101" must all find the same things. */
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, '')
+
+/** Words that mean our custom wires, which are not in the product list. */
+const WIRE_WORDS = /wire|cable|plug|crimp|jst|xt ?[36]0/
+
 export function ShopPage() {
   usePageMeta({ title: 'Shop — Nischay Robotics', description: SHOP_DESCRIPTION, path: '/shop' })
   const summaries = useReviewSummaries()
 
-  const initial = typeof window === 'undefined' ? '' : window.location.hash.slice(1)
-  const [category, setCategory] = useState<CategoryId | 'all'>(initial in categories ? (initial as CategoryId) : 'all')
+  // The address says which button is on (/shop#motors), so links, refresh and Back all work.
+  const { hash } = useLocation()
   const [sort, setSort] = useState<Sort>('featured')
   const [query, setQuery] = useState('')
+  const q = plain(query).trim()
+  // A search always looks through the whole shop, whatever button was on.
+  const { department, category } = findDepartment(q ? '' : hash)
 
   // Only categories that actually have something in them.
   const present = useMemo(
@@ -61,44 +75,50 @@ export function ShopPage() {
     [],
   )
 
-  const pick = (c: CategoryId | 'all') => {
-    setCategory(c)
-    window.history.replaceState({}, '', c === 'all' ? '/shop' : `/shop#${c}`)
+  const sections = useMemo(
+    () => (category ? [category] : present.filter((c) => !department || department.categories?.includes(c))),
+    [category, department, present],
+  )
+
+  const pick = (id: string) => {
+    setQuery('')
+    navigate(id ? `/shop#${id}` : '/shop', { replace: true })
+    // Tapped from far down the page: go back up to where the new list starts.
+    const top = document.getElementById('shop-list')?.getBoundingClientRect().top ?? 0
+    if (top < 0) scrollToId('shop-list', 110)
   }
 
   const shown = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    const list = listed.filter(
-      (p) =>
-        (category === 'all' || p.category === category) &&
-        (!q || `${p.name} ${p.brand} ${p.short} ${categories[p.category].label}`.toLowerCase().includes(q)),
-    )
+    const words = q.split(/ +/)
+    const list = listed.filter((p) => {
+      if (!sections.includes(p.category)) return false
+      const text = plain(`${p.name} ${p.brand} ${p.short} ${p.sku} ${categories[p.category].label}`)
+      return words.every((w) => text.includes(w))
+    })
     const price = (n: number | null, empty: number) => n ?? empty
     if (sort === 'price-asc') return [...list].sort((a, b) => price(a.price, Infinity) - price(b.price, Infinity))
     if (sort === 'price-desc') return [...list].sort((a, b) => price(b.price, -1) - price(a.price, -1))
     if (sort === 'rating')
       return [...list].sort((a, b) => (summaries.get(b.slug)?.average ?? 0) - (summaries.get(a.slug)?.average ?? 0))
-    return list
-  }, [category, sort, query, summaries])
+    // Searching: products with the word in their own name come first.
+    const named = (p: CatalogItem) => (words.every((w) => plain(p.name).includes(w)) ? 0 : 1)
+    return q ? [...list].sort((a, b) => named(a) - named(b)) : list
+  }, [sections, sort, q, summaries])
 
   /** Opened fresh, the shop reads in sections: kits, modules, tips, the rest, then the R&D line on its own. */
-  const browsing = sort === 'featured' && !query.trim()
-  const sections = category === 'all' ? present : [category]
+  const browsing = sort === 'featured' && !q
+  const place = category ? categories[category].label : department?.label
+  const sorts = (Object.keys(SORTS) as Sort[]).filter((s) => s !== 'rating' || summaries.size > 0)
 
   const grid = (items: readonly CatalogItem[]) => (
     <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
       {items.map((p) => (
         <li key={p.slug}>
-          <ProductCard item={p} summary={summaries.get(p.slug)} />
+          <ProductCard item={p} summary={summaries.get(p.slug)} label={!browsing} />
         </li>
       ))}
     </ul>
   )
-
-  const chip = (on: boolean) =>
-    `shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap transition-colors ${
-      on ? 'from-sun to-gold text-onbrand bg-gradient-to-br' : 'text-chalk/60 hover:text-chalk'
-    }`
 
   return (
     <main className="grain relative z-10 px-5 pt-28 pb-10 sm:px-8 sm:pt-36">
@@ -109,74 +129,85 @@ export function ShopPage() {
               Home
             </Link>
             <span aria-hidden="true">/</span>
-            <span className="text-chalk/70" aria-current="page">
-              Shop
-            </span>
+            {[...(department ? ['Shop', department.label] : ['Shop']), ...(category ? [tileNames[category] ?? categories[category].label] : [])].map((name, i, all) => (
+              <Fragment key={name}>
+                {i > 0 && <span aria-hidden="true">/</span>}
+                {i === all.length - 1 ? (
+                  <span className="text-chalk/70" aria-current="page">
+                    {name}
+                  </span>
+                ) : (
+                  <button type="button" onClick={() => pick(i === 0 ? '' : department!.id)} className="hover:text-accent transition-colors">
+                    {name}
+                  </button>
+                )}
+              </Fragment>
+            ))}
           </nav>
         </Reveal>
         <Reveal delay={0.05}>
-          <h1 className="mt-5 text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.02]">
-            Shop <span className="text-gold-grad">robotics</span>
+          <h1 className="mt-3 text-[clamp(2rem,4vw,3rem)] leading-[1.05]">
+            {place ?? (
+              <>
+                Shop <span className="text-gold-grad">robotics</span>
+              </>
+            )}
           </h1>
-          <p className="text-chalk/60 mt-4 max-w-2xl text-base leading-relaxed">
-            Tetrobot kits, modules and tool tips, and SO-101 robot arms. Built and tested in Bengaluru, delivered anywhere
-            in India. Prices are {store.priceNote.toLowerCase()}.
+          <p className="text-chalk/60 mt-3 hidden max-w-3xl text-[15px] leading-relaxed sm:block">
+            {sections.length === 1
+              ? categories[sections[0]].blurb
+              : 'Tetrobot kits, SO-101 robot arms, motors and custom wires. Built and tested in Bengaluru, delivered anywhere in India.'}{' '}
+            Prices are {store.priceNote.toLowerCase()}.
           </p>
         </Reveal>
 
-        <div className="mt-8">
-          <TrustStrip />
-        </div>
+        <form
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            ;(document.activeElement as HTMLElement | null)?.blur()
+            scrollToId('shop-list', 110)
+          }}
+          className="bg-void border-chalk/15 focus-within:border-gold mt-4 flex items-center rounded-full border-2 p-1 sm:mt-6"
+        >
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search: gripper, servo…"
+            aria-label="Search the shop"
+            enterKeyHint="search"
+            className="text-chalk placeholder:text-chalk/45 min-w-0 flex-1 bg-transparent px-4 py-2 text-base outline-none"
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery('')} className="text-chalk/60 hover:text-chalk px-3 text-[13px] font-semibold">
+              Clear
+            </button>
+          )}
+          <button type="submit" className="from-sun to-gold text-onbrand shrink-0 rounded-full bg-gradient-to-br px-5 py-2.5 text-sm font-semibold sm:px-7">
+            Search
+          </button>
+        </form>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
-          {/* Categories — side list on desktop */}
-          <aside className="hidden lg:block">
-            <nav aria-label="Categories" className="glass sticky top-28 p-3">
-              <p className="text-chalk/35 relative z-10 px-3 pt-2 pb-2 text-[10px] font-semibold tracking-[0.2em] uppercase">
-                Categories
+        <div className="mt-5 grid gap-5 lg:mt-7 lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-8">
+          {/* On phones the buttons step aside during a search, so the results are right under the search bar. */}
+          <div className={`${q ? 'hidden lg:block' : ''} lg:sticky lg:top-24 lg:self-start`}>
+            <DepartmentButtons department={department} onPick={pick} />
+          </div>
+
+          <div id="shop-list" className="min-w-0">
+            <div className="flex min-h-10 items-center justify-between gap-3">
+              <p className="text-chalk/65 text-[13px]" aria-live="polite">
+                <b className="text-chalk font-semibold">{shown.length}</b> product{shown.length === 1 ? '' : 's'}
+                {q && ` for “${query.trim()}”`}
               </p>
-              <ul className="relative z-10">
-                {(['all', ...present] as const).map((c) => {
-                  const on = category === c
-                  const count = c === 'all' ? listed.length : listed.filter((p) => p.category === c).length
-                  return (
-                    <li key={c}>
-                      <button
-                        type="button"
-                        onClick={() => pick(c)}
-                        aria-current={on ? 'true' : undefined}
-                        className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] transition-colors ${
-                          on ? 'text-chalk bg-chalk/[0.06] font-semibold' : 'text-chalk/55 hover:text-chalk'
-                        }`}
-                      >
-                        {c === 'all' ? 'All products' : categories[c].label}
-                        <span className="text-chalk/35 text-[11px]">{count}</span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            </nav>
-          </aside>
-
-          <div className="min-w-0">
-            {/* Toolbar */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search the shop…"
-                aria-label="Search the shop"
-                className="glass-soft text-chalk placeholder:text-chalk/40 min-w-0 flex-1 !rounded-full px-4 py-2.5 text-sm outline-none"
-              />
-              <label className="text-chalk/50 flex items-center gap-2 text-[12px]">
+              <label className="text-chalk/60 flex items-center gap-2 text-[13px]">
                 Sort
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as Sort)}
-                  className="glass-soft text-chalk !rounded-full px-3 py-2.5 text-[13px] outline-none"
+                  className="glass-soft text-chalk !rounded-full px-3 py-2 text-[13px] outline-none"
                 >
-                  {(Object.keys(SORTS) as Sort[]).map((s) => (
+                  {sorts.map((s) => (
                     <option key={s} value={s}>
                       {SORTS[s]}
                     </option>
@@ -185,30 +216,27 @@ export function ShopPage() {
               </label>
             </div>
 
-            {/* Categories — chips on narrow screens */}
-            <div className="glass-strong mt-3 flex gap-1 overflow-x-auto !rounded-full p-1.5 [scrollbar-width:none] lg:hidden">
-              {(['all', ...present] as const).map((c) => (
-                <button key={c} type="button" onClick={() => pick(c)} className={`relative z-10 ${chip(category === c)}`}>
-                  {c === 'all' ? 'All' : categories[c].label}
-                </button>
-              ))}
-            </div>
-
-            <p className={`text-chalk/60 mt-5 text-[12px] ${browsing ? 'sr-only' : ''}`}>
-              {shown.length} product{shown.length === 1 ? '' : 's'}
-              {category !== 'all' && ` in ${categories[category].label}`}
-            </p>
+            {department && <SectionTiles department={department} category={category} onPick={pick} />}
 
             {shown.length === 0 ? (
-              <p className="text-chalk/50 mt-10 text-center text-sm">Nothing matches. Try another word or category.</p>
+              !WIRE_WORDS.test(q) && (
+                <p className="text-chalk/65 mt-8 text-center text-sm">
+                  Nothing found. Try another word, or{' '}
+                  <a href={links.whatsapp} target="_blank" rel="noreferrer noopener" className="text-accent font-semibold underline">
+                    ask us on WhatsApp
+                  </a>
+                  .
+                </p>
+              )
             ) : browsing ? (
               sections.map((c) => (
                 <section key={c} aria-labelledby={`cat-${c}`} className={c === 'rnd' ? 'border-chalk/15 mt-16 rounded-3xl border border-dashed p-4 sm:p-6' : 'mt-8 first-of-type:mt-6 [&+&]:mt-14'}>
-                  <h2 id={`cat-${c}`} className="flex items-center gap-3 text-xl sm:text-2xl">
+                  {/* With one section on the page, the page title already says it. */}
+                  <h2 id={`cat-${c}`} className={sections.length === 1 ? 'sr-only' : 'flex items-center gap-3 text-xl sm:text-2xl'}>
                     <span className="bg-gold h-5 w-1 rounded-full" />
                     {categories[c].label}
                   </h2>
-                  <p className="text-chalk/65 mt-2 max-w-2xl text-sm leading-relaxed">{categories[c].blurb}</p>
+                  <p className={`text-chalk/65 mt-2 max-w-2xl text-sm leading-relaxed ${sections.length === 1 ? 'sm:hidden' : ''}`}>{categories[c].blurb}</p>
                   {c === 'kits' ? (
                     <div className="mt-5 space-y-8">
                       <KitCards />
@@ -224,6 +252,10 @@ export function ShopPage() {
             )}
 
             <WiresCard />
+
+            <div className="mt-12">
+              <TrustStrip />
+            </div>
 
             <p className="text-chalk/40 mt-12 text-[12px]">
               Before you buy:{' '}

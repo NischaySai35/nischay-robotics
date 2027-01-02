@@ -71,15 +71,15 @@ export const deliveryLine = `Delivered anywhere in India in ${store.shipping.del
 
 /* -- Types ----------------------------------------------------------------- */
 
-export type CategoryId = 'arms' | 'modules' | 'kits' | 'components' | 'tools' | 'accessories' | 'rnd'
+export type CategoryId = 'arms' | 'modules' | 'kits' | 'components' | 'accessories' | 'rnd'
 
+/** The sections of the shop. A new one must also be added to a button in departments.ts. */
 export const categories: Record<CategoryId, { label: string; blurb: string }> = {
   kits: { label: 'Tetrobot kits', blurb: 'Everything in one box. You join the parts by hand.' },
   modules: { label: 'Tetrobot modules & Master Box', blurb: 'Add parts to your kit, or start your own set.' },
   accessories: { label: 'Tool tips & accessories', blurb: 'Grippers, wheels, camera & light tips and custom end effectors.' },
-  arms: { label: 'Robotic arms', blurb: 'Assembled, calibrated arms ready for teleoperation and AI.' },
-  components: { label: 'Components', blurb: 'Motors, boards and parts we use and trust.' },
-  tools: { label: 'Tools', blurb: 'For building and repairing robots.' },
+  arms: { label: 'LeRobot SO-101', blurb: 'Assembled arms, DIY kits and 3D-printed parts.' },
+  components: { label: 'Motors & actuators', blurb: 'Motors we use and trust.' },
   rnd: { label: 'R&D pre-orders', blurb: 'The self-reconfiguring research line. Not TETROBOT V1.0, and not shipping yet: join the waitlist.' },
 }
 
@@ -842,7 +842,7 @@ export const catalog: readonly CatalogItem[] = [
     slug: 'so101-printed-parts-leader-follower',
     name: 'SO-101 3D-Printed Parts — Leader + Follower Set',
     brand: 'Nischay Robotics',
-    category: 'components',
+    category: 'arms',
     sku: 'NR-SO101-PRINT-LF',
     price: so101Prices.printedPair,
     availability: 'in_stock',
@@ -873,7 +873,7 @@ export const catalog: readonly CatalogItem[] = [
     slug: 'so101-printed-parts-single-arm',
     name: 'SO-101 3D-Printed Parts — One Arm',
     brand: 'Nischay Robotics',
-    category: 'components',
+    category: 'arms',
     sku: 'NR-SO101-PRINT-1',
     price: so101Prices.printedSingle,
     availability: 'in_stock',

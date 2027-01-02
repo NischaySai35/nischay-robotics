@@ -179,7 +179,7 @@ function TopBar({ hidden }: { hidden: boolean }) {
 
 /* -- Products dropdown ------------------------------------------------------ */
 
-const isShopPath = (path: string) => ['/shop', '/modules', '/software'].includes(path) || path.startsWith('/shop/')
+const isShopPath = (path: string) => ['/shop', '/modules', '/software', wires.path].includes(path) || path.startsWith('/shop/')
 /** Products marked `featured` in catalog.ts lead the menu; everything else is one click away in the shop. */
 const OWN = listed.filter((p) => p.featured)
 
@@ -236,6 +236,9 @@ function ProductsMenu({ onPick }: { onPick: () => void }) {
         <span className="flex flex-wrap gap-x-4 gap-y-1">
           <Link to="/shop" onClick={onPick} className="text-accent font-semibold hover:underline">
             Browse all products →
+          </Link>
+          <Link to={wires.path} onClick={onPick} className="text-chalk/60 hover:text-accent font-semibold">
+            {wires.line}
           </Link>
           <Link to="/modules" onClick={onPick} className="text-chalk/60 hover:text-accent font-semibold">
             R&D pre-orders
@@ -348,13 +351,10 @@ const MOBILE_GROUPS = [
     ],
   },
   {
-    title: wires.name,
-    items: [{ path: wires.path, label: wires.line }],
-  },
-  {
     title: 'Shop',
     items: [
       { path: '/shop', label: 'All products' },
+      { path: wires.path, label: wires.line },
       { path: '/modules', label: 'Pre-order (R&D line)' },
       { path: '/software', label: 'Tetrobot software' },
       { path: '/software#download', label: 'Download — free' },
@@ -462,7 +462,6 @@ export function Nav() {
           <ul className="relative z-10 hidden items-center lg:flex xl:gap-0.5">
             <NavLink path="/" label="Home" on={path === '/'} />
             <NavLink path="/tetrobot" label="TETROBOT" on={path === '/tetrobot' || path === '/how-it-works'} />
-            <NavLink path={wires.path} label={wires.name} on={path === wires.path} />
             <ProductsDropdown active={isShopPath(path)} />
             {AFTER_SHOP.map((item) => (
               <NavLink key={item.path} {...item} on={path === item.path || path.startsWith(`${item.path}/`)} />
