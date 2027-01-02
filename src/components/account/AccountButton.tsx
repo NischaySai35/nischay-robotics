@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from '@/components/ui/Link'
 import { useAccountHint } from '@/lib/account/session'
 import { accountPath } from '@/lib/account/types'
+import { cartPath } from '@/lib/cart'
 import { accountStore, message } from '@/lib/account/ui'
 import { useLocation } from '@/lib/router'
 
@@ -85,6 +86,7 @@ export function AccountButton() {
 
   const links = [
     { to: `${accountPath}#orders`, label: 'My orders' },
+    { to: `${cartPath}#saved`, label: 'Saved for later' },
     { to: `${accountPath}#addresses`, label: 'Addresses' },
     { to: `${accountPath}#profile`, label: 'Profile' },
     { to: `${accountPath}#settings`, label: 'Settings' },

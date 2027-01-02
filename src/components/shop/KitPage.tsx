@@ -19,6 +19,7 @@ import { kitVideo } from '@/content/site'
 import { thumb } from '@/content/thumbs'
 import { PayNote } from '@/components/account/OrderNow'
 import { useOrderButton } from '@/lib/account/orderContext'
+import { AddToCart } from '@/components/shop/CartParts'
 import { emailOrder, whatsappAsk } from '@/lib/order'
 
 function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -40,6 +41,7 @@ function BuyButtons({ item, ref }: { item: CatalogItem; ref: Ref<HTMLDivElement>
       <Button {...order.props} className="w-full !py-3.5 !text-[15px] sm:w-auto sm:!px-8">
         {order.label}
       </Button>
+      <AddToCart item={item} />
       {order.saved ? (
         <Button variant="glass" href={whatsappAsk(item)} external className="w-full sm:w-auto">
           Ask on WhatsApp

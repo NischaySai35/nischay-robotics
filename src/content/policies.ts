@@ -279,7 +279,7 @@ export const policies: readonly Policy[] = [
       {
         heading: 'Cookies and tracking',
         body: [
-          `The site has no advertising or analytics trackers. Your browser stores your theme choice, your tick for the app terms and the short “You looked at” list of products you opened, which you can clear with the button beside that list.${ACCOUNTS_LIVE ? ' If you sign in, it also keeps you signed in on that device until you sign out, and remembers the first letter of your name for the account button.' : ''} These stay on your device. YouTube videos load only when you press play.`,
+          `The site has no advertising or analytics trackers. Your browser stores your theme choice, your tick for the app terms and the short “You looked at” list of products you opened, which you can clear with the button beside that list.${ACCOUNTS_LIVE ? ' Your cart and the products you save with the heart are kept in your browser too. If you sign in, it also keeps you signed in on that device until you sign out, and remembers the first letter of your name for the account button.' : ''} These stay on your device. YouTube videos load only when you press play.`,
         ],
       },
       {

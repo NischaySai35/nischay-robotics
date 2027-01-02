@@ -10,6 +10,8 @@ import {
   Stars,
 } from '@/components/shop/ShopParts'
 import { KitPage } from '@/components/shop/KitPage'
+import { AddToCart, Heart } from '@/components/shop/CartParts'
+import { accountsOpen } from '@/lib/account/types'
 import { UpcomingOptions } from '@/components/shop/UpcomingOptions'
 import { KitSavesMore, Promises, QuotationLink, StickyBuyBar } from '@/components/shop/KitParts'
 import { RecentlyViewed, ShareButton, useSeen } from '@/components/shop/Recent'
@@ -72,6 +74,7 @@ function BuyActions({ item, variant }: { item: CatalogItem; variant?: Variant })
           {order.label}
         </Button>
       )}
+      <AddToCart item={item} variant={variant} />
       {c.type === 'whatsapp' && !order.saved ? (
         <Button
           variant="glass"
@@ -452,6 +455,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                 </button>
                 <span className="text-chalk/55 text-[13px]">SKU {chosen.sku}</span>
                 <ShareButton title={item.name} path={`/shop/${item.slug}`} />
+                {accountsOpen && <Heart item={item} />}
               </div>
               <p className="text-chalk/70 mt-4 text-base leading-relaxed">{item.short}</p>
 
