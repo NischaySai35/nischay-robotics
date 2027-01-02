@@ -1,8 +1,8 @@
 import { initializeApp, getApps } from 'firebase/app'
 import type { FirebaseApp } from 'firebase/app'
-import { getFirestore } from 'firebase/firestore'
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
 import type { Firestore } from 'firebase/firestore'
-import { getAuth } from 'firebase/auth'
+import { connectAuthEmulator, getAuth } from 'firebase/auth'
 import type { Auth } from 'firebase/auth'
 import { firebaseConfig, isFirebaseConfigured } from '@/lib/firebase.config'
 
@@ -21,7 +21,16 @@ let app: FirebaseApp | null = null
 
 function getApp(): FirebaseApp | null {
   if (!isFirebaseConfigured) return null
-  if (!app) app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
+  if (!app) {
+    app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
+    // Local test database: `npm run dev` with VITE_USE_EMULATORS=1 talks to the
+    // emulators on this computer and never to the real one. Wired here, before
+    // anything is used, so every page agrees. A built site ignores the switch.
+    if (import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === '1') {
+      connectAuthEmulator(getAuth(app), 'http://127.0.0.1:9099', { disableWarnings: true })
+      connectFirestoreEmulator(getFirestore(app), '127.0.0.1', 8791)
+    }
+  }
   return app
 }
 

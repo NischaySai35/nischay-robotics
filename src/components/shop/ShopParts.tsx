@@ -7,6 +7,7 @@ import { CardPhotos } from '@/components/shop/CardPhotos'
 import { kits, saving, separatePrice } from '@/content/prices'
 import type { CatalogItem } from '@/content/catalog'
 import type { ReviewSummary } from '@/content/structuredData'
+import { useOrderButton } from '@/lib/account/orderContext'
 import { whatsappOrder } from '@/lib/order'
 
 /* -- Stars ----------------------------------------------------------------- */
@@ -154,6 +155,7 @@ export function NoPhoto({ item, large = false }: { item: CatalogItem; large?: bo
 
 /** What the button on a card does: order at once when nothing has to be chosen, otherwise open the product. */
 function CardButton({ item }: { item: CatalogItem }) {
+  const order = useOrderButton(item)
   const cls = 'inline-flex w-full items-center justify-center gap-2 rounded-full px-2 py-2.5 text-center text-[12px] font-semibold transition-colors sm:text-[13px]'
   const main = `${cls} from-sun via-gold to-ember text-onbrand bg-gradient-to-br hover:brightness-105`
   const quiet = `${cls} border-chalk/15 text-chalk/80 hover:border-gold hover:text-chalk border`
@@ -169,6 +171,14 @@ function CardButton({ item }: { item: CatalogItem }) {
       <Link to={productPath(item)} className={main}>
         Choose version
       </Link>
+    )
+  }
+  if (order.saved && 'onClick' in order.props) {
+    return (
+      <button type="button" onClick={order.props.onClick} className={main}>
+        {order.label}
+        <span className="sr-only">: {item.name}</span>
+      </button>
     )
   }
   const pay = item.checkout.type === 'link' ? item.checkout.url : null

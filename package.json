@@ -18,9 +18,12 @@
     "firebase": "^12.19.0",
     "lenis": "^1.3.26",
     "motion": "^13.0.0",
+    "occt-import-js": "^0.0.23",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "three": "^0.185.1"
+    "three": "^0.185.1",
+    "three-slicer": "^0.5.2",
+    "three-slicer-viewer": "^0.5.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -33,5 +36,10 @@
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
     "vite": "^8.2.0"
+  },
+  "overrides": {
+    "three-slicer-viewer": {
+      "three": "$three"
+    }
   }
 }

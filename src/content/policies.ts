@@ -16,6 +16,7 @@
 import { shopDeliveryLine, store } from './catalog.ts'
 import { kits, rupees } from './prices.ts'
 import { contact, founder } from './site.ts'
+import { ACCOUNTS_LIVE } from './switches.ts'
 
 export const seller = {
   name: 'Nischay Robotics',
@@ -255,12 +256,16 @@ export const policies: readonly Policy[] = [
           'Waitlist and enquiry forms: your name, email and anything you choose to add (country, organisation, quantity, a note).',
           'Reviews: the name and text you submit, and the rating. These are published on the product page once approved.',
           'Orders: the name, address, phone and email needed to deliver your order.',
+          ...(ACCOUNTS_LIVE
+            ? ['Accounts: when you sign in with Google we get your name and email from Google, never your password. You add your mobile number and delivery addresses.']
+            : []),
         ],
       },
       {
         heading: 'How it is stored and used',
         body: [
           'Form entries and reviews are stored in Google Firebase. Waitlist confirmation emails are sent through EmailJS.',
+          ...(ACCOUNTS_LIVE ? ['Accounts and orders are stored in Google Firebase. Only you and Nischay Robotics can read them.'] : []),
           'We use your details only to answer you, deliver your order and tell you when products you asked about are ready. We never sell or share them for marketing.',
         ],
       },
@@ -272,7 +277,12 @@ export const policies: readonly Policy[] = [
       },
       {
         heading: 'Your choices',
-        body: [`Email ${contact.support} to see, correct or delete anything we hold about you.`],
+        body: [
+          `Email ${contact.support} to see, correct or delete anything we hold about you.`,
+          ...(ACCOUNTS_LIVE
+            ? ['You can change your details or delete your account on the My account page. Orders you placed stay in our records.']
+            : []),
+        ],
       },
     ],
   },

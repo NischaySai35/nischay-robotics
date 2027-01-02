@@ -161,3 +161,6 @@ export const rndPrices = {
   module: { inr: 55999, usd: 588 },
   kit: { inr: 149999, usd: 1575, modules: 3 },
 } as const
+
+/** 3D printing service, /3d-printing. Customer prices, per gram, and the smallest order. */
+export const printPrices = { pla: 5, tpu: 9, minOrder: 150 } as const
