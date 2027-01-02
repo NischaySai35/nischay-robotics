@@ -6,7 +6,7 @@
   "scripts": {
     "copy": "node -e \"for (const f of ['firestore.rules']) require('fs').copyFileSync('../../'+f,f)\"",
     "pretest": "npm run copy",
-    "test": "firebase emulators:exec --config firebase.json --only firestore --project demo-nischay-robotics \"node --test --test-concurrency=1 rules.test.mjs files.test.mjs\""
+    "test": "firebase emulators:exec --config firebase.json --only firestore --project demo-nischay-robotics \"node --test --test-concurrency=1 rules.test.mjs mail.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.0",

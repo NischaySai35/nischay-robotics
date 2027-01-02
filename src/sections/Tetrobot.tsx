@@ -38,7 +38,7 @@ export function TetrobotPage() {
       lead={tetrobot.intro}
       sections={SECTIONS}
       aside={
-        <AsideCard title={tetrobot.name} body={`The ${tetrobot.nameNote}. The free Tetrobot app is out for Windows and Android.`}>
+        <AsideCard title={tetrobot.name} body="The free Tetrobot app is out for Windows and Android.">
           <Link
             to="/software#download"
             onClick={() => scrollToId('download', window.innerWidth >= 1024 ? 112 : 150)}
@@ -201,7 +201,7 @@ export function TetrobotPage() {
                   href={links.docs ?? undefined}
                   disabled={!links.docs}
                   external={Boolean(links.docs)}
-                  title={links.docs ? undefined : 'Documentation is being written'}
+                  title={links.docs ? undefined : 'Documentation is coming soon'}
                 >
                   {links.docs ? 'Read the docs' : 'Docs — coming soon'}
                 </Button>

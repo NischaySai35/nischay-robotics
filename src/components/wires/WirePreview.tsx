@@ -1,6 +1,6 @@
-// REUSE-CHECKED: svg wire|cable drawing -> nothing else draws a cable; used by the Tetro-Wires page, its plug pickers and its shop card.
+// REUSE-CHECKED: svg wire|cable drawing -> Cable3D needs WebGL; this flat drawing is shown while it loads and on devices that cannot draw 3D.
 
-import { wireColour } from '@/content/wires'
+import { cableColours } from '@/content/wires'
 import type { Plug } from '@/content/wires'
 
 const W = 460
@@ -66,10 +66,11 @@ const question = (x: number) => (
 /** One plug on its own, for the tiles people tap. */
 export function PlugIcon({ plug, className = '' }: { plug: Plug; className?: string }) {
   const n = plug.pins ?? 3
+  const colours = cableColours(plug, null, n)
   return (
     <svg viewBox="0 50 92 80" aria-hidden="true" className={className}>
       {Array.from({ length: n }, (_, i) => (
-        <line key={i} x1={54} x2={92} y1={pinY(plug, n, i)} y2={pinY(plug, n, i)} stroke={wireColour(i)} strokeWidth={Math.min(5, pitch(plug, n) * 0.4)} />
+        <line key={i} x1={54} x2={92} y1={pinY(plug, n, i)} y2={pinY(plug, n, i)} stroke={colours[i]} strokeWidth={Math.min(5, pitch(plug, n) * 0.4)} />
       ))}
       <PlugEnd plug={plug} pins={n} />
       {plug.look === 'unknown' && question(29)}
@@ -97,6 +98,7 @@ export function WirePreview({ a, b, pins, pinsB, map, maleA, maleB, label, class
   const n = Math.max(1, Math.min(12, pins))
   const m = Math.max(1, Math.min(12, pinsB ?? pins))
   const gap = Math.min(pitch(a, n), pitch(b, m), 18)
+  const colours = cableColours(a, b, n)
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
@@ -117,7 +119,7 @@ export function WirePreview({ a, b, pins, pinsB, map, maleA, maleB, label, class
             key={i}
             d={`M54 ${y} C100 ${y} 115 ${up} 165 ${up} C215 ${up} 245 ${down} 295 ${down} C345 ${down} 360 ${y2} ${W - 54} ${y2}`}
             fill="none"
-            stroke={wireColour(i)}
+            stroke={colours[i]}
             strokeWidth={Math.min(6, gap * 0.45)}
             strokeLinecap="round"
           />

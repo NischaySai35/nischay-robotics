@@ -1,49 +1,13 @@
 // REUSE-CHECKED: order lines|parts list -> PrintStudio shows parts while they are being chosen; this shows a saved job, for My account and the admin page.
 
-import { useState } from 'react'
 import { inr } from '@/content/catalog'
-import type { Order } from '@/lib/account/types'
-import { saveFile } from '@/lib/account/sheet'
-import { message } from '@/lib/account/ui'
 import { colourName, jobChoices, jobGrams, jobPieces } from '@/lib/print/job'
 import type { PrintJob } from '@/lib/print/job'
 
 const size = (s: readonly number[]) => `${s.map((n) => n.toFixed(1).replace(/\.0$/, '')).join(' × ')} mm`
 const mb = (bytes: number) => (bytes < 1e5 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1e6).toFixed(1)} MB`)
 
-/** One file of an order, with a button that fetches it. Only the admin may do that: every download uses up the free monthly amount. */
-function FileRow({ order, job, i, admin }: { order: Order; job: PrintJob; i: number; admin: boolean }) {
-  const [state, setState] = useState<string | null>(null)
-  const f = job.files[i]
-  const fetchIt = async () => {
-    setState('Loading…')
-    try {
-      const { getFile } = await import('@/lib/print/files')
-      const blob = await getFile(order.uid, order.orderNo, i)
-      if (!blob) return setState('Deleted')
-      saveFile(f.name.replace(/[\\/:*?"<>|]/g, '_'), blob)
-      setState(null)
-    } catch (e) {
-      setState(message(e))
-    }
-  }
-  return (
-    <li className="flex min-h-7 items-center justify-between gap-3 text-[13px]">
-      <span className="min-w-0 truncate">
-        {f.name} <span className="text-chalk/45">{mb(f.bytes)}</span>
-      </span>
-      {!admin ? null : state ? (
-        <span className="text-chalk/60 shrink-0">{state}</span>
-      ) : (
-        <button type="button" onClick={fetchIt} className="text-accent min-h-9 shrink-0 font-semibold">
-          Download
-        </button>
-      )}
-    </li>
-  )
-}
-
-export function JobDetails({ order, job, admin = false }: { order: Order; job: PrintJob; admin?: boolean }) {
+export function JobDetails({ job }: { job: PrintJob }) {
   const n = jobPieces(job)
   return (
     <details className="group mt-3">
@@ -69,8 +33,10 @@ export function JobDetails({ order, job, admin = false }: { order: Order; job: P
           ))}
         </ul>
         <ul className="border-chalk/10 border-t pt-2">
-          {job.files.map((_, i) => (
-            <FileRow key={i} order={order} job={job} i={i} admin={admin} />
+          {job.files.map((f, i) => (
+            <li key={i} className="truncate py-0.5 text-[13px]">
+              {f.name} <span className="text-chalk/45">{mb(f.bytes)}</span>
+            </li>
           ))}
         </ul>
       </div>

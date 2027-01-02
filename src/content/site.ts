@@ -96,7 +96,6 @@ export const pillars = [
 export const tetrobot = {
   name: 'Tetrobot',
   kicker: 'The software',
-  nameNote: 'working name — subject to change',
   headline: 'A tree cannot describe a robot that rebuilds itself.',
   intro:
     'Conventional robotics stacks describe a machine as a kinematic tree: one root, and every link with exactly one parent, fixed the moment the description is loaded. That is a fine model for an arm bolted to a floor. It is the wrong model for a robot whose body is not decided yet.',
@@ -135,7 +134,7 @@ export const tetrobot = {
     },
   ],
   status:
-    'In active development. The Tetrobot app is out for Windows and Android. Earlier work is public on GitHub: the graph-runtime desktop demo and the wireless control interface for the modular arm.',
+    'The Tetrobot app is out for Windows and Android. Earlier work is public on GitHub: the graph-runtime desktop demo and the wireless control interface for the modular arm.',
 } as const
 
 /* -- Software downloads ----------------------------------------------------
@@ -272,8 +271,8 @@ export const shapeShiftClip = {
 export const configSection = {
   kicker: 'Evidence',
   headline: 'Two modules. Every one of these.',
-  lead: 'These are the R&D prototype chains, the research line behind TETROBOT. Nothing was added between these photographs. The same two chains were rebuilt, by hand and by command, into every body below — walkers, arches, towers, closed rings, a rolling vehicle. This is the whole hardware set, and it is already out of shapes before I am out of ideas.',
-  ask: 'If two modules do this, the interesting question is what twenty do. That is the part I cannot fund alone.',
+  lead: 'These are the R&D prototype chains, the research line behind TETROBOT. Nothing was added between these photographs. The same two chains were rebuilt, by hand and by command, into every body below — walkers, arches, towers, closed rings, a rolling vehicle. Two chains, and every shape on this page.',
+  ask: 'Two modules already make all of these. More modules make bigger shapes.',
 }
 
 /* -- Founder --------------------------------------------------------------- */
@@ -320,7 +319,7 @@ export const founder = {
 export const collaborate = {
   kicker: 'Partnerships',
   headline: 'Working with us',
-  body: "Nischay Robotics is early and independent. Everything on this page was designed, printed, wired and written in-house, self-funded — and every shape came out of exactly two modules, because two is what the budget allowed. The engineering is not the bottleneck. If you can help it scale, these are the ways in.",
+  body: "Nischay Robotics is early and independent. Everything on this page was designed, printed, wired and written in-house, and every shape came out of just two modules. Here is how we can work together.",
   seeking: [
     {
       title: 'Incubation',
@@ -332,7 +331,7 @@ export const collaborate = {
     },
     {
       title: 'Funding',
-      body: 'Grants, pre-seed or sponsored research to fund components and iteration for MICROBOTS.',
+      body: 'Grants, pre-seed or sponsored research for components and new versions of our robots.',
     },
     {
       title: 'Collaborators',
@@ -340,7 +339,7 @@ export const collaborate = {
     },
     {
       title: 'Research partnership',
-      body: 'Labs working in modular robotics, swarm systems or reconfigurable topology. I will happily be the smallest person in the room.',
+      body: 'Labs working in modular robotics, swarm systems or reconfigurable topology.',
     },
     {
       title: 'Hardware sponsorship',
@@ -408,7 +407,7 @@ export const products: readonly Product[] = [
   {
     slug: 'kit',
     name: 'Tetrobot Self-Reconfiguring Kit (Pre-order)',
-    tagline: 'R&D line, pre-order waitlist. Three modules, the point where it stops being a demo.',
+    tagline: 'R&D line, pre-order waitlist. Three modules, for bigger shapes with more reach.',
     inr: rndPrices.kit.inr,
     usd: rndPrices.kit.usd,
     compareInr: rndPrices.module.inr * rndPrices.kit.modules,
@@ -533,7 +532,7 @@ export const pages = [
     path: '/company',
     label: 'Company',
     kicker: 'Company',
-    blurb: 'Partnerships, background and how it started, plus the ways in (incubation, lab access, funding) that would help it scale.',
+    blurb: 'Partnerships, background and how it started, plus ways to work with us: incubation, lab access and funding.',
     image: '/visuals/cfg-14-thumb.jpg',
   },
   {

@@ -71,7 +71,7 @@ export function PrintPage() {
 
         <div className="text-chalk/65 mt-12 max-w-3xl space-y-2 text-[13px] leading-relaxed">
           <p>The smallest order is {rupees(printPrices.minOrder)} of printing. One big part or several small ones together both count.</p>
-          <p>Your file stays on your device while the price is worked out. {printOrdersOpen ? `We get it only when you place the order. Only we can open it, and we delete it after the order is finished.` : 'We get it only when you send it to us on WhatsApp.'} The weight is a close estimate. We check your file and confirm the price before you pay.</p>
+          <p>Your file stays on your device while the price is worked out. {printOrdersOpen ? `We get it only when you place the order. It comes to us by email, and only we open it, to print your order.` : 'We get it only when you send it to us on WhatsApp.'} The weight is a close estimate. We check your file and confirm the price before you pay.</p>
           <p>
             Each part is printed for you, so we do not take it back if you change your mind. If it arrives damaged, faulty or wrong, we print it again or refund you.{' '}
             <Link to="/policies/returns" className={more}>

@@ -6,18 +6,18 @@ import { Button } from '@/components/ui/primitives'
 import { Link } from '@/components/ui/Link'
 import { inr, store } from '@/content/catalog'
 import type { CatalogItem, Variant } from '@/content/catalog'
+import { PRINT_ORDERS_LIVE } from '@/content/switches'
 import { mailNewOrder } from '@/lib/account/mail'
 import { whatsappPlaced } from '@/lib/account/orderContext'
 import type { SignedIn } from '@/lib/account/store'
 import {
-  LIMITS, accountPath, addressLines, discountOf, emptyAddress, newOrderNo, noAccountRecord, showPhone, totals,
+  LIMITS, accountPath, addressLines, discountOf, emptyAddress, noAccountRecord, showPhone, totals,
 } from '@/lib/account/types'
 import type { AccountRecord, Address, Customer, Order, OrderItem } from '@/lib/account/types'
 import { accountStore, field, message, quiet } from '@/lib/account/ui'
 import { whatsappAsk } from '@/lib/order'
 import { jobItem, packJob } from '@/lib/print/job'
 import type { PrintJob } from '@/lib/print/job'
-import type { Packed } from '@/lib/print/pack'
 import { whatsappPrintHelp } from '@/lib/print/order'
 import { pauseScroll, resumeScroll } from '@/lib/scroll'
 
@@ -28,8 +28,9 @@ import { pauseScroll, resumeScroll } from '@/lib/scroll'
    its number; then WhatsApp opens with that number so the order is confirmed
    the way it always was.
 
-   A 3D print uses the same window. Its files go up first, then the order is
-   saved, so an order never reaches us without its files. No WhatsApp step.
+   A 3D print uses the same window. The order is saved first, then its files go
+   off by mail. When that fails the order stays and says that the files are
+   missing: they can be sent again here or in My orders. No WhatsApp step.
    ========================================================================= */
 
 type State =
@@ -37,11 +38,11 @@ type State =
   | { at: 'signed-out' }
   | { at: 'ready'; user: SignedIn; customer: Customer | null; record: AccountRecord }
 
-/** A job and its files, in the order of `job.files`. */
-export type PrintRequest = { job: PrintJob; files: readonly File[]; packed: readonly Packed[] }
+/** A job and its files in one zip. */
+export type PrintRequest = { job: PrintJob; zipped: Uint8Array }
 
-/** The last upload of this visit. Closing the window or trying again does not send the same files twice. */
-let upload: { orderNo: string; uid: string; files: readonly File[]; done: Set<number> } | null = null
+/** An order of this visit whose files did not go yet: closing the window and ordering the same again must not make a second order. */
+let unsent: { job: string; order: Order } | null = null
 
 type Props = { onClose: () => void } & ({ item: CatalogItem; variant?: Variant; print?: undefined } | { print: PrintRequest; item?: undefined; variant?: undefined })
 
@@ -54,8 +55,8 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
   const [pick, setPick] = useState(0)
   const [busy, setBusy] = useState(false)
   const [placed, setPlaced] = useState<Order | null>(null)
-  /** 0 to 1 while files go up. */
-  const [sent, setSent] = useState<number | null>(null)
+  /** Saved, but its files did not go yet. */
+  const [saved, setSaved] = useState<Order | null>(() => (print && unsent?.job === packJob(print.job) ? unsent.order : null))
   const stop = useRef<AbortController | null>(null)
   const [onClose] = useState(() => () => {
     stop.current?.abort()
@@ -125,45 +126,27 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
     setPick(next.addresses.length - 1)
   }
 
-  /** Every file, one after the other. Returns the order number they lie under. */
-  const sendFiles = async ({ files, packed }: PrintRequest, uid: string): Promise<string> => {
-    if (upload?.uid !== uid || upload.files.length !== files.length || files.some((f, i) => f !== upload?.files[i])) upload = { orderNo: newOrderNo(), uid, files, done: new Set() }
-    const { orderNo, done } = upload
-    stop.current = new AbortController()
-    const { putFile } = await import('@/lib/print/files')
-    const all = packed.reduce((n, f) => n + f.bytes.length, 0)
-    let before = 0
-    setSent(0)
-    for (const [i, f] of packed.entries()) {
-      if (!done.has(i)) {
-        await putFile(uid, orderNo, i, f, (b) => setSent((before + b) / all), stop.current.signal)
-        done.add(i)
-      }
-      before += f.bytes.length
-      setSent(before / all)
-    }
-    return orderNo
-  }
-
   const place = async () => {
     if (!ready || !customer || !address || busy) return
     setBusy(true)
     setProblem(null)
     try {
       const s = await accountStore()
-      const order = await s.placeOrder(ready.user, customer, {
-        items: [line],
-        address,
-        note,
-        ...(print && { print: { orderNo: await sendFiles(print, ready.user.uid), job: packJob(print.job) } }),
-      })
-      upload = null
+      const mine = saved?.uid === ready.user.uid ? saved : null
+      const order = mine ?? (await s.placeOrder(ready.user, customer, { items: [line], address, note, ...(print && { print: packJob(print.job) }) }))
+      // Goes live together with the print orders, and with its line in the privacy policy.
+      if (PRINT_ORDERS_LIVE && !mine) void mailNewOrder(order)
+      if (print) {
+        setSaved(order)
+        unsent = { job: packJob(print.job), order }
+        stop.current = new AbortController()
+        await s.sendOrderFiles(order.orderNo, print.zipped, stop.current.signal)
+        unsent = null
+      }
       setPlaced(order)
-      void mailNewOrder(order)
     } catch (e) {
       if (!stop.current?.signal.aborted) setProblem(message(e))
     }
-    setSent(null)
     setBusy(false)
   }
 
@@ -190,7 +173,7 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
               <p className="text-gold-grad font-display mt-1 text-3xl font-bold tracking-tight select-all">{placed.orderNo}</p>
               <p className="text-chalk/65 mx-auto mt-4 max-w-sm text-sm leading-relaxed">
                 {print
-                  ? 'We have your files. We check them and confirm the price. Then you pay in My orders, and we start printing.'
+                  ? 'Your files are on the way to us. We check them and the price, then you pay in My orders and we start printing. If a file does not arrive, we ask you in My orders.'
                   : `One step left: send it to us on WhatsApp. We confirm it there and tell you how to pay ${inr(placed.total)}.`}
               </p>
               <div className="mt-6 flex flex-col items-center gap-3">
@@ -302,7 +285,7 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
 
                       <dl className="border-chalk/10 grid grid-cols-[1fr_auto] gap-y-1.5 border-t pt-4 text-sm">
                         <dt className="text-chalk/60">
-                          {print ? `Printing, ${print.files.length} ${print.files.length === 1 ? 'file' : 'files'}` : `${qty} × ${inr(unitPrice)}`}
+                          {print ? `Printing, ${print.job.files.length} ${print.job.files.length === 1 ? 'file' : 'files'}` : `${qty} × ${inr(unitPrice)}`}
                         </dt>
                         <dd className="text-right">{inr(money.subtotal)}</dd>
                         {money.discount > 0 && (
@@ -319,12 +302,20 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
 
                       <div>
                         <Button onClick={busy ? undefined : place} disabled={busy} className="w-full !py-3.5 !text-[15px]">
-                          {sent !== null && sent < 1 ? `Sending your files… ${Math.floor(sent * 100)}%` : busy ? 'Saving your order…' : 'Place order'}
+                          {busy ? (saved ? 'Sending your files…' : 'Saving your order…') : saved ? 'Send the files again' : 'Place order'}
                         </Button>
-                        {sent !== null && (
-                          <div className="bg-chalk/10 mt-3 h-2 overflow-hidden rounded-full" role="progressbar" aria-label="Sending your files" aria-valuenow={Math.floor(sent * 100)} aria-valuemin={0} aria-valuemax={100}>
-                            <div className="bg-accent h-full rounded-full transition-[width]" style={{ width: `${sent * 100}%` }} />
+                        {busy && saved && print && (
+                          <div role="status" className="text-chalk/65 mt-3 text-[13px]">
+                            <div className="bg-chalk/10 mb-2 h-2 overflow-hidden rounded-full">
+                              <div className="bg-accent h-full w-1/3 animate-[slide_1.4s_ease-in-out_infinite_alternate] rounded-full motion-reduce:animate-none" />
+                            </div>
+                            {(print.zipped.length / 1e6).toFixed(1)} MB. Keep this page open until it is done.
                           </div>
+                        )}
+                        {!busy && saved && (
+                          <p className="mt-3 text-[13px] leading-relaxed font-semibold">
+                            Your order {saved.orderNo} is saved, but the files are still missing. You can also add them later in My orders.
+                          </p>
                         )}
                         <Problem>{problem}</Problem>
                         {print && problem && (
@@ -334,7 +325,7 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
                         )}
                         <p className="text-chalk/45 mt-3 text-[12px] leading-relaxed">
                           {print
-                            ? 'No payment now. We check your files and confirm the price first. You can cancel until we confirm.'
+                            ? 'No payment now. We check your files and the price, then you pay in My orders. You can cancel until we confirm.'
                             : `No payment now. We confirm on WhatsApp (${showPhone(customer.phone)}) and then tell you how to pay. You can cancel until we confirm.`}
                         </p>
                       </div>

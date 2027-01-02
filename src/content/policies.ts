@@ -59,6 +59,7 @@ export const policies: readonly Policy[] = [
         body: [
           `Orders are delivered in ${s.deliveryDays.join('–')} days. That includes building, testing and packing your order, and the courier from Bengaluru.`,
           `SO-101 arms, DIY kits and printed parts are on backorder. They are delivered within ${s.backorder.days} days.`,
+          `The ST3215 servo is also on backorder, within ${s.backorder.days} days, except the 12V strong version.`,
           `${kits.mega.name} is made to order, without a fixed time. We confirm the delivery date on WhatsApp.`,
           'You get the tracking number by email or WhatsApp as soon as it ships.',
         ],
@@ -265,9 +266,9 @@ export const policies: readonly Policy[] = [
         heading: 'How it is stored and used',
         body: [
           'Form entries and reviews are stored in Google Firebase. Waitlist confirmation emails are sent through EmailJS.',
-          ...(ACCOUNTS_LIVE ? ['Accounts and orders are stored in Google Firebase. Only you and Nischay Robotics can read them.', 'Emails about your order are sent through EmailJS.'] : []),
+          ...(ACCOUNTS_LIVE ? ['Accounts and orders are stored in Google Firebase. Only you and Nischay Robotics can read them.'] : []),
           ...(PRINT_ORDERS_LIVE
-            ? ['3D files you send with a print order are stored in Google Firebase. Only Nischay Robotics can open them. We use them only to print your order, and we delete them after the order is delivered or cancelled, normally within 30 days.']
+            ? ['Emails about your order are sent through EmailJS.', `3D files you send with a print order come to us by email, through our Google and Zoho mail accounts. Only Nischay Robotics opens them, and only to print your order. Ask us and we delete them.`]
             : []),
           'We use your details only to answer you, deliver your order and tell you when products you asked about are ready. We never sell or share them for marketing.',
         ],

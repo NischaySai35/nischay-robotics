@@ -21,7 +21,7 @@ export function mailNewOrder(o: Order): Promise<boolean> {
     country: o.address.city,
     message: [
       ...o.items.map((i) => `${i.qty} x ${i.name}${i.variant ? `, ${i.variant}` : ''}: ${inr(i.qty * i.unitPrice)}`),
-      ...(job ? [jobChoices(job), `Files: ${job.files.map((f) => f.name).join(', ')}`] : []),
+      ...(job ? [jobChoices(job), `Files, in a second mail: ${job.files.map((f) => f.name).join(', ')}`] : []),
       `Total: ${inr(o.total)}`,
       `Deliver to: ${addressLines(o.address).join(', ')}`,
       ...(o.note ? [`Note: ${o.note}`] : []),
@@ -30,10 +30,11 @@ export function mailNewOrder(o: Order): Promise<boolean> {
   })
 }
 
-export type News = 'confirmed' | 'changed' | 'rejected' | 'shipped'
+export type News = 'confirmed' | 'changed' | 'rejected' | 'shipped' | 'files'
 
 /** What a saved change means to the customer, or null when it is not worth a mail. */
 export function newsOf(before: Order, after: Order): News | null {
+  if (after.files === 'again' && before.files !== 'again') return 'files'
   if (before.status === after.status) return null
   if (after.status === 'confirmed') return dueOf(after) === after.total ? 'confirmed' : 'changed'
   if (after.status === 'cancelled') return 'rejected'
@@ -62,6 +63,7 @@ export function newsMailto(o: Order, news: News): string {
         `If that is fine, please pay here: ${link ?? mine}`,
         `If not, you can cancel it in My account: ${mine}`,
       ],
+      files: [`The 3D files of your order ${o.orderNo} did not reach us.`, `Please add them again in My account: ${mine}`],
       rejected: [`We cannot do your order ${o.orderNo}.`, ...(o.answer?.note ? [o.answer.note] : [])],
       shipped: [
         `Your order ${o.orderNo} is on the way.`,

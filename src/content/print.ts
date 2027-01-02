@@ -119,4 +119,6 @@ export const finishes: readonly { id: Finish; label: string; hint: string }[] = 
 /** What the file picker accepts. Reading each one: src/lib/print/load.ts */
 export const PRINT_FORMATS = ['stl', '3mf', 'step', 'stp', 'obj', 'iges', 'igs', 'brep', 'ply', 'amf', 'off', 'glb', 'gltf', 'fbx', 'dae', '3ds', 'wrl'] as const
 
+/** All files of one order together, in a zip. A mail can carry 25 MB, and a file grows by a third inside a mail. Same number in print-mail/Code.gs. */
+export const MAIL_MB = 14
 export const PRINT_LIMITS = { fileMb: 100, pieces: 999, triangles: 3_000_000 } as const

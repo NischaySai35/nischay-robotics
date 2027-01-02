@@ -3,15 +3,14 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { findProduct, inr } from '@/content/catalog'
 import {
-  LIMITS, ORDER_STATUSES, PAYMENT_STATUSES, PAYMENT_TEXT, addressLines, customerCode, dueOf, isPrintOrder, noAccountRecord, payLink, showPhone,
+  FILES_TEXT, LIMITS, ORDER_STATUSES, PAYMENT_STATUSES, PAYMENT_TEXT, addressLines, customerCode, dueOf, isPrintOrder, noAccountRecord, payLink, showPhone,
 } from '@/lib/account/types'
-import type { AccountRecord, Answer, Customer, Order, OrderItem, OrderStatus, Payment, PaymentStatus, Tracking } from '@/lib/account/types'
+import type { AccountRecord, Answer, Customer, FilesState, Order, OrderItem, OrderStatus, Payment, PaymentStatus, Tracking } from '@/lib/account/types'
 import { mailNews, newsMailto, newsOf } from '@/lib/account/mail'
 import { ordersSheet, saveFile } from '@/lib/account/sheet'
 import { accountStore, field, message } from '@/lib/account/ui'
 import { JobDetails } from '@/components/print/JobDetails'
-import { FILE_DAYS, isPrintItem, printOrdersOpen, readJob, statusText } from '@/lib/print/job'
-import { SPACE, megabytes } from '@/lib/print/pack'
+import { isPrintItem, readJob, statusText } from '@/lib/print/job'
 
 // The 3D view and the slicer load only when a print order is opened.
 const PrintReview = lazy(() => import('@/components/print/PrintReview'))
@@ -48,7 +47,20 @@ function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
   const [answer, setAnswer] = useState<Answer>(order.answer ?? { total: order.total, note: '' })
-  const [checking, setChecking] = useState(false)
+  const [files, setFiles] = useState<FilesState | undefined>(order.files)
+  /** The files out of the zip that Nischay saved from the mail. */
+  const [opened, setOpened] = useState<readonly File[] | null>(null)
+  const openMail = async (zip: File | undefined) => {
+    if (!zip || !job) return
+    setNote(null)
+    try {
+      const { openZip } = await import('@/lib/print/mail')
+      setOpened(await openZip(new Uint8Array(await zip.arrayBuffer()), job))
+      setFiles('arrived')
+    } catch (e) {
+      setNote(message(e))
+    }
+  }
 
   const job = readJob(order.print)
   const isPrint = isPrintOrder(order)
@@ -67,6 +79,7 @@ function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?
   const changed =
     answered ||
     checked !== wasChecked ||
+    files !== order.files ||
     status !== order.status ||
     JSON.stringify(pay) !== JSON.stringify({ ...blankPay(order), ...order.payment }) ||
     JSON.stringify(track) !== JSON.stringify(order.tracking ?? { courier: '', number: '', url: '' })
@@ -76,6 +89,7 @@ function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?
     if (link && !/^https:\/\/\S+$/.test(link)) return setNote('The payment link must start with https:// and have no spaces.')
     if (job && status === 'cancelled' && order.status !== 'cancelled' && !answer.note.trim()) return setNote('Write the reason for the customer first.')
     if (isPrint && !checked && status !== 'cancelled' && (order.answer || answered || link || status !== 'placed')) return setNote('Check the price of this print and tick the box first.')
+    if (isPrint && !['placed', 'cancelled'].includes(status) && files !== 'arrived') return setNote('Find the files in your mail first, then choose "Arrived in my mail".')
     if (isPrint && link && status === 'placed') return setNote('Confirm the order first. Then the pay link can go out.')
     if (isPrint && link && pay.status === 'waiting' && Math.round(pay.amount) !== Math.round(answer.total)) return setNote(`The amount must be the checked total, ${inr(answer.total)}.`)
     setBusy(true)
@@ -83,6 +97,7 @@ function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?
     try {
       const change = {
         status,
+        ...(files && { files }),
         ...((isPrint ? checked || answer.note.trim() !== '' : answered || order.answer) && { answer: { total: Math.max(0, Math.round(answer.total) || 0), note: answer.note.trim() } }),
         payment: { ...pay, method: pay.method.trim(), ref: pay.ref.trim(), amount: Math.max(0, Math.round(pay.amount) || 0), link: (pay.link ?? '').trim() },
         tracking: { courier: track.courier.trim(), number: track.number.trim(), url: track.url.trim() },
@@ -154,15 +169,28 @@ function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?
         {isPrint && !job && <p className="text-sm font-semibold text-[#E5484D]">The print details of this order cannot be read. Ask the customer before you confirm.</p>}
         {isPrint && (
           <div className="border-chalk/10 grid grid-cols-1 gap-3 border-t pt-3">
-            {job && <JobDetails order={order} job={job} admin />}
-            {!job ? null : checking ? (
+            {job && <JobDetails job={job} />}
+            <label>
+              <span className={label}>3D files</span>
+              <select className={`${small} ${files === 'arrived' ? '' : '!border-[#E5484D]/60'}`} value={files ?? ''} onChange={(e) => setFiles((e.target.value || undefined) as FilesState | undefined)}>
+                {files === undefined && <option value="">Nothing sent yet</option>}
+                {(Object.keys(FILES_TEXT) as FilesState[]).map((f) => (
+                  <option key={f} value={f} disabled={f === 'again' && status !== 'placed'}>
+                    {FILES_TEXT[f]}
+                  </option>
+                ))}
+              </select>
+              {files !== 'arrived' && <span className="text-chalk/55 mt-1 block text-[12px]">Look in your mail for: {order.orderNo}</span>}
+            </label>
+            {!job ? null : opened ? (
               <Suspense fallback={<p className="text-chalk/60 text-[13px]">Loading the 3D view…</p>}>
-                <PrintReview order={order} job={job} onPrice={correct} />
+                <PrintReview order={order} job={job} files={opened} onPrice={correct} />
               </Suspense>
             ) : (
-              <button type="button" onClick={() => setChecking(true)} className={`${pill} justify-self-start`}>
-                Open in 3D and check the price
-              </button>
+              <label className={`${pill} focus-within:ring-gold/60 cursor-pointer justify-self-start focus-within:ring-2`}>
+                Choose the zip from the mail: see it in 3D, check the price
+                <input type="file" accept=".zip" className="sr-only" onChange={(e) => void openMail(e.target.files?.[0])} />
+              </label>
             )}
             <div className="grid gap-3 sm:grid-cols-[130px_1fr]">
               <label>
@@ -353,17 +381,6 @@ export default function AdminOrders() {
   /** News that did not go out by itself, as a ready email. */
   const [unsent, setUnsent] = useState<{ mailto: string; orderNo: string } | null>(null)
 
-  /** Pieces of customers' 3D files in our database; null until counted. */
-  const [room, setRoom] = useState<number | null>(null)
-
-  useEffect(() => {
-    if (!printOrdersOpen) return
-    import('@/lib/print/files')
-      .then((f) => f.tidyFiles())
-      .then(setRoom)
-      .catch((e) => setProblem(message(e)))
-  }, [])
-
   const load = useCallback(async () => {
     try {
       const s = await accountStore()
@@ -431,20 +448,6 @@ export default function AdminOrders() {
         {waiting ? `${waiting} new ${waiting === 1 ? 'order waits' : 'orders wait'} for your confirmation.` : 'No new order is waiting.'} Both files hold
         customer details: keep them on your own computer, never in chat, email or GitHub.
       </p>
-
-      {room !== null && (
-        <div className="mt-4 max-w-md text-[13px]">
-          <p className={room > SPACE.all * 0.8 ? 'font-semibold text-[#E5484D]' : 'text-chalk/60'}>
-            3D files: {megabytes(room)} of {megabytes(SPACE.all)} MB used.{' '}
-            {room > SPACE.all * 0.8
-              ? 'Almost full. Set finished orders to Delivered, so their files can go.'
-              : `Files go ${FILE_DAYS} days after an order is delivered or cancelled.`}
-          </p>
-          <div className="bg-chalk/10 mt-1.5 h-2 overflow-hidden rounded-full">
-            <div className="bg-accent h-full rounded-full" style={{ width: `${Math.min(100, (room / SPACE.all) * 100)}%` }} />
-          </div>
-        </div>
-      )}
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {tab('open', 'To do')}

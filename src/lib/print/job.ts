@@ -16,16 +16,14 @@ import type { Order, OrderItem, OrderStatus } from '@/lib/account/types'
 import { isFirebaseConfigured } from '@/lib/firebase.config'
 import type { Supports } from '@/lib/print/params'
 
+/** The script that mails the files (print-mail/README.md). Public, like the Firebase settings: the script itself checks who calls. */
+export const mailUrl = (import.meta.env.VITE_PRINT_MAIL_URL as string | undefined) ?? ''
+
 /** VITE_PRINT_ORDERS=1 shows it on this computer for testing. */
-export const printOrdersOpen = accountsOpen && isFirebaseConfigured && (PRINT_ORDERS_LIVE || import.meta.env.VITE_PRINT_ORDERS === '1')
+export const printOrdersOpen = accountsOpen && isFirebaseConfigured && mailUrl !== '' && (PRINT_ORDERS_LIVE || import.meta.env.VITE_PRINT_ORDERS === '1')
 
-/** Same numbers in firestore.rules. How big the files may be: lib/print/pack.ts. */
+/** Same numbers in firestore.rules. How big the files may be: MAIL_MB in content/print.ts. */
 export const JOB_LIMITS = { files: 10, text: 30_000 } as const
-
-/** Files are deleted this many days after the order is delivered or cancelled (tidyFiles in lib/print/files.ts). */
-export const FILE_DAYS = 14
-/** And after this many days when the order was never placed. */
-export const LOST_DAYS = 2
 
 export type JobFile = { name: string; bytes: number }
 export type JobPart = {

@@ -9,7 +9,7 @@ import { contact, links } from '@/content/site'
 import { AddressForm, Problem, ProfileForm } from '@/components/account/forms'
 import {
   LIMITS, ORDER_STEPS, PAYMENT_TEXT, accountPath, addressLines, canCancel, customerCode, discountOf, dueOf, emptyAddress,
-  noAccountRecord, payLink, showPhone,
+  needsFiles, noAccountRecord, payLink, showPhone,
 } from '@/lib/account/types'
 import { accountStore, message, quiet } from '@/lib/account/ui'
 import type { AccountRecord, Address, Customer, Order } from '@/lib/account/types'
@@ -18,6 +18,7 @@ import { isFirebaseConfigured } from '@/lib/firebase.config'
 import { usePageMeta } from '@/lib/head'
 import { JobDetails } from '@/components/print/JobDetails'
 import { readJob, statusText } from '@/lib/print/job'
+import type { PrintJob } from '@/lib/print/job'
 
 /* ============================================================================
    My account: sign in, profile, addresses, orders and tracking.
@@ -65,7 +66,46 @@ function Steps({ order }: { order: Order }) {
   )
 }
 
-function OrderCard({ order, onCancel }: { order: Order; onCancel: (o: Order) => Promise<void> }) {
+/** The files of a print did not reach us: the customer adds the same ones again. */
+function SendFiles({ order, job, onSent }: { order: Order; job: PrintJob; onSent: (o: Order) => void }) {
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+  const n = job.files.length
+  const send = async (chosen: File[]) => {
+    if (!chosen.length) return
+    setProblem(null)
+    // The price was worked out from these files, so only the same ones count.
+    const files = job.files.map((f) => chosen.find((c) => c.size === f.bytes && c.name.endsWith(f.name)))
+    const missing = job.files.filter((_, i) => !files[i]).map((f) => f.name)
+    if (missing.length) return setProblem(`Choose the same ${n === 1 ? 'file' : 'files'} as in the order, all at once. Not found: ${missing.join(', ')}`)
+    setBusy(true)
+    try {
+      const { packFiles, tooBig, tooBigText } = await import('@/lib/print/mail')
+      const zipped = await packFiles(files as File[])
+      if (tooBig(zipped)) throw new Error(tooBigText(zipped, n))
+      await (await accountStore()).sendOrderFiles(order.orderNo, zipped)
+      onSent(order)
+    } catch (e) {
+      setProblem(message(e))
+    }
+    setBusy(false)
+  }
+  return (
+    <div className="mt-3 rounded-2xl border border-[#E5484D]/50 bg-[#E5484D]/10 px-4 py-3 text-[13.5px]">
+      <p className="font-semibold">{n === 1 ? 'Your file has' : 'Your files have'} not reached us</p>
+      <p className="text-chalk/75 mt-0.5 [overflow-wrap:anywhere]">
+        Please add {n === 1 ? 'it' : 'them'} again: {job.files.map((f) => f.name).join(', ')}
+      </p>
+      <label className={`from-sun via-gold to-ember text-onbrand focus-within:ring-gold mt-3 inline-block rounded-full bg-gradient-to-br px-6 py-2.5 text-sm font-semibold focus-within:ring-2 ${busy ? 'opacity-50' : 'cursor-pointer'}`}>
+        {busy ? 'Sending… keep this page open' : n === 1 ? 'Add the file' : `Add the ${n} files`}
+        <input type="file" multiple disabled={busy} className="sr-only" onChange={(e) => void send([...(e.target.files ?? [])])} />
+      </label>
+      <Problem>{problem}</Problem>
+    </div>
+  )
+}
+
+function OrderCard({ order, onCancel, onSent }: { order: Order; onCancel: (o: Order) => Promise<void>; onSent: (o: Order) => void }) {
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const t = order.tracking
@@ -98,7 +138,8 @@ function OrderCard({ order, onCancel }: { order: Order; onCancel: (o: Order) => 
             {order.payment && ` · ${PAYMENT_TEXT[order.payment.status]}`}
           </span>
         </p>
-        {job && <JobDetails order={order} job={job} />}
+        {job && <JobDetails job={job} />}
+        {job && needsFiles(order) && <SendFiles order={order} job={job} onSent={onSent} />}
         {order.answer && (order.answer.note || due !== order.total) && (
           <div className="bg-gold/15 border-gold mt-3 rounded-2xl border px-4 py-3 text-[13.5px]">
             <p className="font-semibold">
@@ -239,6 +280,8 @@ export default function AccountPage() {
       setProblem('This order is already confirmed, so it cannot be cancelled here. Please message us on WhatsApp.')
     }
   }
+
+  const filesSent = (o: Order) => setState((s) => (s.at === 'ready' ? { ...s, orders: s.orders.map((x) => (x.orderNo === o.orderNo ? { ...x, files: 'sent' } : x)) } : s))
 
   const deleteAccount = async () => {
     if (!ready || !customer) return
@@ -394,7 +437,7 @@ export default function AccountPage() {
                 ) : (
                   <ul className="grid grid-cols-1 gap-3">
                     {ready.orders.map((o) => (
-                      <OrderCard key={o.orderNo} order={o} onCancel={cancelOrder} />
+                      <OrderCard key={o.orderNo} order={o} onCancel={cancelOrder} onSent={filesSent} />
                     ))}
                   </ul>
                 )}

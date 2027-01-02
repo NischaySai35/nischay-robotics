@@ -106,6 +106,21 @@ export const dueOf = (o: Pick<Order, 'total' | 'answer'>): number => o.answer?.t
 export const canCancel = (o: Pick<Order, 'status' | 'total' | 'answer' | 'payment'>): boolean =>
   o.status === 'placed' || (o.status === 'confirmed' && o.answer !== undefined && o.answer.total !== o.total && o.payment?.status === 'waiting')
 
+/**
+ * Where the files of a print are. They come by mail, and a mail can get lost:
+ * only Nischay can say that they arrived. Missing = nothing was sent yet.
+ */
+export const FILES_TEXT = {
+  sent: 'By mail, not checked yet',
+  arrived: 'Arrived in my mail',
+  again: 'Ask the customer to send them again',
+} as const
+export type FilesState = keyof typeof FILES_TEXT
+
+/** The customer can send the files now. Same in firestore.rules. */
+export const needsFiles = (o: Pick<Order, 'status' | 'print' | 'files'>): boolean =>
+  o.print !== undefined && o.status === 'placed' && (o.files === undefined || o.files === 'again')
+
 export type Tracking = { courier: string; number: string; url: string }
 
 /** orders/{orderNo}. */
@@ -129,6 +144,7 @@ export type Order = {
   tracking?: Tracking
   /** A 3D printing job as text: lib/print/job.ts reads it. Only on print orders. */
   print?: string
+  files?: FilesState
   /** Our answer after checking a print: the right total, and why if it differs. Without it a print cannot be confirmed or paid. */
   answer?: Answer
   /** Milliseconds; 0 while the server has not answered yet. */

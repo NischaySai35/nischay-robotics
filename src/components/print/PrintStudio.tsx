@@ -8,13 +8,11 @@ import { UpcomingColours, UpcomingTile } from '@/components/print/Upcoming'
 import type { Shown } from '@/components/print/PrintScene'
 import { store } from '@/content/catalog'
 import { printPrices, rupees } from '@/content/prices'
-import { BED, PRINT_FORMATS, PRINT_LIMITS, finishes, materials, strengths, upcoming } from '@/content/print'
+import { MAIL_MB, BED, PRINT_FORMATS, PRINT_LIMITS, finishes, materials, strengths, upcoming } from '@/content/print'
 import type { Finish, MaterialId, Strength } from '@/content/print'
 import { QUARTER, arrange, bestTurn, bounds, fits, scaled, turned, volume } from '@/lib/print/mesh'
 import type { Tri } from '@/lib/print/mesh'
 import { JOB_LIMITS, packJob, printOrdersOpen } from '@/lib/print/job'
-import { ORDER_MB, SPACE, packFile, piecesOf } from '@/lib/print/pack'
-import type { Packed } from '@/lib/print/pack'
 import type { PrintJob } from '@/lib/print/job'
 import { whatsappPrint, whatsappPrintHelp } from '@/lib/print/order'
 import type { FileSupports, SliceChoice, Supports } from '@/lib/print/params'
@@ -185,7 +183,7 @@ export function PrintStudio() {
   const [working, setWorking] = useState<{ id: string; share: number } | null>(null)
   const [zoom, setZoom] = useState(1)
   const [sent, setSent] = useState(false)
-  const [ordering, setOrdering] = useState<{ job: PrintJob; files: readonly File[]; packed: readonly Packed[] } | null>(null)
+  const [ordering, setOrdering] = useState<{ job: PrintJob; files: readonly File[]; zipped: Uint8Array } | null>(null)
   const [packing, setPacking] = useState(false)
   const priceBox = useRef<HTMLDivElement>(null)
   const [priceSeen, setPriceSeen] = useState(true)
@@ -365,12 +363,10 @@ export function PrintStudio() {
     setProblems([])
     setPacking(true)
     try {
-      const packed: Packed[] = []
-      for (const f of made.files) packed.push(await packFile(f))
-      if (packed.reduce((n, f) => n + piecesOf(f.bytes.length), 0) > SPACE.order) {
-        const big = Math.ceil(packed.reduce((n, f) => n + f.bytes.length, 0) / 1e6)
-        setProblems([`These files are too big to send here: ${big} MB when packed, the limit is ${ORDER_MB} MB. ${made.files.length > 1 ? 'Place them in two orders, or send' : 'Send'} them on WhatsApp.`])
-      } else setOrdering({ ...made, packed })
+      const { packFiles, tooBig, tooBigText } = await import('@/lib/print/mail')
+      const zipped = await packFiles(made.files)
+      if (tooBig(zipped)) setProblems([tooBigText(zipped, made.files.length)])
+      else setOrdering({ ...made, zipped })
     } catch {
       setProblems(['The files could not be read. Add them again.'])
     }
@@ -756,9 +752,9 @@ export function PrintStudio() {
                 printOrdersOpen ? (
                 <>
                   <button type="button" onClick={startOrder} className={`${primary} mt-4 w-full`}>
-                    Place order <ArrowIcon />
+                    {packing ? 'Packing your files…' : 'Place order'} <ArrowIcon />
                   </button>
-                  <p className="text-chalk/70 mt-3 text-sm leading-relaxed">No payment now: we check your files and confirm the price first.</p>
+                  <p className="text-chalk/70 mt-3 text-sm leading-relaxed">No payment now. We check your files, then you pay. All files of one order together: up to {MAIL_MB} MB in a zip, which we make for you.</p>
                   {problems.length > 0 && <p role="alert" className="mt-2 text-sm font-semibold text-[#e5484d]">{problems[0]}</p>}
                   <a href={whatsappPrintHelp()} target="_blank" rel="noreferrer noopener" className="text-chalk/65 hover:text-accent mt-1 inline-block min-h-9 content-center text-[13px] underline underline-offset-4">
                     Ask a question on WhatsApp

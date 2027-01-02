@@ -245,11 +245,11 @@ service cloud.firestore {
           && it.unitPrice is int  && it.unitPrice >= 0  && it.unitPrice <= 10000000;
     }
 
-    // A print's price comes from the customer's browser. It can be confirmed only with the admin's
-    // checked total (`answer`), and a pay link needs that, a confirmed order and the same amount.
+    // A print's price comes from the customer's browser. It can be confirmed only when the admin has
+    // the files and wrote the checked total (`answer`), and a pay link needs that, a confirmed order and the same amount.
     function printIsChecked(d) {
       return !('print' in d) || (
-          (d.status in ['placed', 'cancelled'] || 'answer' in d)
+          (d.status in ['placed', 'cancelled'] || ('answer' in d && d.get('files', '') == 'arrived'))
           && (!('payment' in d) || d.payment.get('link', '') == '' || (
                'answer' in d && d.status != 'placed'
                && (d.payment.status != 'waiting' || d.payment.amount == d.answer.total))));
@@ -308,10 +308,11 @@ service cloud.firestore {
       // Order status and payment status are two things: an order can be confirmed and still unpaid.
       // `payment` is also where an online payment (Cashfree) will write later, from a server.
       allow update: if (isAdmin()
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'payment', 'tracking', 'answer', 'updatedAt'])
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'payment', 'tracking', 'answer', 'files', 'updatedAt'])
               && request.resource.data.status in ['placed', 'confirmed', 'building', 'shipped', 'delivered', 'cancelled', 'returned']
               && request.resource.data.updatedAt == request.time
               && printIsChecked(request.resource.data)
+              && (!('files' in request.resource.data) || ('print' in request.resource.data && request.resource.data.files in ['sent', 'arrived', 'again']))
               && (!('payment' in request.resource.data) || (
                    request.resource.data.payment.keys().hasOnly(['method', 'status', 'ref', 'amount', 'link'])
                    && request.resource.data.payment.method is string && request.resource.data.payment.method.size() <= 40
@@ -332,6 +333,12 @@ service cloud.firestore {
                    && request.resource.data.answer.total is int
                    && request.resource.data.answer.total >= 0 && request.resource.data.answer.total <= 10000000
                    && request.resource.data.answer.note is string && request.resource.data.answer.note.size() <= 500)))
+          // The customer's 3D files went off by mail: the first time, or after the admin asked again.
+          || (isOwner(resource.data.uid)
+              && 'print' in resource.data && resource.data.status == 'placed'
+              && resource.data.get('files', 'again') == 'again' && request.resource.data.files == 'sent'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['files', 'updatedAt'])
+              && request.resource.data.updatedAt == request.time)
           // The customer may cancel before the admin has confirmed, and also when the
           // admin changed the price and nothing is paid yet: nobody is held to a new price.
           || (isOwner(resource.data.uid)
@@ -345,71 +352,6 @@ service cloud.firestore {
 
       // Orders are records. Nobody deletes them from a browser.
       allow delete: if false;
-    }
-
-    /* -- Customers' 3D files, in pieces (src/lib/print/files.ts) ------------------- */
-
-    // The free database holds 1 GB for everything. These numbers mirror SPACE and
-    // PIECE in src/lib/print/pack.ts: 450 KB a piece, 88 pieces a customer, 1200 in all.
-
-    function fileSpace(id) { return /databases/$(database)/documents/fileSpace/$(id); }
-
-    // The room for a file is taken in the same write as its record, or not at all.
-    function takesRoom(id, pieces, space, limit) {
-      let before = exists(fileSpace(space)) ? get(fileSpace(space)).data.pieces : 0;
-      let after = getAfter(fileSpace(space)).data;
-      return after.last == id && after.pieces == before + pieces && after.pieces <= limit;
-    }
-
-    match /prints/{id} {
-      allow get: if isAdmin() || (isSignedIn() && resource == null) || isOwner(resource.data.uid);
-      allow list: if isAdmin();
-      allow create: if isOwner(request.resource.data.uid)
-          && request.resource.data.keys().hasOnly(['uid', 'orderNo', 'pieces', 'zipped', 'createdAt'])
-          && request.resource.data.size() == 5
-          && id.matches('^NR-[0-9]{6}-[A-Z0-9]{4}_[0-9]$')
-          && id.split('_')[0] == request.resource.data.orderNo
-          && request.resource.data.pieces is int && request.resource.data.pieces >= 1 && request.resource.data.pieces <= 44
-          && request.resource.data.zipped is bool
-          && request.resource.data.createdAt == request.time
-          // Only somebody with a finished account, and not a blocked one.
-          && exists(/databases/$(database)/documents/customers/$(request.auth.uid))
-          && (!exists(/databases/$(database)/documents/accounts/$(request.auth.uid))
-              || get(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.blocked != true)
-          && !exists(/databases/$(database)/documents/orders/$(request.resource.data.orderNo))
-          && takesRoom(id, request.resource.data.pieces, 'all', 1200)
-          && takesRoom(id, request.resource.data.pieces, request.auth.uid, 88);
-      allow update: if false;
-      allow delete: if isAdmin();
-
-      match /pieces/{n} {
-        function head() { return get(/databases/$(database)/documents/prints/$(id)).data; }
-
-        // Only the admin opens files. A customer has them already, and every download
-        // uses up the free monthly amount of the whole website.
-        allow get: if isAdmin();
-        allow list: if false;
-        // Sending a piece again is fine until the order is placed; then the files are fixed.
-        allow create, update: if isOwner(head().uid)
-            && n.matches('^(0|[1-9][0-9]?)$') && int(n) < head().pieces
-            && request.resource.data.keys().hasOnly(['data'])
-            && request.resource.data.data is bytes
-            && request.resource.data.data.size() > 0 && request.resource.data.data.size() <= 450000
-            && !exists(/databases/$(database)/documents/orders/$(head().orderNo));
-        allow delete: if isAdmin();
-      }
-    }
-
-    match /fileSpace/{space} {
-      allow get: if isAdmin() || isOwner(space);
-      allow list, delete: if false;
-      // Only together with the new file it counts.
-      allow create, update: if isAdmin()
-          || (isSignedIn() && (space == 'all' || space == request.auth.uid)
-              && request.resource.data.keys().hasOnly(['pieces', 'last'])
-              && !exists(/databases/$(database)/documents/prints/$(request.resource.data.last))
-              && existsAfter(/databases/$(database)/documents/prints/$(request.resource.data.last))
-              && getAfter(/databases/$(database)/documents/prints/$(request.resource.data.last)).data.uid == request.auth.uid);
     }
 
     // Anything not matched above is denied.

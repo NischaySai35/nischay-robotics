@@ -11,12 +11,11 @@
 export const ACCOUNTS_LIVE = true
 
 /**
- * 3D printing orders with files: "Place order" on /3d-printing uploads the
- * customer's files into private storage and saves the order like a shop order.
+ * 3D printing orders with files: "Place order" on /3d-printing saves the
+ * order like a shop order and mails the customer's files to Nischay.
  *
  * `false` = the page orders on WhatsApp, as before.
- * Turn it on only after all of these (steps: storage/README.md):
- * the storage bucket exists, storage.rules and firestore.rules are deployed,
- * and the bucket has its download and clean-up settings.
+ * Turn it on only after all of these (steps: print-mail/README.md):
+ * the mail script works, VITE_PRINT_MAIL_URL is set, and firestore.rules are deployed.
  */
 export const PRINT_ORDERS_LIVE = false

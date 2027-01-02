@@ -5,6 +5,7 @@ import type { ReactNode, Ref } from 'react'
 import { Rich, VideoTile } from '@/components/ContentPage'
 import { RenderTag } from '@/components/shop/CardPhotos'
 import { AddMoreLater, CompareTable, InTheBox, KitBadge, KitPrice, Promises, QuotationLink, StickyBuyBar, UpgradeToLarge } from '@/components/shop/KitParts'
+import { UpcomingOptions } from '@/components/shop/UpcomingOptions'
 import { ProductGallery } from '@/components/shop/ProductGallery'
 import { StockBadge } from '@/components/shop/ShopParts'
 import { Link } from '@/components/ui/Link'
@@ -145,6 +146,7 @@ export function KitPage({ item, kit, crumbs, reviews }: { item: CatalogItem; kit
             {(kit.notIncluded ?? kit.madeToOrder) && (
               <p className="border-ember bg-ember/10 mt-5 rounded-2xl border-l-4 px-4 py-3 text-sm font-semibold">{kit.notIncluded ?? kit.madeToOrder}</p>
             )}
+            <UpcomingOptions category={item.category} />
             <div className="mt-6">
               <BuyButtons item={item} ref={top} />
             </div>
