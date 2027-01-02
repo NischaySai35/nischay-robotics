@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { ArrowIcon } from '@/components/ui/primitives'
 import { UpcomingColours, UpcomingTile } from '@/components/print/Upcoming'
 import type { Shown } from '@/components/print/PrintScene'
@@ -11,6 +12,8 @@ import { BED, PRINT_FORMATS, PRINT_LIMITS, finishes, materials, strengths, upcom
 import type { Finish, MaterialId, Strength } from '@/content/print'
 import { QUARTER, arrange, bestTurn, bounds, fits, scaled, turned, volume } from '@/lib/print/mesh'
 import type { Tri } from '@/lib/print/mesh'
+import { JOB_LIMITS, packJob, printOrdersOpen } from '@/lib/print/job'
+import type { PrintJob } from '@/lib/print/job'
 import { whatsappPrint, whatsappPrintHelp } from '@/lib/print/order'
 import type { FileSupports, SliceChoice, Supports } from '@/lib/print/params'
 import type { Sliced } from '@/lib/print/slice'
@@ -18,6 +21,8 @@ import { scrollToId } from '@/lib/scroll'
 
 // three.js, the slicer and the file readers load only when somebody adds a file.
 const PrintScene = lazy(() => import('@/components/print/PrintScene'))
+// Sign-in, address and upload: only when somebody presses Place order.
+const OrderDialog = lazy(() => import('@/components/account/OrderDialog'))
 
 const tile = (on: boolean) =>
   `cursor-pointer rounded-2xl border-2 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
@@ -42,6 +47,12 @@ const MAX_DRAWN = 60
 type Part = {
   id: string
   file: string
+  /** The customer's own file, and which part (and loose body) of it this is, so we can find it again after the upload. */
+  source: File
+  at: { part: number; body: number | null }
+  /** Everything done to the shape since the file was read. */
+  factor: number
+  turn: number[] | null
   name: string
   mesh: Tri
   /** Changes whenever the shape changes, so an old weight is never shown for a new shape. */
@@ -60,9 +71,13 @@ type Part = {
 type Result = Sliced | { error: true }
 
 let nextId = 1
-const makePart = (file: string, name: string, mesh: Tri, supports: FileSupports | null): Part => ({
+const makePart = (source: File, at: Part['at'], name: string, mesh: Tri, supports: FileSupports | null): Part => ({
   id: `p${nextId++}`,
-  file,
+  file: source.name,
+  source,
+  at,
+  factor: 1,
+  turn: null,
   name,
   mesh,
   rev: nextId++,
@@ -76,6 +91,11 @@ const makePart = (file: string, name: string, mesh: Tri, supports: FileSupports 
   colour: null,
 })
 const reshaped = (p: Part, mesh: Tri, more: Partial<Part> = {}): Part => ({ ...p, mesh, rev: nextId++, size: bounds(mesh).size, cm3: volume(mesh), bodies: null, ...more })
+const turnPart = (p: Part, m: readonly number[]): Part => {
+  const old = p.turn ?? [1, 0, 0, 0, 1, 0, 0, 0, 1]
+  const turn = m.map((_, i) => [0, 1, 2].reduce((s, k) => s + m[Math.floor(i / 3) * 3 + k] * old[k * 3 + (i % 3)], 0))
+  return reshaped(p, turned(p.mesh, m), { turned: true, turn })
+}
 
 const mm = (n: number) => (n >= 100 ? n.toFixed(0) : n.toFixed(1).replace(/\.0$/, ''))
 const sizeText = (s: readonly number[]) => `${s.map(mm).join(' × ')} mm`
@@ -163,6 +183,7 @@ export function PrintStudio() {
   const [working, setWorking] = useState<{ id: string; share: number } | null>(null)
   const [zoom, setZoom] = useState(1)
   const [sent, setSent] = useState(false)
+  const [ordering, setOrdering] = useState<{ job: PrintJob; files: readonly File[] } | null>(null)
   const priceBox = useRef<HTMLDivElement>(null)
   const [priceSeen, setPriceSeen] = useState(true)
   const open = parts.length > 0
@@ -201,7 +222,7 @@ export function PrintStudio() {
         const { FileProblem, loadFile, splitBodies } = await import('@/lib/print/load')
         void import('@/lib/print/slice').then((m) => m.warmUp())
         try {
-          const made = (await loadFile(file)).map((p) => ({ ...makePart(file.name, p.name, p.mesh, p.supports), qty: p.count }))
+          const made = (await loadFile(file)).map((p, i) => ({ ...makePart(file, { part: i, body: null }, p.name, p.mesh, p.supports), qty: p.count }))
           setParts((all) => [...all, ...made])
           if (made.some((p) => p.supports)) setSupports('file')
           // Painted supports belong to exact triangles, so those parts stay whole.
@@ -294,6 +315,45 @@ export function PrintStudio() {
         })
       : null
 
+  /** The same order for our own system: the files themselves, and how to make each part out of them. */
+  const makeJob = (): { job: PrintJob; files: readonly File[] } => {
+    const sources = [...new Set(parts.map((p) => p.source))]
+    const short = (n: number, d: number) => Number(n.toFixed(d))
+    return {
+      files: sources,
+      job: {
+        v: 1,
+        material,
+        strength,
+        finish,
+        supports,
+        files: sources.map((f) => ({ name: f.name.length > 100 ? f.name.slice(-100) : f.name, bytes: f.size })),
+        parts: rows.map(({ p, ok, grams, each }) => ({
+          name: p.name.slice(0, 80),
+          qty: p.qty,
+          colour: colourOf(p).id,
+          size: p.size.map((s) => short(s, 2)) as [number, number, number],
+          grams: short(grams, 2),
+          support: short(ok?.support ?? 0, 2),
+          each,
+          scale: p.scale,
+          file: sources.indexOf(p.source),
+          part: p.at.part,
+          body: p.at.body,
+          factor: p.factor,
+          turn: p.turn?.map((n) => short(n, 6)) ?? null,
+        })),
+      },
+    }
+  }
+  const startOrder = () => {
+    const made = makeJob()
+    if (made.files.length > JOB_LIMITS.files) return setProblems([`One order can have up to ${JOB_LIMITS.files} files. Place this one in two orders.`])
+    if (packJob(made.job).length > JOB_LIMITS.text) return setProblems(['This order has too many different parts. Place it in two orders.'])
+    setProblems([])
+    setOrdering(made)
+  }
+
   /* The picture */
 
   const scene = useMemo(() => {
@@ -322,18 +382,18 @@ export function PrintStudio() {
         if (supports === 'file' && p.supports?.on) return p
         const m = bestTurn(p.mesh, BED)
         if (!m || (Math.abs(m[0] - 1) < 1e-6 && Math.abs(m[4] - 1) < 1e-6)) return p
-        return reshaped(p, turned(p.mesh, m), { turned: true })
+        return turnPart(p, m)
       }),
     )
   const split = (p: Part) => {
     if (!p.bodies) return
-    const made = p.bodies.map((b, i) => ({ ...makePart(p.file, p.bodies!.length > 1 ? `${p.name} (${i + 1})` : p.name, b.mesh, null), qty: p.qty * b.count, colour: p.colour, scale: p.scale, turned: p.turned }))
+    const made = p.bodies.map((b, i) => ({ ...makePart(p.source, { part: p.at.part, body: i }, p.bodies!.length > 1 ? `${p.name} (${i + 1})` : p.name, b.mesh, null), qty: p.qty * b.count, colour: p.colour, scale: p.scale, turned: p.turned }))
     setParts((all) => all.flatMap((q) => (q.id === p.id ? made : [q])))
     setPicked(null)
   }
-  const resize = (p: Part, percent: number) => change(p.id, (q) => reshaped(q, scaled(q.mesh, percent / q.scale), { scale: percent }))
+  const resize = (p: Part, percent: number) => change(p.id, (q) => reshaped(q, scaled(q.mesh, percent / q.scale), { scale: percent, factor: (q.factor * percent) / q.scale }))
   /** A wrong unit is not a change of size: 100% stays 100%. */
-  const unit = (p: Part, k: number) => change(p.id, (q) => reshaped(q, scaled(q.mesh, k)))
+  const unit = (p: Part, k: number) => change(p.id, (q) => reshaped(q, scaled(q.mesh, k), { factor: q.factor * k }))
   const remove = (id: string) => {
     const left = parts.filter((p) => p.id !== id)
     setParts(left)
@@ -528,7 +588,7 @@ export function PrintStudio() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-chalk/65 mr-1 text-[13px] max-sm:w-full">Turn</span>
                       {([['x', 'Forward'], ['y', 'Sideways'], ['z', 'Around']] as const).map(([axis, label]) => (
-                        <button key={axis} type="button" onClick={() => change(p.id, (q) => reshaped(q, turned(q.mesh, QUARTER[axis]), { turned: true }))} className={small}>
+                        <button key={axis} type="button" onClick={() => change(p.id, (q) => turnPart(q, QUARTER[axis]))} className={small}>
                           {label}
                         </button>
                       ))}
@@ -670,6 +730,18 @@ export function PrintStudio() {
                   )}
                 </div>
               ) : (
+                printOrdersOpen ? (
+                <>
+                  <button type="button" onClick={startOrder} className={`${primary} mt-4 w-full`}>
+                    Place order <ArrowIcon />
+                  </button>
+                  <p className="text-chalk/70 mt-3 text-sm leading-relaxed">No payment now: we check your files and confirm the price first.</p>
+                  {problems.length > 0 && <p role="alert" className="mt-2 text-sm font-semibold text-[#e5484d]">{problems[0]}</p>}
+                  <a href={whatsappPrintHelp()} target="_blank" rel="noreferrer noopener" className="text-chalk/65 hover:text-accent mt-1 inline-block min-h-9 content-center text-[13px] underline underline-offset-4">
+                    Ask a question on WhatsApp
+                  </a>
+                </>
+                ) : (
                 <>
                   <a href={orderLink!} target="_blank" rel="noreferrer noopener" onClick={() => setSent(true)} className={`${primary} mt-4 w-full`}>
                     Order on WhatsApp <ArrowIcon />
@@ -680,6 +752,7 @@ export function PrintStudio() {
                     {sent ? ' in the WhatsApp chat and send.' : ' to the message. No payment now: we check your file and confirm the price first.'}
                   </p>
                 </>
+                )
               )}
             </>
           ) : (
@@ -693,6 +766,15 @@ export function PrintStudio() {
           )}
         </div>
       </div>
+
+      {/* On top of the whole page: inside <main> the menu bar would cover it. */}
+      {ordering &&
+        createPortal(
+          <Suspense fallback={null}>
+            <OrderDialog print={ordering} onClose={() => setOrdering(null)} />
+          </Suspense>,
+          document.body,
+        )}
 
       {/* The price stays in sight while the full one is off the screen. */}
       {!priceSeen && (

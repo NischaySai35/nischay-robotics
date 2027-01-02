@@ -24,7 +24,7 @@ import {
   LIMITS, cleanAddress, discountOf, newOrderNo, noAccountRecord, totals,
 } from '@/lib/account/types'
 import type {
-  AccountRecord, Address, Customer, Order, OrderItem, OrderStatus, Payment, Tracking,
+  AccountRecord, Address, Answer, Customer, Order, OrderItem, OrderStatus, Payment, Tracking,
 } from '@/lib/account/types'
 
 function db(): Firestore {
@@ -183,6 +183,8 @@ function toOrder(orderNo: string, d: DocumentData): Order {
     status: (d.status ?? 'placed') as OrderStatus,
     payment: d.payment as Payment | undefined,
     tracking: d.tracking as Tracking | undefined,
+    ...(typeof d.print === 'string' && { print: d.print }),
+    ...(d.answer && { answer: { total: Number(d.answer.total ?? 0), note: String(d.answer.note ?? '') } }),
     createdAt: millis(d.createdAt),
     updatedAt: millis(d.updatedAt),
   }
@@ -198,7 +200,8 @@ const newestFirst = (a: Order, b: Order) => b.createdAt - a.createdAt
 export async function placeOrder(
   user: SignedIn,
   customer: Customer,
-  input: { items: readonly OrderItem[]; address: Address; note: string },
+  /** A print order brings its own number: its files were uploaded under it. */
+  input: { items: readonly OrderItem[]; address: Address; note: string; print?: { orderNo: string; job: string } },
 ): Promise<Order> {
   const d = db()
   const record = await loadAccountRecord(user.uid)
@@ -215,15 +218,16 @@ export async function placeOrder(
     ...money,
     note: input.note.trim().slice(0, LIMITS.note),
     status: 'placed' as const,
+    ...(input.print && { print: input.print.job }),
   }
   // A number that is already taken is refused by the rules; a new one is drawn.
   for (let attempt = 0; attempt < 3; attempt++) {
-    const orderNo = newOrderNo()
+    const orderNo = input.print?.orderNo ?? newOrderNo()
     try {
       await setDoc(doc(d, 'orders', orderNo), { ...body, createdAt: serverTimestamp(), updatedAt: serverTimestamp() })
       return { ...body, items: [...items], orderNo, createdAt: Date.now(), updatedAt: Date.now() }
     } catch (e) {
-      if (!refused(e) || attempt === 2) {
+      if (!refused(e) || attempt === 2 || input.print) {
         if (refused(e)) throw new AccountError('refused', 'The order could not be saved. Please order on WhatsApp and tell us what happened.')
         throw e
       }
@@ -238,7 +242,7 @@ export async function loadMyOrders(uid: string): Promise<Order[]> {
   return snap.docs.map((o) => toOrder(o.id, o.data())).sort(newestFirst)
 }
 
-/** Allowed only while the order is still "placed". */
+/** When this is allowed: canCancel in types.ts. */
 export async function cancelMyOrder(orderNo: string): Promise<void> {
   await updateDoc(doc(db(), 'orders', orderNo), { status: 'cancelled', updatedAt: serverTimestamp() })
 }
@@ -274,10 +278,10 @@ export async function adminSetAccountRecord(uid: string, record: AccountRecord):
   })
 }
 
-/** Moves an order on. Only status, payment and tracking can change; what was ordered never does. */
+/** Moves an order on. Only status, payment, tracking and our answer can change; what was ordered never does. */
 export async function adminUpdateOrder(
   orderNo: string,
-  change: { status?: OrderStatus; payment?: Payment; tracking?: Tracking },
+  change: { status?: OrderStatus; payment?: Payment; tracking?: Tracking; answer?: Answer },
 ): Promise<void> {
   await updateDoc(doc(db(), 'orders', orderNo), { ...change, updatedAt: serverTimestamp() })
 }

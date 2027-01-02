@@ -1,12 +1,19 @@
 // REUSE-CHECKED: admin orders|order list|backup -> pages/Admin.tsx shows the waitlist and ReviewModeration the reviews; nothing listed orders or customers, and nothing made a backup file.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { findProduct, inr } from '@/content/catalog'
 import {
-  ORDER_STATUSES, PAYMENT_STATUSES, PAYMENT_TEXT, STATUS_TEXT, addressLines, customerCode, noAccountRecord, payLink, showPhone,
+  LIMITS, ORDER_STATUSES, PAYMENT_STATUSES, PAYMENT_TEXT, addressLines, customerCode, dueOf, noAccountRecord, payLink, showPhone,
 } from '@/lib/account/types'
-import type { AccountRecord, Customer, Order, OrderItem, OrderStatus, Payment, PaymentStatus, Tracking } from '@/lib/account/types'
+import type { AccountRecord, Answer, Customer, Order, OrderItem, OrderStatus, Payment, PaymentStatus, Tracking } from '@/lib/account/types'
+import { mailNews, newsMailto, newsOf } from '@/lib/account/mail'
+import { ordersSheet, saveFile } from '@/lib/account/sheet'
 import { accountStore, field, message } from '@/lib/account/ui'
+import { JobDetails } from '@/components/print/JobDetails'
+import { isPrintItem, readJob, statusText } from '@/lib/print/job'
+
+// The 3D view and the slicer load only when a print order is opened.
+const PrintReview = lazy(() => import('@/components/print/PrintReview'))
 
 /* ============================================================================
    The orders part of the admin page: every order, every customer, a backup.
@@ -18,6 +25,7 @@ type Person = Customer & { uid: string }
 const label = 'text-chalk/45 mb-1 block text-[11px] font-semibold tracking-wide uppercase'
 const small = `${field} !rounded-xl !px-3 !py-2.5`
 const pill = 'glass-soft !rounded-full px-4 py-2 text-[13px] font-semibold transition-colors'
+const today = () => new Date().toISOString().slice(0, 10)
 const day = (ms: number) => (ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'just now')
 const whatsapp = (phone: string, text: string) => `https://wa.me/${phone.replace('+', '')}?text=${encodeURIComponent(text)}`
 const OPEN: readonly OrderStatus[] = ['placed', 'confirmed', 'building', 'shipped']
@@ -30,17 +38,28 @@ function shopPrice(i: OrderItem): number | null {
   return variant ? variant.price : product.sku === i.sku ? product.price : null
 }
 
-const blankPay = (o: Order): Payment => ({ method: '', status: 'waiting', ref: '', amount: o.total, link: '' })
+const blankPay = (o: Order): Payment => ({ method: '', status: 'waiting', ref: '', amount: dueOf(o), link: '' })
 
-function OrderCard({ order, person, onSaved }: { order: Order; person?: Person; onSaved: () => void }) {
+function OrderCard({ order, person, onSaved, onUnsent }: { order: Order; person?: Person; onSaved: () => void; onUnsent: (mailto: string, orderNo: string) => void }) {
   const [status, setStatus] = useState<OrderStatus>(order.status)
   const [pay, setPay] = useState<Payment>({ ...blankPay(order), ...order.payment })
   const [track, setTrack] = useState<Tracking>(order.tracking ?? { courier: '', number: '', url: '' })
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
+  const [answer, setAnswer] = useState<Answer>(order.answer ?? { total: order.total, note: '' })
+  const [checking, setChecking] = useState(false)
 
-  const wrong = order.items.filter((i) => shopPrice(i) !== i.unitPrice)
+  const job = readJob(order.print)
+  // A print has no shop price. Its own check opens the files and weighs them.
+  const wrong = order.items.filter((i) => !isPrintItem(i) && shopPrice(i) !== i.unitPrice)
+  const answered = JSON.stringify(answer) !== JSON.stringify(order.answer ?? { total: order.total, note: '' })
+  /** The amount to pay follows the corrected total. */
+  const correct = (total: number) => {
+    setAnswer((a) => ({ ...a, total }))
+    setPay((p) => ({ ...p, amount: total }))
+  }
   const changed =
+    answered ||
     status !== order.status ||
     JSON.stringify(pay) !== JSON.stringify({ ...blankPay(order), ...order.payment }) ||
     JSON.stringify(track) !== JSON.stringify(order.tracking ?? { courier: '', number: '', url: '' })
@@ -48,15 +67,20 @@ function OrderCard({ order, person, onSaved }: { order: Order; person?: Person; 
   const link = (pay.link ?? '').trim()
   const save = async () => {
     if (link && !/^https:\/\/\S+$/.test(link)) return setNote('The payment link must start with https:// and have no spaces.')
+    if (job && status === 'cancelled' && order.status !== 'cancelled' && !answer.note.trim()) return setNote('Write the reason for the customer first.')
     setBusy(true)
     setNote(null)
     try {
-      await (await accountStore()).adminUpdateOrder(order.orderNo, {
+      const change = {
         status,
+        ...((answered || order.answer) && { answer: { total: Math.max(0, Math.round(answer.total) || 0), note: answer.note.trim() } }),
         payment: { ...pay, method: pay.method.trim(), ref: pay.ref.trim(), amount: Math.max(0, Math.round(pay.amount) || 0), link: (pay.link ?? '').trim() },
         tracking: { courier: track.courier.trim(), number: track.number.trim(), url: track.url.trim() },
-      })
-      setNote('Saved')
+      }
+      await (await accountStore()).adminUpdateOrder(order.orderNo, change)
+      const after = { ...order, ...change }
+      const news = newsOf(order, after)
+      if (news && !(await mailNews(after, news))) onUnsent(newsMailto(after, news), order.orderNo)
       onSaved()
     } catch (e) {
       setNote(message(e))
@@ -66,7 +90,7 @@ function OrderCard({ order, person, onSaved }: { order: Order; person?: Person; 
 
   return (
     <li className="glass p-5">
-      <div className="relative z-10 grid gap-4">
+      <div className="relative z-10 grid grid-cols-1 gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className="font-display text-lg font-bold select-all">{order.orderNo}</p>
           <p className="text-chalk/45 text-[12px]">{day(order.createdAt)}</p>
@@ -117,6 +141,32 @@ function OrderCard({ order, person, onSaved }: { order: Order; person?: Person; 
 
         {order.note && <p className="text-chalk/70 text-sm">Note: {order.note}</p>}
 
+        {order.print !== undefined && !job && <p className="text-sm font-semibold text-[#E5484D]">The print details of this order cannot be read. Ask the customer before you confirm.</p>}
+        {job && (
+          <div className="border-chalk/10 grid grid-cols-1 gap-3 border-t pt-3">
+            <JobDetails order={order} job={job} />
+            {checking ? (
+              <Suspense fallback={<p className="text-chalk/60 text-[13px]">Loading the 3D view…</p>}>
+                <PrintReview order={order} job={job} onPrice={correct} />
+              </Suspense>
+            ) : (
+              <button type="button" onClick={() => setChecking(true)} className={`${pill} justify-self-start`}>
+                Open in 3D and check the price
+              </button>
+            )}
+            <div className="grid gap-3 sm:grid-cols-[130px_1fr]">
+              <label>
+                <span className={label}>Right total</span>
+                <input className={small} type="number" inputMode="numeric" min={0} value={answer.total} onChange={(e) => correct(Number(e.target.value))} />
+              </label>
+              <label>
+                <span className={label}>Reason, for the customer</span>
+                <input className={small} value={answer.note} maxLength={LIMITS.answer} onChange={(e) => setAnswer({ ...answer, note: e.target.value })} />
+              </label>
+            </div>
+          </div>
+        )}
+
         {wrong.length > 0 && (
           <p role="alert" className="rounded-xl border border-[#E5484D]/50 bg-[#E5484D]/10 px-3 py-2 text-[13px] leading-relaxed">
             Check the price before you confirm.{' '}
@@ -130,7 +180,7 @@ function OrderCard({ order, person, onSaved }: { order: Order; person?: Person; 
             <select className={small} value={status} onChange={(e) => setStatus(e.target.value as OrderStatus)}>
               {ORDER_STATUSES.map((s) => (
                 <option key={s} value={s}>
-                  {STATUS_TEXT[s].label}
+                  {statusText(order, s).label}
                 </option>
               ))}
             </select>
@@ -187,7 +237,7 @@ function OrderCard({ order, person, onSaved }: { order: Order; person?: Person; 
           {note && <span className="text-chalk/60 text-[13px]">{note}</span>}
           {payLink(order) && (
             <a
-              href={whatsapp(order.phone, `Hi ${order.name}, your order ${order.orderNo} is confirmed. Please pay ${inr(order.payment?.amount || order.total)} here: ${payLink(order)}`)}
+              href={whatsapp(order.phone, `Hi ${order.name}, your order ${order.orderNo} is confirmed. Please pay ${inr(order.payment?.amount || dueOf(order))} here: ${payLink(order)}`)}
               target="_blank"
               rel="noreferrer noopener"
               className="text-accent text-[13px] font-semibold"
@@ -206,7 +256,7 @@ function PersonCard({ person, record, orders, onSaved }: { person: Person; recor
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
   const changed = JSON.stringify(r) !== JSON.stringify(record)
-  const spent = orders.filter((o) => o.payment?.status === 'paid').reduce((s, o) => s + o.total, 0)
+  const spent = orders.filter((o) => o.payment?.status === 'paid').reduce((s, o) => s + dueOf(o), 0)
 
   const save = async () => {
     setBusy(true)
@@ -285,6 +335,8 @@ export default function AdminOrders() {
   const [view, setView] = useState<'open' | 'all' | 'customers'>('open')
   const [find, setFind] = useState('')
   const [saving, setSaving] = useState(false)
+  /** News that did not go out by itself, as a ready email. */
+  const [unsent, setUnsent] = useState<{ mailto: string; orderNo: string } | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -314,12 +366,7 @@ export default function AdminOrders() {
     setSaving(true)
     try {
       const data = await (await accountStore()).adminExportAll()
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `nischay-robotics-backup-${new Date().toISOString().slice(0, 10)}.json`
-      a.click()
-      URL.revokeObjectURL(url)
+      saveFile(`nischay-robotics-backup-${today()}.json`, new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
     } catch (e) {
       setProblem(message(e))
     }
@@ -341,14 +388,22 @@ export default function AdminOrders() {
           <button type="button" onClick={() => void load()} className={`${pill} text-chalk/65`}>
             Refresh
           </button>
+          <button
+            type="button"
+            onClick={() => saveFile(`nischay-robotics-orders-${today()}.csv`, new Blob([ordersSheet(orders ?? [])], { type: 'text/csv' }))}
+            disabled={!orders?.length}
+            className={`${pill} text-chalk/65 disabled:opacity-40`}
+          >
+            Order list for Excel
+          </button>
           <button type="button" onClick={backup} disabled={saving} className={`${pill} text-chalk/65`}>
             {saving ? 'Making the file…' : 'Download backup'}
           </button>
         </div>
       </div>
       <p className="text-chalk/50 mt-2 text-[13px] leading-relaxed">
-        {waiting ? `${waiting} new ${waiting === 1 ? 'order waits' : 'orders wait'} for your confirmation.` : 'No new order is waiting.'} The backup file holds
-        customer details: keep it on your own computer, never in chat, email or GitHub.
+        {waiting ? `${waiting} new ${waiting === 1 ? 'order waits' : 'orders wait'} for your confirmation.` : 'No new order is waiting.'} Both files hold
+        customer details: keep them on your own computer, never in chat, email or GitHub.
       </p>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -363,19 +418,27 @@ export default function AdminOrders() {
           {problem}
         </p>
       )}
+      {unsent && (
+        <p className="bg-gold/15 border-gold mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border px-4 py-3 text-sm">
+          {unsent.orderNo} is saved. The customer has no email about it yet.
+          <a href={unsent.mailto} onClick={() => setUnsent(null)} className="text-accent min-h-9 content-center font-semibold">
+            Write the email ↗
+          </a>
+        </p>
+      )}
       {orders === null && <p className="text-chalk/45 mt-6 text-sm">Loading…</p>}
 
       {orders !== null && view !== 'customers' && (
-        <ul className="mt-5 grid gap-4 lg:grid-cols-2">
+        <ul className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
           {shownOrders.map((o) => (
-            <OrderCard key={`${o.orderNo}-${o.updatedAt}`} order={o} person={byUid.get(o.uid)} onSaved={() => void load()} />
+            <OrderCard key={`${o.orderNo}-${o.updatedAt}`} order={o} person={byUid.get(o.uid)} onSaved={() => void load()} onUnsent={(mailto, orderNo) => setUnsent({ mailto, orderNo })} />
           ))}
           {shownOrders.length === 0 && <li className="text-chalk/45 text-sm">Nothing here.</li>}
         </ul>
       )}
 
       {orders !== null && view === 'customers' && (
-        <ul className="mt-5 grid gap-4 lg:grid-cols-2">
+        <ul className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
           {shownPeople.map((p) => (
             <PersonCard
               key={`${p.uid}-${JSON.stringify(records.get(p.uid))}`}

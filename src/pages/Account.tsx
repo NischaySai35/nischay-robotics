@@ -8,7 +8,7 @@ import { inr, store } from '@/content/catalog'
 import { contact, links } from '@/content/site'
 import { AddressForm, Problem, ProfileForm } from '@/components/account/forms'
 import {
-  LIMITS, ORDER_STEPS, PAYMENT_TEXT, STATUS_TEXT, accountPath, addressLines, customerCode, discountOf, emptyAddress,
+  LIMITS, ORDER_STEPS, PAYMENT_TEXT, accountPath, addressLines, canCancel, customerCode, discountOf, dueOf, emptyAddress,
   noAccountRecord, payLink, showPhone,
 } from '@/lib/account/types'
 import { accountStore, message, quiet } from '@/lib/account/ui'
@@ -16,6 +16,8 @@ import type { AccountRecord, Address, Customer, Order } from '@/lib/account/type
 import type { SignedIn } from '@/lib/account/store'
 import { isFirebaseConfigured } from '@/lib/firebase.config'
 import { usePageMeta } from '@/lib/head'
+import { JobDetails } from '@/components/print/JobDetails'
+import { readJob, statusText } from '@/lib/print/job'
 
 /* ============================================================================
    My account: sign in, profile, addresses, orders and tracking.
@@ -45,20 +47,20 @@ const day = (ms: number) => (ms ? new Date(ms).toLocaleDateString('en-IN', { dat
 function Steps({ order }: { order: Order }) {
   const at = ORDER_STEPS.indexOf(order.status)
   // Cancelled and returned orders have left the normal road: say so in words.
-  if (at === -1) return <p className="text-ember mt-3 text-[13px] font-medium">{STATUS_TEXT[order.status].help}</p>
+  if (at === -1) return <p className="text-ember mt-3 text-[13px] font-medium">{statusText(order, order.status).help}</p>
   return (
     <div className="mt-4">
-      <ol className="flex items-center gap-1.5" aria-label="Order progress">
+      <ol className="flex items-start gap-1.5" aria-label="Order progress">
         {ORDER_STEPS.map((s, i) => (
           <li key={s} className="flex-1">
             <span className={`block h-1.5 rounded-full ${i <= at ? 'from-sun to-ember bg-gradient-to-r' : 'bg-chalk/10'}`} />
             <span className={`mt-1.5 block text-[10.5px] leading-tight ${i === at ? 'text-chalk font-semibold' : 'text-chalk/40'}`}>
-              {STATUS_TEXT[s].label}
+              {statusText(order, s).label}
             </span>
           </li>
         ))}
       </ol>
-      <p className="text-chalk/60 mt-3 text-[13px]">{STATUS_TEXT[order.status].help}</p>
+      <p className="text-chalk/60 mt-3 text-[13px]">{statusText(order, order.status).help}</p>
     </div>
   )
 }
@@ -68,6 +70,8 @@ function OrderCard({ order, onCancel }: { order: Order; onCancel: (o: Order) => 
   const [busy, setBusy] = useState(false)
   const t = order.tracking
   const pay = payLink(order)
+  const job = readJob(order.print)
+  const due = dueOf(order)
   const ask = `${links.whatsapp}?text=${encodeURIComponent(`Hi, I have a question about my order ${order.orderNo}.\n`)}`
 
   return (
@@ -86,17 +90,28 @@ function OrderCard({ order, onCancel }: { order: Order; onCancel: (o: Order) => 
           ))}
         </ul>
         <p className="mt-2 text-[13.5px]">
-          <span className="font-semibold">{inr(order.total)}</span>
+          <span className="font-semibold">{inr(due)}</span>
+          {due !== order.total && <span className="text-chalk/45"> instead of {inr(order.total)}</span>}
           <span className="text-chalk/45">
             {order.discount > 0 && ` · ${inr(order.discount)} off`}
-            {order.shipping > 0 ? ` · ${inr(order.shipping)} shipping` : ' · free shipping'}
+            {due !== order.total ? ' with shipping' : order.shipping > 0 ? ` · ${inr(order.shipping)} shipping` : ' · free shipping'}
             {order.payment && ` · ${PAYMENT_TEXT[order.payment.status]}`}
           </span>
         </p>
+        {job && <JobDetails order={order} job={job} />}
+        {order.answer && (order.answer.note || due !== order.total) && (
+          <div className="bg-gold/15 border-gold mt-3 rounded-2xl border px-4 py-3 text-[13.5px]">
+            <p className="font-semibold">
+              {order.status === 'cancelled' ? 'We could not do this order' : due !== order.total ? `After checking, the total is ${inr(due)}` : 'A note from us'}
+            </p>
+            {order.answer.note && <p className="text-chalk/75 mt-0.5">{order.answer.note}</p>}
+            {due !== order.total && canCancel(order) && <p className="text-chalk/60 mt-0.5">Pay only if this is fine for you. If not, cancel the order.</p>}
+          </div>
+        )}
         {pay && (
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button href={pay} external className="!px-6">
-              Pay {inr(order.payment?.amount || order.total)} now
+              Pay {inr(order.payment?.amount || due)} now
             </Button>
             <span className="text-chalk/50 text-[12px]">Opens our secure payment page.</span>
           </div>
@@ -117,7 +132,7 @@ function OrderCard({ order, onCancel }: { order: Order; onCancel: (o: Order) => 
           <a href={ask} target="_blank" rel="noreferrer noopener" className={quiet}>
             Ask about this order
           </a>
-          {order.status === 'placed' &&
+          {canCancel(order) &&
             (asking ? (
               <span className="text-[13px]">
                 Cancel this order?{' '}
@@ -268,7 +283,7 @@ export default function AccountPage() {
         )}
 
         {ready && (
-          <div className="mt-8 grid gap-5">
+          <div className="mt-8 grid grid-cols-1 gap-5">
             <Problem>{problem}</Problem>
 
             {!customer || editProfile ? (
@@ -377,7 +392,7 @@ export default function AccountPage() {
                     . Delivery in {store.shipping.deliveryDays.join('–')} days, all over India.
                   </p>
                 ) : (
-                  <ul className="grid gap-3">
+                  <ul className="grid grid-cols-1 gap-3">
                     {ready.orders.map((o) => (
                       <OrderCard key={o.orderNo} order={o} onCancel={cancelOrder} />
                     ))}

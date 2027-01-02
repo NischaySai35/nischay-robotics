@@ -90,6 +90,16 @@ export const payLink = (o: Pick<Order, 'status' | 'payment'>): string | null =>
     ? (o.payment.link as string)
     : null
 
+/** `total` is what the customer pays, delivery included. */
+export type Answer = { total: number; note: string }
+
+/** What the customer owes: our corrected total if there is one. */
+export const dueOf = (o: Pick<Order, 'total' | 'answer'>): number => o.answer?.total ?? o.total
+
+/** Until we confirm; after that only when we changed the price and nothing is paid yet. Same in firestore.rules. */
+export const canCancel = (o: Pick<Order, 'status' | 'answer' | 'payment'>): boolean =>
+  o.status === 'placed' || (o.status === 'confirmed' && o.answer !== undefined && o.payment?.status === 'waiting')
+
 export type Tracking = { courier: string; number: string; url: string }
 
 /** orders/{orderNo}. */
@@ -111,6 +121,10 @@ export type Order = {
   /** Written by the admin today, by a payment server later. */
   payment?: Payment
   tracking?: Tracking
+  /** A 3D printing job as text: lib/print/job.ts reads it. Only on print orders. */
+  print?: string
+  /** Our answer after checking a print: the right total if it differs, and why. Written by the admin. */
+  answer?: Answer
   /** Milliseconds; 0 while the server has not answered yet. */
   createdAt: number
   updatedAt: number
@@ -125,6 +139,7 @@ export const LIMITS = {
   city: 80,
   state: 80,
   note: 1000,
+  answer: 500,
   addresses: 5,
   /** Different products in one order. The rules can check no more (see firestore.rules); bigger orders get a quotation. */
   items: 3,

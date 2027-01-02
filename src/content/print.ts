@@ -119,4 +119,4 @@ export const finishes: readonly { id: Finish; label: string; hint: string }[] = 
 /** What the file picker accepts. Reading each one: src/lib/print/load.ts */
 export const PRINT_FORMATS = ['stl', '3mf', 'step', 'stp', 'obj', 'iges', 'igs', 'brep', 'ply', 'amf', 'off', 'glb', 'gltf', 'fbx', 'dae', '3ds', 'wrl'] as const
 
-export const PRINT_LIMITS = { fileMb: 150, pieces: 999, triangles: 3_000_000 } as const
+export const PRINT_LIMITS = { fileMb: 100, pieces: 999, triangles: 3_000_000 } as const
