@@ -6,6 +6,7 @@
    program: only messages go in and out, and none of its code is imported here. The page links to its source. */
 
 import SlicerWorker from 'three-slicer/worker?worker'
+import { smallOverhangs } from './overhangs'
 import { grams, isSupport, sliceParams } from './params'
 import type { FileSupports, SliceChoice } from './params'
 import { toStl, volume } from './mesh'
@@ -57,8 +58,14 @@ function sliceNow(mesh: Tri, choice: SliceChoice, file: FileSupports | null, onP
     if (spent) stop()
     warmUp()
     const w = worker!
-    const paint = choice.supports === 'file' && file?.on ? file.paint : null
-    const params = JSON.stringify(sliceParams(choice, file))
+    const settings = sliceParams(choice, file)
+    const painted = choice.supports === 'file' && file?.on ? file.paint : null
+    // Automatic supports leave out small overhangs, except where the customer painted supports by hand.
+    const small = settings.enable_support && settings.support_auto && !painted ? smallOverhangs(mesh, settings.first_layer_height, settings.layer_height, settings.line_width) : null
+    // '8' is the slicer's mark for "no support here".
+    const paint = small?.facets.length ? { facets: small.facets, hex: new Array(small.facets.length).fill('8').join('\n') } : painted
+    const part = small?.mesh ?? mesh
+    const params = JSON.stringify(settings)
     const roles: Record<number, number> = {}
     const lines: number[] = []
     let lastZ = 0
@@ -79,7 +86,7 @@ function sliceNow(mesh: Tri, choice: SliceChoice, file: FileSupports | null, onP
     }
     const onError = (e: ErrorEvent) => fail(e.message || 'The slicer stopped.')
     const go = () => {
-      const stl = toStl(mesh)
+      const stl = toStl(part)
       w.postMessage({ stl, params }, [stl])
     }
 
@@ -112,7 +119,7 @@ function sliceNow(mesh: Tri, choice: SliceChoice, file: FileSupports | null, onP
     signal.addEventListener('abort', onAbort)
     if (paint) {
       spent = true
-      const stl = toStl(mesh)
+      const stl = toStl(part)
       w.postMessage({ cmd: 'prepare', stl }, [stl])
     } else go()
   })
