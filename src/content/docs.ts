@@ -27,6 +27,9 @@ import { imageAlt, store } from './catalog.ts'
 import { canDrive, countText, kitContentsText, kitList, kits, partIds, parts, rupees, saving, separatePrice } from './prices.ts'
 import type { Kit } from './prices.ts'
 import { renderSrc } from './renders.ts'
+import { ROVER_PATH, ROVER_PATH_OLD, guidesOn } from './drafts.ts'
+import { buildGuides, gettingStartedSections } from './guides.ts'
+import type { BuildGuide } from './guides.ts'
 import { contact, kitVideo, links, videos } from './site.ts'
 
 /* -- Canonical facts --------------------------------------------------------
@@ -154,7 +157,7 @@ const IMG = {
   towerStart: { src: '/products/tetrobot-lock/tower-start.jpg', alt: 'A TETROBOT tower being built by hand, with a spare module and the gripper waiting beside it' },
 } as const
 
-// TODO: replace with real steps per guide when the founder sends them.
+// Shown while the real steps (guides.ts) are still switched off.
 const STEPS_COMING_SOON =
   '**Steps coming soon.** The full parts list and step-by-step instructions for this build are being written. Want to see it built now? [Book a demo](/contact).'
 
@@ -192,7 +195,55 @@ function guide(g: {
   about: string
   /** Which kit to get for it. */
   kit: string
+  /** The real steps (guides.ts). Shown only while the guides are switched on. */
+  real?: {
+    path?: string
+    label?: string
+    title: string
+    description: string
+    h1?: string
+    lead?: string
+    about?: string
+    main: BuildGuide
+    /** A second build on the same page. */
+    more?: { id: string; label: string; intro: string; img?: { src: string; alt: string; caption?: string }; guide: BuildGuide }
+  }
 }): Doc {
+  if (g.real && guidesOn) {
+    const r = g.real
+    const part = (x: BuildGuide, id: string, name?: string): DocSection[] =>
+      (
+        [
+          [`${id}parts`, 'What you need', [{ ul: x.parts }, { p: x.kitLine }]],
+          [`${id}steps`, 'Build it', [{ steps: x.build }]],
+          [`${id}use`, 'Use it', [{ steps: x.use }]],
+          [`${id}notes`, 'Good to know', [{ ul: x.notes }]],
+        ] as const
+      ).map(([sid, label, blocks]) => ({ id: sid, label: name ? `${name}: ${label.toLowerCase()}` : label, blocks }))
+    return {
+      path: r.path ?? g.path,
+      label: r.label ?? g.label,
+      kicker: 'Build guide',
+      kind: 'howto',
+      parent: { label: 'Build guides', path: '/build' },
+      title: r.title,
+      description: r.description,
+      h1: r.h1 ?? g.h1,
+      lead: r.lead ?? g.lead,
+      image: g.img.src,
+      imageAlt: g.img.alt,
+      sections: [
+        { id: 'what', label: 'What you build', blocks: [{ p: r.about ?? g.about }, { image: g.img }] },
+        ...part(r.main, ''),
+        ...(r.more
+          ? [
+              { id: r.more.id, label: r.more.label, blocks: [{ p: r.more.intro }, ...(r.more.img ? [{ image: r.more.img }] : [])] },
+              ...part(r.more.guide, `${r.more.id}-`, r.more.label),
+            ]
+          : []),
+      ],
+    }
+  }
   return {
     path: g.path,
     label: g.label,
@@ -316,8 +367,8 @@ export const docs: readonly Doc[] = [
           {
             cards: [
               { title: 'Pick-and-place arm', body: 'Modules joined into an arm, gripper on the end.', to: '/build/pick-and-place-arm', ...IMG.arm },
-              { title: 'Rover', body: 'The Master Box with a wheel on each side.', to: '/build/two-wheel-rover', ...IMG.roverCross },
-              { title: 'Rover with a gripper', body: 'Four wheels to drive, and a gripper in front.', to: '/build/two-wheel-rover', ...IMG.roverGripper },
+              { title: 'Rover', body: 'The Master Box with a wheel on each side.', to: ROVER_PATH, ...IMG.roverCross },
+              { title: 'Rover with a gripper', body: 'Four wheels to drive, and a gripper in front.', to: guidesOn ? `${ROVER_PATH}#with-arm` : ROVER_PATH, ...IMG.roverGripper },
               { title: 'Camera robot', body: 'A rover with the Camera & Light Tip, so it sees where it goes.', to: '/how-it-works', ...IMG.roverCamera },
               { title: 'Adjustable desk lamp', body: 'A tall build with the camera + light tip on top.', to: '/build/desk-lamp', ...IMG.towerHead },
             ],
@@ -454,7 +505,9 @@ export const docs: readonly Doc[] = [
     description:
       'Step-by-step TETROBOT build guides: a two-wheeled rover, an adjustable desk lamp and a pick-and-place robot arm, all from the same modular robot parts.',
     h1: 'TETROBOT build guides',
-    lead: 'Three builds from the same parts. Each one starts the same way — charge, get the app, connect. Full step-by-step instructions are coming soon.',
+    lead: guidesOn
+      ? 'Three builds from the same parts, step by step. New to TETROBOT? Start with the Getting started page.'
+      : 'Three builds from the same parts. Each one starts the same way — charge, get the app, connect. Full step-by-step instructions are coming soon.',
     image: IMG.armReach.src,
     imageAlt: IMG.armReach.alt,
     sections: [
@@ -464,7 +517,9 @@ export const docs: readonly Doc[] = [
         blocks: [
           {
             cards: [
-              { title: 'Build a 2-wheel rover', body: 'A rover on mecanum wheel tips, and the same rover with a gripper arm. Needs wheels: Large or Mega kit.', to: '/build/two-wheel-rover', ...IMG.roverGripper },
+              guidesOn
+                ? { title: 'Build a rover', body: 'Four mecanum wheels on the Master Box, then the same rover with a gripper arm. Needs wheels: Large or Mega kit.', to: ROVER_PATH, ...IMG.roverCross }
+                : { title: 'Build a 2-wheel rover', body: 'A rover on mecanum wheel tips, and the same rover with a gripper arm. Needs wheels: Large or Mega kit.', to: ROVER_PATH, ...IMG.roverGripper },
               { title: 'Make a desk lamp', body: 'An adjustable desk lamp with the Camera & Light Tip, aimed from the app. Works with every kit.', to: '/build/desk-lamp', ...IMG.towerHead },
               { title: 'Pick-and-place arm', body: 'A robot arm with the Gripper Tip that picks something up and puts it down. Works with every kit.', to: '/build/pick-and-place-arm', ...IMG.arm },
             ],
@@ -474,7 +529,9 @@ export const docs: readonly Doc[] = [
       {
         id: 'setup',
         label: 'Before every build',
-        blocks: [{ steps: SETUP_STEPS }],
+        blocks: guidesOn
+          ? [{ steps: SETUP_STEPS }, { p: 'First time? The [Getting started page](/getting-started) goes through charging, connecting and your first move, with fixes for common problems.' }]
+          : [{ steps: SETUP_STEPS }],
       },
     ],
   },
@@ -489,18 +546,42 @@ export const docs: readonly Doc[] = [
     img: IMG.arm,
     kit: `**Kits with the parts for an arm:** ${kitsFor((k) => k.contents.gripper > 0)}.`,
     about: 'A pick-and-place arm is one of the TETROBOT demo builds: modules joined by hand into an arm, with the gripper tip on the end. You pose it with the joint sliders in the app and play the poses back as a motion.',
+    real: {
+      title: 'Build a Pick-and-Place Robot Arm with TETROBOT',
+      description: 'Step by step: join a TETROBOT Master Box, two modules and the Gripper Tip into a robot arm, then pick something up and save the move in the app.',
+      main: buildGuides.arm,
+    },
   }),
   guide({
-    path: '/build/two-wheel-rover',
+    path: ROVER_PATH_OLD,
     label: '2-wheel rover',
     title: 'Build a Two-Wheeled Rover with TETROBOT',
     description:
       'Build guide: a two-wheeled TETROBOT rover with mecanum wheel tips, plus the wheeled rover with a gripper arm. Full steps coming soon.',
     h1: 'Build a 2-wheel rover',
     lead: 'A TETROBOT that rolls on mecanum wheel tips — and the same rover with a gripper arm on top.',
-    img: { ...IMG.roverGripper, caption: 'Photo: a rover with four wheels and the gripper, built from the Large kit.' },
+    img: guidesOn
+      ? { ...IMG.roverCross, caption: 'Photo: the cross rover. A Mecanum Wheel Tip on each face of the Master Box.' }
+      : { ...IMG.roverGripper, caption: 'Photo: a rover with four wheels and the gripper, built from the Large kit.' },
     kit: `**Kits with wheels:** ${kitsFor(canDrive)}. ${kits.small.size}: ${kits.small.notIncluded}`,
     about: 'The two-wheeled rover and the wheeled rover with a gripper arm are TETROBOT demo builds. Both use the mecanum wheel tip; the second adds the gripper.',
+    real: {
+      path: ROVER_PATH,
+      label: 'Rover',
+      title: 'Build a Mecanum Rover with TETROBOT, Step by Step',
+      description: 'Step by step: four Mecanum Wheel Tips on the TETROBOT Master Box make a rover that drives forward, sideways and turns. Then add an arm with a gripper.',
+      h1: 'Build a rover',
+      lead: 'Four Mecanum Wheel Tips on the Master Box: the smallest TETROBOT that drives. Then the same rover with an arm and a gripper.',
+      about: 'The cross rover is the quickest TETROBOT build: the Master Box and four Mecanum Wheel Tips, no modules. It drives forward, sideways and turns on the spot. Further down, the same wheels carry an arm with a gripper.',
+      main: buildGuides.rover,
+      more: {
+        id: 'with-arm',
+        label: 'Rover with an arm',
+        intro: 'The next step: the same four wheels, with an arm and a gripper in front. It drives up to something, picks it up and carries it away.',
+        img: { ...IMG.rover, caption: 'Photo: a rover with four wheels, a gripper and a camera.' },
+        guide: buildGuides.roverArm,
+      },
+    },
   }),
   guide({
     path: '/build/desk-lamp',
@@ -513,7 +594,29 @@ export const docs: readonly Doc[] = [
     img: IMG.towerHead,
     kit: `**Kits with the Camera & Light Tip:** ${kitsFor((k) => k.contents.camera > 0)}.`,
     about: 'The adjustable desk lamp is a TETROBOT demo build. The camera + light tip carries an ESP32-CAM camera and 16 colour LEDs, and also works as a desk light.',
+    real: {
+      title: 'Make an Adjustable Robotic Desk Lamp with TETROBOT',
+      description: 'Step by step: stack TETROBOT modules on the Master Box, put the Camera & Light Tip on top, then aim the lamp and set its light from the app.',
+      main: buildGuides.lamp,
+    },
   }),
+
+  /* ------------------------------------------------------- getting started */
+  {
+    path: '/getting-started',
+    label: 'Getting started',
+    kicker: 'Getting started',
+    kind: 'page',
+    draft: !guidesOn,
+    title: 'Getting Started with TETROBOT — Charge, Connect, First Move',
+    description:
+      'Your first hour with a TETROBOT kit: get the app, charge, join the parts, connect over the robot’s own Wi-Fi, make the first move, and fix common problems.',
+    h1: 'Getting started with TETROBOT',
+    lead: 'From the box to the first move: get the app, charge, build, connect and drive. With fixes for the problems people meet first.',
+    image: IMG.kit.src,
+    imageAlt: IMG.kit.alt,
+    sections: gettingStartedSections,
+  },
 
   /* ------------------------------------------------------------- use cases */
   {

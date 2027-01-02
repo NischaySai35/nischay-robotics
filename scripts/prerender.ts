@@ -34,6 +34,7 @@ import { shareFacts } from '../src/content/prices.ts'
 import { createServer, loadEnv } from 'vite'
 import { SHOP_DESCRIPTION, availabilityLabel, backorderLine, categories, isShoppable, listed, metaDescription, priceText, store } from '../src/content/catalog.ts'
 import type { CatalogItem } from '../src/content/catalog.ts'
+import { ROVER_PATH } from '../src/content/drafts.ts'
 import { docToText, facts, faq, plain, posts, publishedDocs, social } from '../src/content/docs.ts'
 import { policies } from '../src/content/policies.ts'
 import { contact, pages, seo } from '../src/content/site.ts'
@@ -369,7 +370,7 @@ ${['/tetrobot', '/how-it-works', '/use-cases', '/faq'].map(docLine).join('\n')}
 
 ## Build guides
 
-${['/build', '/build/two-wheel-rover', '/build/desk-lamp', '/build/pick-and-place-arm'].map(docLine).join('\n')}
+${['/getting-started', '/build', ROVER_PATH, '/build/desk-lamp', '/build/pick-and-place-arm'].filter((p) => publishedDocs.some((d) => d.path === p)).map(docLine).join('\n')}
 
 ## Shop (TETROBOT V1, prices in INR including taxes)
 
@@ -397,7 +398,7 @@ ${social.discord ? `- Discord: ${social.discord}\n` : ''}- Linktree: ${social.li
 }
 
 function llmsFullTxt() {
-  const order = ['/tetrobot', '/how-it-works', '/build', '/build/pick-and-place-arm', '/build/two-wheel-rover', '/build/desk-lamp', '/use-cases', '/faq', '/about', '/contact']
+  const order = ['/tetrobot', '/how-it-works', '/getting-started', '/build', '/build/pick-and-place-arm', ROVER_PATH, '/build/desk-lamp', '/use-cases', '/faq', '/about', '/contact']
   const docs = [
     ...order.map((p) => publishedDocs.find((d) => d.path === p)).filter((d) => d !== undefined),
     ...posts,

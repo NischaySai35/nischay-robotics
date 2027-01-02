@@ -300,7 +300,8 @@ export function docJsonLd(d: Doc, siteUrl: string): Record<string, object> {
           .flatMap((s) => (s.id === 'parts' ? s.blocks : []))
           .flatMap((b) => ('ul' in b ? b.ul : []))
           .map((name) => ({ '@type': 'HowToSupply', name: bare(name) })),
-        step: d.sections
+        // A page with a second build on it (the rover with an arm) lists the steps of its first build only.
+        step: (d.sections.some((s) => s.id === 'steps') ? d.sections.filter((s) => s.id === 'steps' || s.id === 'use') : d.sections)
           .flatMap((s) => s.blocks)
           .flatMap((b) => ('steps' in b ? b.steps : []))
           .map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.title, text: bare(s.body) })),

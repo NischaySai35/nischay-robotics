@@ -119,6 +119,7 @@ export function Footer() {
               {[
                 ['/tetrobot', 'What is TETROBOT'],
                 ['/how-it-works', 'How it works'],
+                ...(publishedDocs.some((d) => d.path === '/getting-started') ? [['/getting-started', 'Getting started']] : []),
                 ['/build', 'Build guides'],
                 ['/use-cases', 'Use cases'],
                 ['/faq', 'FAQ'],

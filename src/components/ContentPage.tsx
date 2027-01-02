@@ -346,7 +346,7 @@ export function CtaBand() {
 
 /* -- The page ---------------------------------------------------------------- */
 
-const ORDER = ['/tetrobot', '/how-it-works', '/build', '/use-cases', '/faq', '/about', '/blog', '/contact']
+const ORDER = ['/tetrobot', '/how-it-works', '/getting-started', '/build', '/use-cases', '/faq', '/about', '/blog', '/contact']
 
 function pagerFor(d: Doc) {
   // Guides and posts page within their parent's children; top pages in ORDER.

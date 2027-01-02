@@ -11,6 +11,7 @@
    ========================================================================= */
 
 import { deliveryLine, imageAlt, imageNote, store } from './catalog.ts'
+import { ROVER_PATH } from './drafts.ts'
 import { countText, kits, parts, rupees, saving } from './prices.ts'
 import type { Kit, KitId } from './prices.ts'
 
@@ -41,7 +42,7 @@ const build = (kit: KitId, title: string, body: string, src: string, to?: string
 })
 
 const drivingBuilds = (kit: KitId): Build[] => [
-  build(kit, 'Rover', 'Four wheels and a gripper. It drives up and picks things up.', `${V1}rover-gripper.jpg`, '/build/two-wheel-rover'),
+  build(kit, 'Rover', 'Four wheels and a gripper. It drives up and picks things up.', `${V1}rover-gripper.jpg`, ROVER_PATH),
   build(kit, 'Arm', 'Modules in a chain, with the Gripper Tip on the end.', `${LOCK}arm-gripper.jpg`, '/build/pick-and-place-arm'),
   build(kit, 'Desk lamp', 'A tall build with the Camera & Light Tip on top. Aim the light from the app.', `${LOCK}tower-head.jpg`, '/build/desk-lamp'),
   build(kit, 'Camera robot', 'A rover with the Camera & Light Tip, so you see what it sees.', `${V1}rover-camera-side.jpg`),

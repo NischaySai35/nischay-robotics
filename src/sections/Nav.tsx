@@ -3,6 +3,7 @@ import { SearchIcon, SiteSearch } from '@/components/SiteSearch'
 import { Wordmark } from '@/components/ui/Logo'
 import { Link } from '@/components/ui/Link'
 import { ChannelIconView, DiscordIcon } from '@/components/ui/SocialIcons'
+import { findDoc } from '@/content/docs'
 import { hasPriceRange, inr, listed, productPath } from '@/content/catalog'
 import { announcement, channels, contact, links } from '@/content/site'
 import { wires } from '@/content/wires'
@@ -345,6 +346,8 @@ const MOBILE_GROUPS = [
     items: [
       { path: '/tetrobot', label: 'TETROBOT' },
       { path: '/how-it-works', label: 'How it works' },
+      // A draft page until the guides are switched on (content/drafts.ts).
+      ...(findDoc('/getting-started') ? [{ path: '/getting-started', label: 'Getting started' }] : []),
       { path: '/build', label: 'Build guides' },
       { path: '/use-cases', label: 'Use cases' },
       { path: '/faq', label: 'FAQ' },
