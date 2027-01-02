@@ -101,6 +101,8 @@ export type Block =
   | { steps: readonly { title: string; body: string }[] }
   /** Commands to copy, shown in a fixed-width box. */
   | { code: string }
+  /** Something that is not there yet: the shared grey Upcoming button with this name on it. */
+  | { upcoming: string }
   | { cards: readonly { title: string; body: string; to?: string; src?: string; alt?: string }[] }
   | { image: { src: string; alt: string; caption?: string } }
   | { video: { id: string; title: string; caption: string } }
@@ -519,7 +521,7 @@ export const docs: readonly Doc[] = [
           {
             cards: [
               guidesOn
-                ? { title: 'Build a rover', body: 'Four mecanum wheels on the Master Box, then the same rover with a gripper arm. Needs wheels: Large or Mega kit.', to: ROVER_PATH, ...IMG.roverCross }
+                ? { title: 'Build a four-wheel rover', body: 'Four mecanum wheels on the Master Box, then the same rover with a gripper arm. Needs wheels: Large or Mega kit.', to: ROVER_PATH, ...IMG.roverCross }
                 : { title: 'Build a 2-wheel rover', body: 'A rover on mecanum wheel tips, and the same rover with a gripper arm. Needs wheels: Large or Mega kit.', to: ROVER_PATH, ...IMG.roverGripper },
               { title: 'Make a desk lamp', body: 'An adjustable desk lamp with the Camera & Light Tip, aimed from the app. Works with every kit.', to: '/build/desk-lamp', ...IMG.towerHead },
               { title: 'Pick-and-place arm', body: 'A robot arm with the Gripper Tip that picks something up and puts it down. Works with every kit.', to: '/build/pick-and-place-arm', ...IMG.arm },
@@ -536,7 +538,7 @@ export const docs: readonly Doc[] = [
               {
                 cards: [
                   { title: 'Getting started', body: 'Charge, connect, first move, and fixes for common problems.', to: '/getting-started' },
-                  { title: 'TETROBOT with ROS 2', body: 'The ROS 2 package: install it and try it without a robot.', to: '/ros2' },
+                  { title: 'TETROBOT with ROS 2', body: 'What the ROS 2 package does and how it is used. The download is upcoming.', to: '/ros2' },
                   { title: 'SO-101 setup guide', body: 'LeRobot install, calibration and the first run of an SO-101 arm.', to: '/so101-setup' },
                 ],
               },
@@ -586,11 +588,11 @@ export const docs: readonly Doc[] = [
     real: {
       path: ROVER_PATH,
       label: 'Rover',
-      title: 'Build a Mecanum Rover with TETROBOT, Step by Step',
-      description: 'Step by step: four Mecanum Wheel Tips on the TETROBOT Master Box make a rover that drives forward, sideways and turns. Then add an arm with a gripper.',
-      h1: 'Build a rover',
+      title: 'Build a Four-Wheel Rover with TETROBOT (was the Two-Wheel Rover Guide)',
+      description: 'The four-wheel rover guide, earlier called the two-wheel rover. Step by step: four Mecanum Wheel Tips on the TETROBOT Master Box make a rover that drives forward, sideways and turns. Then add an arm with a gripper.',
+      h1: 'Build a four-wheel rover',
       lead: 'Four Mecanum Wheel Tips on the Master Box: the smallest TETROBOT that drives. Then the same rover with an arm and a gripper.',
-      about: 'The cross rover is the quickest TETROBOT build: the Master Box and four Mecanum Wheel Tips, no modules. It drives forward, sideways and turns on the spot. Further down, the same wheels carry an arm with a gripper.',
+      about: 'This guide was called the 2-wheel rover before. The rover stands on four wheels, so that is its name now. The cross rover is the quickest TETROBOT build: the Master Box and four Mecanum Wheel Tips, no modules. It drives forward, sideways and turns on the spot. Further down, the same wheels carry an arm with a gripper.',
       main: buildGuides.rover,
       more: {
         id: 'with-arm',
@@ -643,11 +645,11 @@ export const docs: readonly Doc[] = [
     kicker: 'For developers',
     kind: 'page',
     draft: !guidesOn,
-    title: 'TETROBOT and ROS 2 — Package, Install, First Command',
+    title: 'TETROBOT and ROS 2 — What the Package Does (Download Upcoming)',
     description:
-      'The tetrobot_ros2 package: ros2_control, a robot model built from the shape you joined, cmd_vel, Gazebo and a pretend robot. Install steps and honest status.',
+      'The tetrobot_ros2 package: ros2_control, a robot model built from the shape you joined, cmd_vel, Gazebo and a pretend robot. The download is upcoming; the details and the honest status are here.',
     h1: 'TETROBOT with ROS 2',
-    lead: 'A ROS 2 package for a robot whose shape is not fixed: the model, the joints and the drive follow the parts you joined. Try it today without any hardware.',
+    lead: 'A ROS 2 package for a robot whose shape is not fixed: the model, the joints and the drive follow the parts you joined. The download is upcoming. This page shows what it does and how it is used.',
     image: IMG.rover.src,
     imageAlt: IMG.rover.alt,
     sections: ros2Sections,
@@ -1006,6 +1008,7 @@ export function docToText(d: Doc, siteUrl: string): string {
     for (const b of s.blocks) {
       if ('p' in b) lines.push(plain(b.p, siteUrl))
       else if ('code' in b) lines.push(b.code)
+      else if ('upcoming' in b) lines.push(`${b.upcoming}: upcoming`)
       else if ('ul' in b) lines.push(b.ul.map((x) => `- ${plain(x, siteUrl)}`).join('\n'))
       else if ('steps' in b) lines.push(b.steps.map((x, i) => `${i + 1}. ${x.title}: ${plain(x.body, siteUrl)}`).join('\n'))
       else if ('cards' in b) lines.push(b.cards.map((x) => `- ${x.title}: ${plain(x.body, siteUrl)}`).join('\n'))

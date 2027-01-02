@@ -313,7 +313,7 @@ const kit = mod('kit')
 const SO101_DATASHEET: Datasheet = { label: 'SO-101 datasheet (PDF)', url: '/datasheets/so101-nischay-robotics.pdf' }
 
 const SO101_CREDIT =
-  'SO-101 is an open-source design by TheRobotStudio and Hugging Face (Apache-2.0); product photos are from that project. Built, calibrated and sold by Nischay Robotics.'
+  'SO-101 is an open-source design by TheRobotStudio and Hugging Face (Apache-2.0); product photos are from that project. Built, tested and sold by Nischay Robotics.'
 
 /* Each SO-101 arm comes in a 7.4V and a 12V version; the 7.4V one is cheaper
    and is the default. Prices: prices.ts.                                     */
@@ -480,7 +480,7 @@ const kitSpecs = (k: Kit): (readonly [string, string])[] => [
 ]
 
 const SO101_ASSEMBLED_PROMISES = [
-  'Assembled, calibrated and tested in LeRobot — we send you the test video before dispatch',
+  'Assembled, motor numbers set and tested in LeRobot — we send you the test video before dispatch',
   'Setup call and WhatsApp support from our Bengaluru team',
   `${store.armWarrantyMonths}-month warranty on servos and electronics`,
   `On backorder: delivered within ${store.shipping.backorder.days} days, printed in any colour you choose`,
@@ -498,7 +498,7 @@ const SO101_SPECS = [
   ['Connection', 'USB to your computer through a bus servo driver board'],
   ['Table clamps', 'Not included'],
   ['Software', 'Hugging Face LeRobot (Python, open source)'],
-  ['Condition', 'Assembled, calibrated and tested before dispatch'],
+  ['Condition', 'Assembled, motor numbers set and tested before dispatch'],
   ['Colour', 'Any colour — tell us when you order'],
   ['Design', 'Open-source SO-101 by TheRobotStudio & Hugging Face (Apache-2.0)'],
 ] as const
@@ -847,10 +847,10 @@ export const catalog: readonly CatalogItem[] = [
     datasheet: SO101_DATASHEET,
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp', '/products/so101/SO101_Leader.webp'],
-    short: 'The open-source LeRobot arm pair, assembled and calibrated: move the leader by hand, the follower copies it.',
+    short: 'The open-source LeRobot arm pair, assembled, with motor numbers set and tested: move the leader by hand, the follower copies it.',
     description: [
       'SO-101 is the robot arm the LeRobot community learns on. The leader arm has a handle and is moved by hand; the follower arm copies every motion in real time. Use the pair to teleoperate, record demonstrations, and train an imitation-learning policy that then runs the follower by itself.',
-      'Both arms arrive assembled, calibrated and tested together in Bengaluru, so you skip the build and the servo setup and go straight to the LeRobot tutorials.',
+      'Both arms arrive assembled, with motor numbers set, and tested together in Bengaluru, so you skip the build and the servo setup and go straight to the LeRobot tutorials.',
       SO101_CREDIT,
     ],
     highlights: [
@@ -860,8 +860,8 @@ export const catalog: readonly CatalogItem[] = [
     ],
     specs: [['Arms', 'Leader (hand-guided) + follower'], ...SO101_SPECS],
     inBox: [
-      'SO-101 leader arm, assembled and calibrated',
-      'SO-101 follower arm, assembled and calibrated',
+      'SO-101 leader arm, assembled, motor numbers set and tested',
+      'SO-101 follower arm, assembled, motor numbers set and tested',
       'Bus servo driver board for each arm',
       'Power supply and USB cable for each arm',
       'Setup guide for LeRobot',
@@ -883,10 +883,10 @@ export const catalog: readonly CatalogItem[] = [
     datasheet: SO101_DATASHEET,
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp'],
-    short: 'The SO-101 working arm on its own, assembled and calibrated — for code, AI policies, or a leader you already own.',
+    short: 'The SO-101 working arm on its own, assembled, with motor numbers set and tested — for code, AI policies, or a leader you already own.',
     description: [
       'The follower is the SO-101 arm that does the work: six servos, a gripper, and a USB connection to your computer. Drive it from Python, from a trained LeRobot policy, or from a leader arm you already have.',
-      'It arrives assembled, calibrated and tested in Bengaluru.',
+      'It arrives assembled, with motor numbers set, and tested in Bengaluru.',
       SO101_CREDIT,
     ],
     highlights: [
@@ -896,7 +896,7 @@ export const catalog: readonly CatalogItem[] = [
     ],
     specs: [['Arms', 'Follower only'], ...SO101_SPECS],
     inBox: [
-      'SO-101 follower arm, assembled and calibrated',
+      'SO-101 follower arm, assembled, motor numbers set and tested',
       'Bus servo driver board',
       'Power supply and USB cable',
       'Setup guide for LeRobot',

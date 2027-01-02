@@ -7,6 +7,7 @@ import { RenderTag } from '@/components/shop/CardPhotos'
 import { CompareTable, KitCards } from '@/components/shop/KitParts'
 import { Link } from '@/components/ui/Link'
 import { ArrowIcon, Button, Reveal } from '@/components/ui/primitives'
+import { Upcoming } from '@/components/ui/Upcoming'
 import { YouTubeThumb } from '@/components/YouTubeThumb'
 import { PlayBadge } from '@/components/VideoPlayer'
 import { cta, posts, publishedDocs } from '@/content/docs'
@@ -93,6 +94,12 @@ function BlockView({ block }: { block: Block }) {
       <p className={prose}>
         <Rich text={block.p} />
       </p>
+    )
+  if ('upcoming' in block)
+    return (
+      <div>
+        <Upcoming className="rounded-full px-5 py-2.5 text-sm font-semibold">{block.upcoming}</Upcoming>
+      </div>
     )
   if ('code' in block)
     return (

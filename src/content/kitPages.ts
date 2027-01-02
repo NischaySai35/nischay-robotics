@@ -60,9 +60,9 @@ export const kitBuilds: Readonly<Record<KitId, readonly Build[]>> = {
 /* -- How it works ---------------------------------------------------------- */
 
 export const howItWorks: readonly { title: string; body: string }[] = [
-  { title: 'Push', body: 'With the Master Box switched off, push a part straight on. Any part fits any other part.' },
+  { title: 'Push', body: 'With the Master Box switched off, line up the marks on the two faces and push the part straight on. Any part fits any other part.' },
   { title: 'Click', body: 'It clicks into place. No tools and no screws.' },
-  { title: 'Locked', body: 'The part is held, and power and data pass through. No wires to plug.' },
+  { title: 'Locked', body: 'The part is held, and power and data pass through. No wires to plug. To take it off, press all four buttons on the connector and pull.' },
   { title: 'The app detects the shape', body: 'Switch on, join the robot’s Wi-Fi and press Auto-detect robot. The app shows what you built.' },
 ]
 

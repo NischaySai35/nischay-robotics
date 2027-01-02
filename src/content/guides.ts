@@ -285,7 +285,7 @@ export const gettingStartedSections: readonly DocSection[] = [
           { title: 'Put it down safely', body: 'On the floor or a wide table, away from the edge. Fingers, hair and loose clothes stay away from the joints, the gripper and the wheels.' },
         ],
       },
-      { image: { src: '/products/tetrobot-renders/2027/cylinder-module-front.jpg', alt: 'A TETROBOT Cylinder Module with its connector face on top and the ribbed release buttons on the connector ring', caption: 'The connector face is on top. The ribbed buttons on the ring release the part.' } },
+      { image: { src: '/products/tetrobot-renders/2027/cylinder-module-front.jpg', alt: 'A TETROBOT Cylinder Module standing upright with a connector face on top', caption: 'A Cylinder Module. The connector face is on top; the 4 buttons on the connector release the part.' } },
       { p: '**Never turn a twist joint by hand more than half a turn from straight**, even when the robot is off. The wires inside can break. If it feels stiff, do not force it.' },
     ],
   },
@@ -296,7 +296,7 @@ export const gettingStartedSections: readonly DocSection[] = [
       {
         steps: [
           { title: 'Switch the robot on', body: 'The green light starts blinking.' },
-          { title: 'Join the robot’s Wi-Fi', body: 'On your phone or computer, open the Wi-Fi settings and join the network **Tetrobot-XXXX** (the last four letters are different on every robot). The password is on the label under the Master Box.' },
+          { title: 'Join the robot’s Wi-Fi', body: 'On your phone or computer, open the Wi-Fi settings and join the network **Tetrobot-XXXX** (the last four letters are different on every robot). The Wi-Fi name and the password are on the sheet in the box.' },
           { title: '“No internet” is normal', body: 'The robot makes its own small network, and it has no internet. Android: tap **Stay connected** or **Keep Wi-Fi connection**. Windows: just stay connected.' },
           { title: 'Find the robot', body: 'Go back to the app and press **Auto-detect robot**.' },
         ],
@@ -352,7 +352,7 @@ export const gettingStartedSections: readonly DocSection[] = [
         qa: [
           { q: 'The app does not find the robot', a: 'Check three things. Is the robot on and its green light blinking? Is your phone or computer on the Wi-Fi **Tetrobot-XXXX**, and not on your home Wi-Fi? Did you stay connected when the device said “No internet”? Then press **Auto-detect robot** again.' },
           { q: 'My phone keeps leaving the robot’s Wi-Fi', a: 'Phones do that when a network has no internet. Join **Tetrobot-XXXX** again and choose **Stay connected** or **Keep Wi-Fi connection** when Android asks.' },
-          { q: 'A part does not show up in the app', a: 'Switch off and take the part off. Look at the contacts: clean, straight, nothing melted? If something is melted or dark, stop and write to us. Otherwise push the part on again, straight and fully, switch on and wait 15 seconds. Still nothing: switch off and try it on another face. Still nothing: send us a report (see below).' },
+          { q: 'A part does not show up in the app', a: 'Switch off and take the part off. Look at the contacts: clean, straight, nothing melted? If something is melted or dark, stop and write to us. Otherwise line up the marks and push the part on again until it locks, switch on and wait 15 seconds. Still nothing: switch off and try it on another face. Still nothing: send us a report (see below).' },
           { q: 'Nothing moves and the app says E-STOP is active', a: 'Release the emergency stop on the Master Box. Hold the arm or clear the space, then press **Motors on** in the app and confirm. The motors become stiff again.' },
           { q: 'The joints are loose after switching on', a: 'That is on purpose, so nothing jumps when you switch on. Move one slider a little: all joints start to hold.' },
           { q: 'A slider stops before the end', a: 'The app stops a joint before one part of the robot would hit another, or before the robot would tip over. It says which part in the module’s panel. Move another joint first, or choose a different pose.' },
@@ -397,7 +397,8 @@ export const gettingStartedSections: readonly DocSection[] = [
 const LEROBOT = 'https://huggingface.co/docs/lerobot'
 
 /** How people get the ROS 2 package. One place, so it is one line to change when Nischay decides. */
-const ROS_GET = `The package is not a public download yet. Write to ${contact.email} and tell us what you want to do with it, and we send it to you.`
+const ROS_GET = 'The TETROBOT ROS 2 package is upcoming: it is not a download yet. Everything below shows what it does and how it is used, so you can plan with it. ROS 2 itself is free: get it from the [official ROS 2 site](https://docs.ros.org).'
+const ROS_DOWNLOAD = 'Download tetrobot_ros2'
 
 export const ros2Sections: readonly DocSection[] = [
   {
@@ -456,7 +457,8 @@ export const ros2Sections: readonly DocSection[] = [
     label: 'Get the package',
     blocks: [
       { p: ROS_GET },
-      { p: 'You get one archive with three folders: `ros2/`, `models/` and `registry/`. Keep them side by side. The files are open design files for learning and your own projects. Business use or selling needs our written permission.' },
+      { upcoming: ROS_DOWNLOAD },
+      { p: 'It comes as one archive with three folders: `ros2/`, `models/` and `registry/`. Keep them side by side. The files are open design files for learning and your own projects. Business use or selling needs our written permission.' },
     ],
   },
   {
@@ -563,7 +565,7 @@ export const so101Sections: readonly DocSection[] = [
       { p: `This is the short way from the box to the follower arm copying the leader arm, with [Hugging Face LeRobot](${LEROBOT}/so101). The commands are LeRobot’s own. LeRobot changes often, so when a command here and the [official SO-101 page](${LEROBOT}/so101) differ, the official page is right.` },
       {
         ul: [
-          '**Assembled arms from us:** the arms are built and every motor has its number. Go to step 1, skip step 3.',
+          '**Assembled arms from us:** the arms are built, the motor numbers are set and the arms are tested. Go to step 1, skip step 3. Step 4 is still yours: LeRobot keeps the calibration on your own computer.',
           '**DIY kit:** build the arms with the [official assembly steps](' + LEROBOT + '/so101) first. They have a short video for each joint. Do step 3 **before** you put the motors into the arm.',
           '**You need:** a computer with Python 3.12 or newer, and a free USB port for each arm.',
         ],
