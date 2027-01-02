@@ -68,7 +68,7 @@ export const store = {
     /** Days after delivery to tell us that an item arrived damaged, faulty or wrong. */
     reportDays: 7,
     /** Orders placed before this day keep the 7-day return terms the site showed then. */
-    noReturnsFrom: '3 January 2027',
+    noReturnsFrom: '2 January 2027',
   },
 } as const
 
