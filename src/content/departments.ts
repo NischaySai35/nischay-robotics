@@ -13,6 +13,7 @@
    ========================================================================= */
 
 import type { CategoryId } from './catalog.ts'
+import { print, printOpen } from './print.ts'
 import { wires } from './wires.ts'
 
 export type Department = {
@@ -52,6 +53,7 @@ export const departments: readonly Department[] = [
     categories: ['components'],
   },
   { id: 'wires', label: 'Wires & plugs', hint: 'Custom, any length', picture: { icon: 'wires' }, to: wires.path },
+  ...(printOpen ? [{ id: 'printing', label: '3D printing', hint: 'Upload, see the price', picture: { src: '/products/printing/print.svg' }, to: print.path }] : []),
   { id: 'led', label: 'LED lights', picture: { icon: 'light' }, soon: true },
 ]
 

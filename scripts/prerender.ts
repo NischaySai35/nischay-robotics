@@ -37,6 +37,7 @@ import type { CatalogItem } from '../src/content/catalog.ts'
 import { docToText, facts, faq, plain, posts, publishedDocs, social } from '../src/content/docs.ts'
 import { policies } from '../src/content/policies.ts'
 import { contact, pages, seo } from '../src/content/site.ts'
+import { print } from '../src/content/print.ts'
 import { wires } from '../src/content/wires.ts'
 import {
   breadcrumbJsonLd,
@@ -163,6 +164,15 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
     priority: 0.8,
     jsonLd: { 'ld-breadcrumb': breadcrumbJsonLd(seo.url, [{ name: 'Home', path: '/' }, { name: wires.name, path: wires.path }]) },
   })
+
+  if (print.live)
+    list.push({
+      path: print.path,
+      title: print.title,
+      description: print.description,
+      priority: 0.8,
+      jsonLd: { 'ld-breadcrumb': breadcrumbJsonLd(seo.url, [{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: print.name, path: print.path }]) },
+    })
 
   for (const p of listed) {
     const cost = priceText(p)

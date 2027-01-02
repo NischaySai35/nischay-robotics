@@ -28,8 +28,10 @@ import { Footer } from '@/sections/Footer'
 import { ShopPage } from '@/pages/Shop'
 import { ProductPage } from '@/pages/Product'
 import { PolicyPage } from '@/pages/Policy'
+import { PrintPage } from '@/pages/Print'
 import { WiresPage } from '@/pages/Wires'
 import { findProduct } from '@/content/catalog'
+import { print, printOpen } from '@/content/print'
 import { findPolicy } from '@/content/policies'
 import { findDoc } from '@/content/docs'
 import { ContentPage, CtaBand } from '@/components/ContentPage'
@@ -88,6 +90,7 @@ const ROUTES: Record<string, () => ReactNode> = {
   '/': () => <Home />,
   '/shop': () => <ShopPage />,
   '/tetro-wires': () => <WiresPage />,
+  ...(printOpen && { [print.path]: () => <PrintPage /> }),
   '/modules': () => <ModulesPage />,
   '/shapes': () => <ShapesPage />,
   '/software': () => <TetrobotPage />,

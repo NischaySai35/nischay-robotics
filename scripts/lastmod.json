@@ -3,6 +3,10 @@
     "hash": "65ca151cc321da8c",
     "date": "2027-01-02"
   },
+  "/3d-printing": {
+    "hash": "7e4ab1a65360d9fe",
+    "date": "2027-01-02"
+  },
   "/about": {
     "hash": "0d8d40dafbb7f317",
     "date": "2026-12-03"
@@ -100,7 +104,7 @@
     "date": "2027-01-01"
   },
   "/shop": {
-    "hash": "7d1b085739acece7",
+    "hash": "22ff6981d78a24e9",
     "date": "2027-01-02"
   },
   "/shop/custom-tool-tips": {
