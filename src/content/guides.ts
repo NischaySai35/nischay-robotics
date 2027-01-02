@@ -546,7 +546,7 @@ source install/setup.bash`,
           { q: 'Protocol mismatch', a: 'The robot program and the package are of different ages. Update the older one.' },
         ],
       },
-      { p: `Stuck, or found a fault? Write to ${contact.email}. Reports from people who use ROS every day help us most.` },
+      { p: `Stuck, or found a fault? Write to ${contact.email}. If you use ROS every day, your report helps a lot.` },
     ],
   },
 ]
@@ -692,7 +692,7 @@ export const st3215PostSections: readonly DocSection[] = [
   {
     id: 'buy',
     label: 'Where to get them',
-    blocks: [{ p: 'We stock the [ST3215](/shop/feetech-st3215-servo-12v-30kg) in Bengaluru and ship all over India. Every servo is checked before it ships.' }],
+    blocks: [{ p: 'The [ST3215](/shop/feetech-st3215-servo-12v-30kg) is in our shop in 7.4 V and 12 V versions. We ship from Bengaluru all over India, and every servo is checked before it ships.' }],
   },
 ]
 
