@@ -6,7 +6,7 @@ import { Button, ArrowIcon } from '@/components/ui/primitives'
 import { WireIcon } from '@/components/ui/WireIcon'
 import { findProduct, inr, productPath } from '@/content/catalog'
 import { kitContents, kits } from '@/content/prices'
-import { whatsappOrder } from '@/lib/order'
+import { OrderNow } from '@/components/account/OrderNow'
 import { company, hero, kitVideo, links } from '@/content/site'
 import { wires } from '@/content/wires'
 import { navigate } from '@/lib/router'
@@ -140,9 +140,10 @@ export function Hero() {
           className="mt-10 flex flex-wrap items-center gap-3"
         >
           {largeKit && (
-            <Button href={whatsappOrder(largeKit)} external>
-              Order on WhatsApp <ArrowIcon />
-            </Button>
+            <OrderNow item={largeKit}>
+              {' '}
+              <ArrowIcon />
+            </OrderNow>
           )}
           <Button variant="glass" onClick={() => navigate('/contact')}>
             Book a demo

@@ -4,12 +4,14 @@ import { Fragment, useMemo, useState } from 'react'
 import { DepartmentButtons, SectionTiles } from '@/components/shop/DepartmentButtons'
 import { CompareTable, KitCards } from '@/components/shop/KitParts'
 import { ProductCard } from '@/components/shop/ShopParts'
+import { PrintCard } from '@/components/print/PrintCard'
 import { WiresCard } from '@/components/wires/WiresCard'
 import { useReviewSummaries } from '@/lib/reviews'
 import { Link } from '@/components/ui/Link'
 import { Reveal } from '@/components/ui/primitives'
 import { SHOP_DESCRIPTION, categories, freeShippingLine, listed, shopDeliveryLine, store } from '@/content/catalog'
 import type { CatalogItem, CategoryId } from '@/content/catalog'
+import { printOpen } from '@/content/print'
 import { findDepartment, tileNames } from '@/content/departments'
 import { links } from '@/content/site'
 import { usePageMeta } from '@/lib/head'
@@ -25,14 +27,14 @@ const SORTS: Record<Sort, string> = {
   rating: 'Top rated',
 }
 
-/** The promises every product page repeats — the strip under robu.in's header. Pre-orders promise no delivery or returns. */
+/** The promises every product page repeats — the strip under robu.in's header. Pre-orders promise no delivery or repair terms. */
 export function TrustStrip({ preorder = false, delivery = shopDeliveryLine }: { preorder?: boolean; delivery?: string }) {
   const items = [
     ...(preorder
       ? [{ title: 'Not shipping yet', body: 'Join the waitlist and pay only when your unit is ready' }]
       : [
           { title: freeShippingLine, body: delivery },
-          { title: `${store.returns.days}-day returns`, body: 'Faulty items replaced or refunded free' },
+          { title: 'Arrives damaged, faulty or wrong?', body: 'Repaired, replaced or refunded free. No other returns' },
         ]),
     { title: 'Built & tested in Bengaluru', body: 'Every unit checked before it ships' },
     { title: 'Talk to the maker', body: 'WhatsApp, email or Discord — a person answers' },
@@ -252,6 +254,7 @@ export function ShopPage() {
             )}
 
             <WiresCard />
+            {printOpen && <PrintCard />}
 
             <div className="mt-12">
               <TrustStrip />

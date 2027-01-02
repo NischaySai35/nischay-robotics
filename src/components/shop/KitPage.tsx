@@ -16,7 +16,8 @@ import { kits } from '@/content/prices'
 import type { Kit } from '@/content/prices'
 import { kitVideo } from '@/content/site'
 import { thumb } from '@/content/thumbs'
-import { emailOrder, whatsappOrder } from '@/lib/order'
+import { useOrderButton } from '@/lib/account/orderContext'
+import { emailOrder, whatsappAsk } from '@/lib/order'
 
 function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -31,14 +32,21 @@ function Part({ id, title, children }: { id: string; title: string; children: Re
 }
 
 function BuyButtons({ item, ref }: { item: CatalogItem; ref: Ref<HTMLDivElement> }) {
+  const order = useOrderButton(item)
   return (
     <div ref={ref} className="flex flex-col gap-3 sm:flex-row">
-      <Button href={whatsappOrder(item)} external className="w-full !py-3.5 !text-[15px] sm:w-auto sm:!px-8">
-        Order on WhatsApp
+      <Button {...order.props} className="w-full !py-3.5 !text-[15px] sm:w-auto sm:!px-8">
+        {order.label}
       </Button>
-      <Button variant="glass" href={emailOrder(item)} className="w-full sm:w-auto">
-        Order by email
-      </Button>
+      {order.saved ? (
+        <Button variant="glass" href={whatsappAsk(item)} external className="w-full sm:w-auto">
+          Ask on WhatsApp
+        </Button>
+      ) : (
+        <Button variant="glass" href={emailOrder(item)} className="w-full sm:w-auto">
+          Order by email
+        </Button>
+      )}
     </div>
   )
 }
@@ -87,7 +95,7 @@ function Terms({ item }: { item: CatalogItem }) {
   const rows = [
     { title: 'Delivery', body: `${deliveryLineFor(item).replace(/\.$/, '')}. Shipping is free.`, to: '/policies/shipping', link: 'Shipping policy' },
     { title: 'Warranty', body: `${store.kitWarrantyMonths} months on motors and electronics, from the day of delivery.`, to: '/policies/warranty', link: 'What is covered' },
-    { title: 'Returns', body: `${store.returns.days} days on unused items.`, to: '/policies/returns', link: 'Returns policy' },
+    { title: 'Returns', body: 'No returns. An item that arrives damaged, faulty or wrong is repaired, replaced or refunded free.', to: '/policies/returns', link: 'Returns & refunds' },
     { title: 'Safety', body: `For age ${store.kitMinAge} and above. Lab equipment.`, to: '/policies/safety', link: 'Safety page' },
   ]
   return (

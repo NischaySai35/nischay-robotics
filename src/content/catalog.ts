@@ -22,7 +22,7 @@
    ========================================================================= */
 
 import { products as moduleProducts } from './site.ts'
-import { canDrive, countText, kitContents, kitContentsText, kits, moduleCount, parts, rupees, servoPrice, so101Prices } from './prices.ts'
+import { canDrive, countText, kitContents, kitContentsText, kits, moduleCount, parts, rupees, servoPrices, so101Prices } from './prices.ts'
 import type { Kit, KitId, PartId } from './prices.ts'
 import { renderSrc } from './renders.ts'
 
@@ -58,11 +58,17 @@ export const store = {
   kitWarrantyMonths: 6,
   /** TETROBOT is lab equipment for this age and above, not a toy. */
   kitMinAge: 14,
+  /**
+   * No returns for a change of mind, on any product (Nischay, 2027-01-02).
+   * An item that arrives damaged, faulty or wrong is repaired or replaced, or
+   * refunded if that isn't possible: the Consumer Protection (E-Commerce)
+   * Rules, 2020 do not let a seller refuse those, or an order delivered late.
+   */
   returns: {
-    /** Days after delivery to ask for a return. */
-    days: 7,
-    /** Who pays return shipping when the item isn't faulty. */
-    customerPaysReturnShipping: true,
+    /** Days after delivery to tell us that an item arrived damaged, faulty or wrong. */
+    reportDays: 7,
+    /** Orders placed before this day keep the 7-day return terms the site showed then. */
+    noReturnsFrom: '2 January 2027',
   },
 } as const
 
@@ -206,6 +212,15 @@ export const imageAlt: Readonly<Record<string, string>> = {
   '/products/st3215/st3215-back.jpg': 'ST3215 servo from behind, with the free-turning shaft and the two cable sockets',
   '/products/st3215/st3215-horn.jpg': 'ST3215 servo with a round metal horn fitted',
   '/products/st3215/st3215-inside.jpg': 'Inside the ST3215 servo: motor, control board and cable sockets',
+  '/products/st3215/hs-front.jpg': 'ST3215-HS fast 12V serial bus servo',
+  '/products/st3215/hs-horn.jpg': 'ST3215-HS servo with a round metal horn fitted',
+  '/products/st3215/hs-back.jpg': 'ST3215-HS servo from behind, with the free-turning shaft',
+  '/products/st3215/hs-connectors.jpg': 'Back of the ST3215-HS servo, with its two cable sockets',
+  '/products/st3215/7v4-front.jpg': 'Feetech STS3215 7.4V serial bus servo',
+  '/products/st3215/7v4-box.jpg': 'STS3215 7.4V servo with its two metal horns, screws and bus cable',
+  '/products/st3215/7v4-back.jpg': 'Back of the STS3215 servo, with its two cable sockets',
+  '/products/st3215/7v4-side.jpg': 'STS3215 servo from the side, showing the shafts on both sides',
+  '/products/st3215/7v4-label.jpg': 'STS3215 servo from the front, with the output gear and label',
   [r('2027/kit-large-box.jpg')]: `Tetrobot Kit V1.0 Large in its open box, with the manual beside it: ${kitContentsText(kits.large)}`,
   [r('2027/kit-large-box-top.jpg')]: 'Tetrobot Kit V1.0 Large in its open box, seen from above',
   [r('2027/kit-large-parts.jpg')]: `Every part of the Tetrobot Kit V1.0 Large set out on a table: ${kitContentsText(kits.large)}, and the manual`,
@@ -314,6 +329,103 @@ const so101Voltage = (sku: string, { v7, v12 }: { v7: number; v12: number }): re
     sku: `${sku}-12V`,
     note: 'Stronger build, about 30 kg·cm per servo. Lifts heavier objects and holds a pose more firmly.',
     specs: [['Servos', 'ST3215 serial bus servos, 12V, about 30 kg·cm, 6 per arm']],
+  },
+]
+
+/* ST3215 versions. Figures are the maker's own: Feetech datasheets of each
+   model, and waveshare.com for the 12V fast one (ST3215-HS), whose gear ratio
+   Waveshare does not publish. Feetech has put out two sheets for the C044 with
+   different torque (16 and 27.4 kg·cm); the lower one, which also fits its
+   sister models, is used and linked.
+   Photos: st3215-* and hs-* from waveshare.com, 7v4-* from feetechrc.com. The
+   three 7.4V versions look the same from outside.
+   Cheapest version first.                                                   */
+const st3215Photos = (...names: readonly string[]) => names.map((n) => `/products/st3215/${n}.jpg`)
+const PHOTOS_7V4 = st3215Photos('7v4-front', '7v4-box', '7v4-back', '7v4-side', '7v4-label')
+const st3215Versions: readonly Variant[] = [
+  {
+    label: '7.4V strong',
+    price: servoPrices.v7,
+    sku: 'NR-ST3215-7V',
+    brand: 'Feetech',
+    note: '19.5 kg·cm with 1:345 gears. The standard servo of the 7.4V SO-101 follower arm.',
+    images: PHOTOS_7V4,
+    specs: [
+      ['Model', 'STS3215 (ST-3215-C001)'],
+      ['Supply voltage', '4 to 7.4V'],
+      ['Stall torque', '19.5 kg·cm at 7.4V'],
+      ['Speed, no load', '52 RPM at 7.4V (0.192 s per 60°)'],
+      ['Gear ratio', '1:345'],
+      ['Stall current', '2.5 A'],
+    ],
+    datasheet: { label: "Maker's datasheet (PDF)", url: 'https://files.seeedstudio.com/products/Feetech/108090023_STS3215-C001_Datasheet.pdf' },
+  },
+  {
+    label: '7.4V medium',
+    price: servoPrices.v7mid,
+    sku: 'NR-ST3215-7V-191',
+    brand: 'Feetech',
+    note: '16 kg·cm with 1:191 gears. Faster, and easier to turn by hand. Used in SO-101 leader arms.',
+    images: PHOTOS_7V4,
+    specs: [
+      ['Model', 'STS3215 (ST-3215-C044)'],
+      ['Supply voltage', '5 to 8.4V'],
+      ['Stall torque', '16 kg·cm at 7.4V'],
+      ['Speed, no load', '86 RPM at 7.4V (0.116 s per 60°)'],
+      ['Gear ratio', '1:191'],
+      ['Stall current', '3.8 A'],
+    ],
+    datasheet: { label: "Maker's datasheet (PDF)", url: 'https://akizukidenshi.com/goodsaffix/ST-3215-C044%20SEPC.pdf' },
+  },
+  {
+    label: '7.4V fast',
+    price: servoPrices.v7fast,
+    sku: 'NR-ST3215-7V-147',
+    brand: 'Feetech',
+    note: '14.4 kg·cm with 1:147 gears. The fastest 7.4V one and the easiest to turn by hand. Used in SO-101 leader arms.',
+    images: PHOTOS_7V4,
+    specs: [
+      ['Model', 'STS3215 (ST-3215-C046)'],
+      ['Supply voltage', '5 to 8.4V'],
+      ['Stall torque', '14.4 kg·cm at 7.4V'],
+      ['Speed, no load', '106 RPM at 7.4V (0.094 s per 60°)'],
+      ['Gear ratio', '1:147'],
+      ['Stall current', '3.3 A'],
+    ],
+    datasheet: { label: "Maker's datasheet (PDF)", url: 'https://files.seeedstudio.com/products/Feetech/101090142_Feetech_ST-3215-C046_Datasheet.pdf' },
+  },
+  {
+    label: '12V fast',
+    price: servoPrices.v12fast,
+    sku: 'NR-ST3215-12V-HS',
+    brand: 'Waveshare',
+    note: '20 kg·cm and more than twice the speed of the strong one. For walking robots and wheels.',
+    images: st3215Photos('hs-front', 'hs-horn', 'hs-back', 'hs-connectors'),
+    specs: [
+      ['Model', 'ST3215-HS'],
+      ['Supply voltage', '6 to 12.6V, made for 12V'],
+      ['Stall torque', '20 kg·cm at 12V'],
+      ['Speed, no load', '106 RPM at 12V (0.094 s per 60°)'],
+      ['Stall current', '2.4 A'],
+    ],
+    datasheet: { label: "Maker's technical page", url: 'https://www.waveshare.com/wiki/ST3215-HS_Servo_Motor' },
+  },
+  {
+    label: '12V strong',
+    price: servoPrices.v12,
+    sku: 'NR-ST3215-12V',
+    brand: 'Waveshare',
+    note: '30 kg·cm. The strongest one, for follower arms and joints that lift. 1:345 gears.',
+    images: st3215Photos('st3215-front', 'st3215-horn', 'st3215-back', 'st3215-inside'),
+    specs: [
+      ['Model', 'ST3215 (Feetech ST-3215-C018 / C047)'],
+      ['Supply voltage', '6 to 12.6V, made for 12V'],
+      ['Stall torque', '30 kg·cm at 12V'],
+      ['Speed, no load', '45 RPM at 12V (0.222 s per 60°)'],
+      ['Gear ratio', '1:345'],
+      ['Stall current', '2.7 A'],
+    ],
+    datasheet: { label: "Maker's datasheet (PDF)", url: 'https://files.seeedstudio.com/products/Feetech/108090003_FEETECH_ST-3215-C047-Datasheet.pdf' },
   },
 ]
 
@@ -788,7 +900,6 @@ export const catalog: readonly CatalogItem[] = [
     ],
     countryOfOrigin: 'India',
     anyColour: true,
-    featured: true,
   },
 
   {
@@ -928,34 +1039,39 @@ export const catalog: readonly CatalogItem[] = [
   },
   {
     slug: 'feetech-st3215-servo-12v-30kg',
-    name: 'Waveshare / Feetech ST3215 Serial Bus Servo — 12V, 30 kg·cm',
-    brand: 'Waveshare',
+    name: 'Waveshare / Feetech ST3215 Serial Bus Servo — 12V and 7.4V',
+    brand: 'Feetech',
     category: 'components',
-    sku: 'NR-ST3215-12V',
-    price: servoPrice,
+    sku: 'NR-ST3215-7V',
+    price: servoPrices.v7,
+    variants: st3215Versions,
+    variantLabel: 'Version',
     availability: 'in_stock',
     checkout: { type: 'whatsapp' },
-    images: ['/products/st3215/st3215-front.jpg', '/products/st3215/st3215-back.jpg', '/products/st3215/st3215-horn.jpg', '/products/st3215/st3215-inside.jpg'],
-    short: 'The 12V, 30 kg·cm serial bus servo used in SO-100 and SO-101 arms — with position, speed and load feedback.',
+    images: PHOTOS_7V4,
+    short: 'The smart servo used in SO-100 and SO-101 robot arms. It turns a full circle and reports its position, speed and load. In 12V and 7.4V versions.',
     description: [
-      'A smart serial bus servo: daisy-chain many on one cable, give each an ID, and read back position, speed, load, voltage and temperature. It is the servo the SO-100 and SO-101 arms are built on, and works just as well in your own robots.',
-      'Feetech makes this servo and Waveshare sells it under its own label — it is the same hardware as the Feetech STS3215. Every servo is checked before it ships.',
+      'The ST3215 is a serial bus servo. Many servos share one 3-wire cable: each has its own ID, and your controller can move each one and read back its position, speed, load, voltage and temperature. A magnetic sensor measures the angle over the full circle in 4,096 steps, without a contact that wears out.',
+      'It works in two ways: as a servo that goes to an exact angle, or as a motor that keeps turning. It has an output shaft on one side and a free-turning one on the other, so a joint can be held from both sides.',
+      'Which version to take: 12V gives the most torque and is the one for arms that lift. 7.4V runs from a 2-cell battery. In the same size, a lower gear ratio turns faster and is easier to move by hand, but holds less. That is why many SO-101 leader arms mix the three 7.4V versions.',
+      'Feetech makes this servo and Waveshare sells it under its own label. Every servo is checked before it ships.',
     ],
     highlights: [
-      '12V, about 30 kg·cm of torque',
-      '360° magnetic encoder with position feedback',
-      'Daisy-chain servos on one bus, each with its own ID',
-      'Drop-in for SO-100 / SO-101 arms and LeRobot',
+      'Position, speed, load, voltage and temperature feedback',
+      'Full-circle magnetic sensor, 4,096 steps (0.088° each)',
+      'Up to 253 servos on one bus, each with its own ID',
+      'Servo mode or continuous motor mode',
+      'Used in SO-100 / SO-101 arms and supported by LeRobot',
     ],
     specs: [
-      ['Voltage', '12V'],
-      ['Torque', 'About 30 kg·cm'],
-      ['Interface', 'Serial bus (TTL), daisy-chainable'],
+      ['Angle sensor', '12-bit magnetic, 360°, 4,096 steps'],
+      ['Interface', 'Half-duplex TTL serial bus, 38,400 bps to 1 Mbps'],
       ['Feedback', 'Position, speed, load, voltage, temperature'],
-      ['Encoder', '360° magnetic'],
+      ['Size', '45.2 × 24.7 × 35 mm'],
       ['Gears', 'Metal'],
+      ['Output shaft', '25 teeth, 5.9 mm'],
     ],
-    inBox: ['1 × ST3215 servo', 'Horn, screws and bus cable'],
+    inBox: ['1 × ST3215 servo in the version you choose', 'Horn, screws and bus cable'],
     countryOfOrigin: 'China',
   },
 

@@ -7,6 +7,7 @@ import { findDoc } from '@/content/docs'
 import { hasPriceRange, inr, listed, productPath } from '@/content/catalog'
 import { announcement, channels, contact, links } from '@/content/site'
 import { wires } from '@/content/wires'
+import { accountPath, accountsOpen } from '@/lib/account/types'
 import { useLocation } from '@/lib/router'
 import { scrollToTop } from '@/lib/scroll'
 import { useWaitlist } from '@/lib/waitlistContext'
@@ -211,6 +212,16 @@ function ProductsMenu({ onPick }: { onPick: () => void }) {
                 </Link>
               </li>
             ))}
+            {/* Custom wires are not a product with a price, so they get their own row. */}
+            <li>
+              <Link to={wires.path} onClick={onPick} className="hover:bg-chalk/[0.05] flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-semibold">{wires.line}</span>
+                  <span className="text-chalk/50 mt-0.5 block truncate text-[12px]">{wires.promise}</span>
+                </span>
+                <span className="text-chalk/40 shrink-0 text-[13px] font-medium">On request</span>
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -237,9 +248,6 @@ function ProductsMenu({ onPick }: { onPick: () => void }) {
         <span className="flex flex-wrap gap-x-4 gap-y-1">
           <Link to="/shop" onClick={onPick} className="text-accent font-semibold hover:underline">
             Browse all products →
-          </Link>
-          <Link to={wires.path} onClick={onPick} className="text-chalk/60 hover:text-accent font-semibold">
-            {wires.line}
           </Link>
           <Link to="/modules" onClick={onPick} className="text-chalk/60 hover:text-accent font-semibold">
             R&D pre-orders
@@ -379,6 +387,7 @@ const MOBILE_GROUPS = [
       { path: '/company', label: 'Company & partnerships' },
       { path: '/contact', label: 'Book a demo / Rent kits' },
       { path: '/community', label: 'Community' },
+      ...(accountsOpen ? [{ path: accountPath, label: 'My account and orders' }] : []),
     ],
   },
 ]

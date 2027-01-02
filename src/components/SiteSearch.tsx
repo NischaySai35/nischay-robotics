@@ -15,6 +15,7 @@ import {
 import { availabilityLabel, categories, listed, priceText, productPath } from '@/content/catalog'
 import { policies } from '@/content/policies'
 import { faq, publishedDocs } from '@/content/docs'
+import { print, printOpen } from '@/content/print'
 import { wires } from '@/content/wires'
 import { navigate } from '@/lib/router'
 import { pauseScroll, resumeScroll } from '@/lib/scroll'
@@ -55,6 +56,7 @@ function buildIndex(): Entry[] {
   }
 
   out.push({ title: `${wires.name}: custom wires and plugs`, group: 'Shop', keywords: 'cable connector jst xt30 xt60 servo st3215 so-101 length crimp', to: wires.path })
+  if (printOpen) out.push({ title: '3D printing service', group: 'Shop', keywords: 'print printer stl step 3mf obj pla tpu filament upload price gram', to: print.path })
 
   for (const p of listed) {
     out.push({

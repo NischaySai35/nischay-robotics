@@ -37,7 +37,9 @@ import type { CatalogItem } from '../src/content/catalog.ts'
 import { ROVER_PATH } from '../src/content/drafts.ts'
 import { docToText, facts, faq, plain, posts, publishedDocs, social } from '../src/content/docs.ts'
 import { policies } from '../src/content/policies.ts'
+import { ACCOUNTS_LIVE } from '../src/content/switches.ts'
 import { contact, pages, seo } from '../src/content/site.ts'
+import { print } from '../src/content/print.ts'
 import { wires } from '../src/content/wires.ts'
 import {
   breadcrumbJsonLd,
@@ -164,6 +166,15 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
     priority: 0.8,
     jsonLd: { 'ld-breadcrumb': breadcrumbJsonLd(seo.url, [{ name: 'Home', path: '/' }, { name: wires.name, path: wires.path }]) },
   })
+
+  if (print.live)
+    list.push({
+      path: print.path,
+      title: print.title,
+      description: print.description,
+      priority: 0.8,
+      jsonLd: { 'ld-breadcrumb': breadcrumbJsonLd(seo.url, [{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: print.name, path: print.path }]) },
+    })
 
   for (const p of listed) {
     const cost = priceText(p)
@@ -516,6 +527,14 @@ export function prerender(): Plugin {
         join(outDir, 'admin.html'),
         render(base, { path: '/admin', title: 'Admin — Nischay Robotics', description: 'Admin', priority: 0, noindex: true }),
       )
+
+      // "My account" is private and client-only too: each customer sees only their own data after sign-in.
+      if (ACCOUNTS_LIVE) {
+        await writeFile(
+          join(outDir, 'account.html'),
+          render(base, { path: '/account', title: 'My account — Nischay Robotics', description: 'My account', priority: 0, noindex: true }),
+        )
+      }
 
       const sorted = Object.fromEntries(Object.entries(lastmod).sort(([a], [b]) => a.localeCompare(b)))
       await writeFile(LASTMOD_FILE, JSON.stringify(sorted, null, 2) + '\n')

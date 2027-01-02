@@ -8,6 +8,8 @@ import { prerender } from './scripts/prerender.ts'
 export default defineConfig({
   // prerender: per-page HTML, sitemap.xml and the Merchant Center feed — see scripts/prerender.ts
   plugins: [react(), tailwindcss(), prerender()],
+  // The slicer on the 3D printing page loads parts of itself while it runs, which only module workers can do.
+  worker: { format: 'es' },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -16,6 +16,7 @@
 import { shopDeliveryLine, store } from './catalog.ts'
 import { kits, rupees } from './prices.ts'
 import { contact, founder } from './site.ts'
+import { ACCOUNTS_LIVE } from './switches.ts'
 
 export const seller = {
   name: 'Nischay Robotics',
@@ -79,42 +80,55 @@ export const policies: readonly Policy[] = [
   {
     id: 'returns',
     title: 'Returns & refunds',
-    summary: `${r.days}-day returns on unused items. Faulty items replaced or refunded free.`,
+    summary: 'No returns for a change of mind. Damaged, faulty or wrong items are repaired, replaced or refunded free.',
     sections: [
       {
-        heading: 'Returns',
+        heading: 'No returns for a change of mind',
         body: [
-          `You can ask to return an item within ${r.days} days of delivery if it is unused, undamaged and in its original packaging.`,
-          r.customerPaysReturnShipping
-            ? 'For returns that are not due to a fault, return shipping is paid by you.'
-            : 'Return shipping is free.',
-          'Message us before sending anything back so we can give you the return address and confirm the return.',
+          'We do not take an item back because you changed your mind or no longer need it. Please read the product page and ask us anything before you order.',
+          'You can still cancel before your order ships: see Cancelling an order below.',
         ],
       },
       {
-        heading: 'Faulty or wrong items',
+        heading: 'Damaged, faulty or wrong items',
         body: [
-          'If an item is faulty on arrival or not what you ordered, tell us within 7 days. We replace it or refund it in full, including all shipping costs.',
+          `If an item arrives damaged, does not work, or is not what you ordered or not as described, tell us within ${r.reportDays} days of delivery. Send your order details and a photo or short video to ${contact.support} or WhatsApp ${contact.phone}.`,
+          'We repair or replace it free. If we cannot do that, we refund you in full, including the shipping you paid.',
+          'If the item has to come back to us, we pay the courier both ways. Message us before sending anything so we can give you the address.',
+          'This does not cover damage after delivery: items that were soldered, modified, dropped, or damaged by wrong voltage or wiring.',
         ],
       },
       {
-        heading: 'Faults after the first 7 days',
+        heading: 'Late delivery',
         body: [
-          `TETROBOT kits, modules and tool tips have a ${store.kitWarrantyMonths}-month warranty, and assembled SO-101 arms ${store.armWarrantyMonths} months. The Warranty page says what is covered and how to claim.`,
+          'If your order has not reached you by the delivery time we gave you, you can cancel it for a full refund instead of waiting.',
+          'This does not apply when the delay is outside our control, such as floods, strikes or a courier shutdown.',
         ],
+      },
+      {
+        heading: 'Cancelling an order',
+        body: ['Cancel before an order ships and you are refunded in full. We do not charge a cancellation fee.'],
       },
       {
         heading: 'Refunds',
         body: [
-          'Refunds go back to the original payment method within 7 business days of us receiving and checking the return.',
-          'Cancel before an order ships and you are refunded in full.',
+          'Refunds go back to the original payment method within 7 business days. The 7 days count from the day we agree the refund, or from the day the item reaches us if it has to come back.',
         ],
       },
       {
-        heading: 'What cannot be returned',
+        heading: `Faults after the first ${r.reportDays} days`,
         body: [
-          'Items that have been soldered, modified, wired into a project, or damaged by wrong voltage or wiring — unless they arrived faulty.',
+          `TETROBOT kits, modules and tool tips have a ${store.kitWarrantyMonths}-month warranty, and assembled SO-101 arms ${store.armWarrantyMonths} months. The Warranty page says what is covered and how to claim.`,
+          'Other products, such as DIY kits, single servos, printed parts and wires, have no warranty period. They are covered only if they arrive damaged, faulty or wrong.',
         ],
+      },
+      {
+        heading: 'Orders placed earlier',
+        body: [`This policy applies to orders placed from ${r.noReturnsFrom}. Earlier orders keep the return terms shown on this page when they were placed.`],
+      },
+      {
+        heading: 'Your legal rights',
+        body: ['Nothing on this page takes away your rights under Indian consumer law.'],
       },
     ],
   },
@@ -127,14 +141,15 @@ export const policies: readonly Policy[] = [
         heading: 'TETROBOT kits, modules and tool tips',
         body: [
           `TETROBOT V1.0 kits, modules and tool tips carry a ${store.kitWarrantyMonths}-month warranty from the day of delivery, on the motors and the electronics. If one fails in normal use, we repair or replace it free.`,
-          'We pay the courier both ways within India when the fault is covered.',
+          'In Bengaluru we come to you and repair it. Anywhere else in India, you courier the part to us, we repair it and send it back.',
+          'We pay the courier both ways when the fault is covered.',
           'A repaired or replaced part is covered for the rest of the original warranty.',
         ],
       },
       {
         heading: 'Printed parts and the battery',
         body: [
-          'These wear with use, so the warranty period above does not apply to them. If one is faulty when it arrives, tell us within 7 days of delivery and we replace it free.',
+          `These wear with use, so the warranty period above does not apply to them. If one is faulty when it arrives, tell us within ${r.reportDays} days of delivery and we replace it free.`,
         ],
       },
       {
@@ -241,12 +256,16 @@ export const policies: readonly Policy[] = [
           'Waitlist and enquiry forms: your name, email and anything you choose to add (country, organisation, quantity, a note).',
           'Reviews: the name and text you submit, and the rating. These are published on the product page once approved.',
           'Orders: the name, address, phone and email needed to deliver your order.',
+          ...(ACCOUNTS_LIVE
+            ? ['Accounts: when you sign in with Google we get your name and email from Google, never your password. You add your mobile number and delivery addresses.']
+            : []),
         ],
       },
       {
         heading: 'How it is stored and used',
         body: [
           'Form entries and reviews are stored in Google Firebase. Waitlist confirmation emails are sent through EmailJS.',
+          ...(ACCOUNTS_LIVE ? ['Accounts and orders are stored in Google Firebase. Only you and Nischay Robotics can read them.'] : []),
           'We use your details only to answer you, deliver your order and tell you when products you asked about are ready. We never sell or share them for marketing.',
         ],
       },
@@ -258,7 +277,12 @@ export const policies: readonly Policy[] = [
       },
       {
         heading: 'Your choices',
-        body: [`Email ${contact.support} to see, correct or delete anything we hold about you.`],
+        body: [
+          `Email ${contact.support} to see, correct or delete anything we hold about you.`,
+          ...(ACCOUNTS_LIVE
+            ? ['You can change your details or delete your account on the My account page. Orders you placed stay in our records.']
+            : []),
+        ],
       },
     ],
   },

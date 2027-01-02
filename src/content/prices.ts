@@ -153,10 +153,14 @@ export const so101Prices = {
   printedSingle: 3999,
 } as const
 
-export const servoPrice = 4999
+/** ST3215 servo versions (Nischay, 2027-01-02). `null` would show "Price on request" and a button that asks on WhatsApp. */
+export const servoPrices = { v7: 4499, v7mid: 4499, v7fast: 4499, v12fast: 4699, v12: 4999 } as const
 
 /** Self-reconfiguring R&D line: pre-order waitlist only, not TETROBOT V1.0. USD is indicative. */
 export const rndPrices = {
   module: { inr: 55999, usd: 588 },
   kit: { inr: 149999, usd: 1575, modules: 3 },
 } as const
+
+/** 3D printing service, /3d-printing. Customer prices, per gram, and the smallest order. */
+export const printPrices = { pla: 5, tpu: 9, minOrder: 150 } as const
