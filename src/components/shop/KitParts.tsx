@@ -12,6 +12,7 @@ import { canDrive, kitContents, kitList, kits, partIds, parts, saving, separateP
 import type { Kit, KitId, PartId } from '@/content/prices'
 import { thumb } from '@/content/thumbs'
 import { OrderNow } from '@/components/account/OrderNow'
+import { AddToCart } from '@/components/shop/CartParts'
 import { whatsappQuotation } from '@/lib/order'
 
 /* -- Small shared bits ------------------------------------------------------ */
@@ -312,7 +313,10 @@ export function StickyBuyBar({ label, price, item, variant, buttons }: { label: 
           <span className="text-chalk/65 block truncate text-[11px]">{label}</span>
           <span className="font-display block text-xl leading-tight font-bold">{inr(price)}</span>
         </span>
-        <OrderNow item={item} variant={variant} className="shrink-0 !px-5" />
+        <span className="flex shrink-0 items-center gap-2">
+          <AddToCart item={item} variant={variant} look="icon" />
+          <OrderNow item={item} variant={variant} className="shrink-0 !px-5" />
+        </span>
       </div>
     </div>
   )

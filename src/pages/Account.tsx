@@ -16,7 +16,8 @@ import type { AccountRecord, Address, Customer, Order } from '@/lib/account/type
 import type { SignedIn } from '@/lib/account/store'
 import { isFirebaseConfigured } from '@/lib/firebase.config'
 import { usePageMeta } from '@/lib/head'
-import { useLocation } from '@/lib/router'
+import { addToCart, cartPath, findSku } from '@/lib/cart'
+import { navigate, useLocation } from '@/lib/router'
 import { scrollToId } from '@/lib/scroll'
 import { JobDetails } from '@/components/print/JobDetails'
 import { readJob, statusText } from '@/lib/print/job'
@@ -73,6 +74,8 @@ function OrderCard({ order, onCancel }: { order: Order; onCancel: (o: Order) => 
   const t = order.tracking
   const pay = payLink(order)
   const job = readJob(order.print)
+  /** What can go into the cart again: the products of this order that we still sell, at today's price. */
+  const again = job ? [] : order.items.filter((i) => findSku(i.sku))
   const due = dueOf(order)
   const ask = `${links.whatsapp}?text=${encodeURIComponent(`Hi, I have a question about my order ${order.orderNo}.\n`)}`
 
@@ -97,7 +100,7 @@ function OrderCard({ order, onCancel }: { order: Order; onCancel: (o: Order) => 
           <span className="text-chalk/45">
             {order.discount > 0 && ` · ${inr(order.discount)} off`}
             {due !== order.total ? ' with shipping' : order.shipping > 0 ? ` · ${inr(order.shipping)} shipping` : ' · free shipping'}
-            {order.payment && ` · ${PAYMENT_TEXT[order.payment.status]}`}
+            {order.payment && !(order.payment.status === 'waiting' && (order.status === 'cancelled' || order.status === 'returned')) && ` · ${PAYMENT_TEXT[order.payment.status]}`}
           </span>
         </p>
         {job && <JobDetails order={order} job={job} />}
@@ -160,6 +163,18 @@ function OrderCard({ order, onCancel }: { order: Order; onCancel: (o: Order) => 
                 Cancel order
               </button>
             ))}
+          {again.length > 0 && (
+            <button
+              type="button"
+              className={quiet}
+              onClick={() => {
+                for (const i of again) addToCart(i.sku, i.qty)
+                navigate(cartPath)
+              }}
+            >
+              Order again
+            </button>
+          )}
         </div>
       </div>
     </li>

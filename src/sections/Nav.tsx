@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AccountButton } from '@/components/account/AccountButton'
+import { CartButton } from '@/components/shop/CartParts'
 import { SearchIcon, SiteSearch } from '@/components/SiteSearch'
 import { Wordmark } from '@/components/ui/Logo'
 import { Link } from '@/components/ui/Link'
@@ -505,13 +506,15 @@ export function Nav() {
             </span>
 
             {accountsOpen && <AccountButton />}
+            {accountsOpen && <CartButton />}
 
             {/* The call to action on every page: demos and workshop rentals.
                 The waitlist stays in the Shop panel. */}
             <Link
               to="/contact"
-              className="from-sun via-gold to-ember text-onbrand rounded-full bg-gradient-to-br px-4 py-2 text-[13px] font-semibold whitespace-nowrap shadow-[0_10px_36px_-10px_rgba(255,201,60,0.75)] transition-transform hover:-translate-y-0.5"
+              className={`from-sun via-gold to-ember text-onbrand rounded-full bg-gradient-to-br px-4 py-2 text-[13px] font-semibold whitespace-nowrap shadow-[0_10px_36px_-10px_rgba(255,201,60,0.75)] transition-transform hover:-translate-y-0.5 ${accountsOpen ? 'hidden sm:block' : ''}`}
             >
+              {/* With the account and cart buttons, a phone bar has no room for it: it is in the menu sheet there. */}
               <span className="sm:hidden">Demo</span>
               <span className="hidden sm:inline">Book a demo</span>
             </Link>

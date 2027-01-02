@@ -542,6 +542,11 @@ export function prerender(): Plugin {
           join(outDir, 'account.html'),
           render(base, { path: '/account', title: 'My account — Nischay Robotics', description: 'My account', priority: 0, noindex: true }),
         )
+        // The cart lives in the visitor's own browser, so its page is client-only as well.
+        await writeFile(
+          join(outDir, 'cart.html'),
+          render(base, { path: '/cart', title: 'Cart — Nischay Robotics', description: 'Cart', priority: 0, noindex: true }),
+        )
       }
 
       // KEEP_FROM: another address to take them from, for a test on this computer.

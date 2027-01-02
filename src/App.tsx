@@ -37,6 +37,7 @@ import { findProduct } from '@/content/catalog'
 import { print, printOpen } from '@/content/print'
 import { findPolicy } from '@/content/policies'
 import { accountPath, accountsOpen } from '@/lib/account/types'
+import { cartPath } from '@/lib/cart'
 import { findDoc } from '@/content/docs'
 import { ContentPage, CtaBand } from '@/components/ContentPage'
 
@@ -53,6 +54,7 @@ const Admin = lazy(() => import('@/pages/Admin'))
 
 // My account drags in the same Firebase code, and only for people who open it.
 const Account = lazy(() => import('@/pages/Account'))
+const Cart = lazy(() => import('@/pages/Cart'))
 
 /** The home page: the original hero and statements, then a card per page. */
 function Home() {
@@ -122,6 +124,13 @@ const ROUTES: Record<string, () => ReactNode> = {
       <Part fallback={<main className="min-h-[70vh]" />}>
         <Suspense fallback={<main className="text-chalk/40 relative z-10 min-h-[70vh] px-5 pt-36 text-sm">Loading…</main>}>
           <Account />
+        </Suspense>
+      </Part>
+    ),
+    [cartPath]: () => (
+      <Part fallback={<main className="min-h-[70vh]" />}>
+        <Suspense fallback={<main className="text-chalk/40 relative z-10 min-h-[70vh] px-5 pt-36 text-sm">Loading…</main>}>
+          <Cart />
         </Suspense>
       </Part>
     ),
