@@ -794,7 +794,6 @@ export const catalog: readonly CatalogItem[] = [
     ],
     countryOfOrigin: 'India',
     anyColour: true,
-    featured: true,
   },
 
   {
