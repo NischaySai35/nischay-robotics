@@ -767,7 +767,7 @@ export const catalog: readonly CatalogItem[] = [
     short: 'A gripper that joins the end of your robot so it can pick things up. It turns any chain of modules into an arm.',
     description: [
       'The Gripper Tip joins the end of your robot like any other part, taking power and signal through the connector. Put it on the end of a chain of modules and the build becomes a robot arm that picks things up.',
-      'It has two green flexible fingers. The real photos on this page still show the earlier straight white fingers.',
+      'It has two green flexible fingers. The photos on this page show an earlier version with straight white fingers.',
       `Gripper Tips in the kits: Small ${kits.small.contents.gripper}, Large ${kits.large.contents.gripper}, Mega ${kits.mega.contents.gripper}. Buy another to give your robot a second hand.`,
     ],
     highlights: ['Turns the end of a build into a hand', 'Two flexible fingers', 'Joins by hand like a module — no wiring', 'Make arms, pick-and-place builds and more'],

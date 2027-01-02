@@ -165,7 +165,7 @@ export function ShapesPage() {
       lead={configSection.lead}
       sections={SECTIONS}
       aside={
-        <AsideCard title="Want a set of your own?" body="These are the same modules going on sale.">
+        <AsideCard title="Want a set of your own?" body="These modules are open for pre-order on the waitlist.">
           <Link
             to="/modules"
             className="from-sun via-gold to-ember text-onbrand flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br px-4 py-2.5 text-center text-[13px] font-semibold"

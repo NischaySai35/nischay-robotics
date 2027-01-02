@@ -156,7 +156,7 @@ const IMG = {
 
 // TODO: replace with real steps per guide when the founder sends them.
 const STEPS_COMING_SOON =
-  '**Steps coming soon.** The full parts list and step-by-step instructions for this build are being written. Want to see it built now? [Book a demo](/contact).'
+  '**Step-by-step instructions coming soon.** Want to see this build in action? [Book a demo](/contact).'
 
 const v1Video = videos.find((v) => v.id === 'uAA7hWnqpAw')
 const techgiumVideo = videos.find((v) => v.id === '7i2y1PvKCtw')
@@ -219,7 +219,7 @@ export const faq: readonly { q: string; a: string }[] = [
   { q: 'What is TETROBOT?', a: `${facts.oneLiner} ${facts.what}` },
   { q: 'Who makes TETROBOT?', a: `${facts.maker} ${facts.founder}` },
   { q: 'Is TETROBOT self-reconfiguring?', a: `No. ${facts.manual}` },
-  { q: 'How do TETROBOT modules connect?', a: `${facts.connector} Every module has identical universal connector faces, so any module joins any other module, the master box or a tool tip. We don't publish the connector's internal design.` },
+  { q: 'How do TETROBOT modules connect?', a: `${facts.connector} Every module has identical universal connector faces, so any module joins any other module, the master box or a tool tip.` },
   { q: 'What is inside a TETROBOT module?', a: facts.module },
   { q: 'What is the TETROBOT Master Box?', a: `${facts.master} Every build connects back to it. Every kit has one, and it is also [sold on its own](/shop/${parts.masterBox.slug}) for ${rupees(parts.masterBox.price)}.` },
   { q: 'What tool tips are available?', a: `${facts.tips} See prices in the [shop](/shop).` },
@@ -290,7 +290,7 @@ export const docs: readonly Doc[] = [
               '**Built to be rebuilt.** Join by hand, take apart by hand — made for a workshop where every group builds something different.',
             ],
           },
-          { p: `Honest about version 1: ${facts.manual}` },
+          { p: `Good to know: ${facts.manual}` },
         ],
       },
       {
@@ -402,7 +402,6 @@ export const docs: readonly Doc[] = [
         blocks: [
           { p: facts.connector },
           { p: 'Every part has the same universal connector faces, so any part can join any other part: module to module, module to master box, module to tool tip. Use a cylinder module to make a chain longer, and a cuboid module where the shape branches.' },
-          { p: 'We describe what the connector does, not how it is built: its internal design is not published.' },
         ],
       },
       {
@@ -438,7 +437,7 @@ export const docs: readonly Doc[] = [
               { title: 'Rebuild', body: 'Take it apart by hand and build the next shape from the same parts.' },
             ],
           },
-          { p: `One thing TETROBOT V1 does not do: ${facts.manual}` },
+          { p: `Good to know: ${facts.manual}` },
         ],
       },
     ],
