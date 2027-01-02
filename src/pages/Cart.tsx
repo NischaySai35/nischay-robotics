@@ -1,6 +1,7 @@
 // REUSE-CHECKED: cart page|quantity stepper|order summary -> the order window (components/account/OrderDialog) lists one product; pages/Account.tsx lists past orders. No page showed several products before ordering. The order itself still goes through the order window.
 
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AddToCart, Heart } from '@/components/shop/CartParts'
 import { Part } from '@/components/ui/Part'
 import { Button } from '@/components/ui/primitives'
@@ -200,13 +201,16 @@ export default function CartPage() {
         <Saved />
       </div>
 
-      {ordering && (
-        <Part onFail={() => setOrdering(false)}>
-          <Suspense fallback={null}>
-            <OrderDialog cart={{ lines, onPlaced: clearCart }} onClose={() => setOrdering(false)} />
-          </Suspense>
-        </Part>
-      )}
+      {/* On top of the whole page: inside <main> the menu bar and the footer would cover it. */}
+      {ordering &&
+        createPortal(
+          <Part onFail={() => setOrdering(false)}>
+            <Suspense fallback={null}>
+              <OrderDialog cart={{ lines, onPlaced: clearCart }} onClose={() => setOrdering(false)} />
+            </Suspense>
+          </Part>,
+          document.body,
+        )}
     </main>
   )
 }
