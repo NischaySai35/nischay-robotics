@@ -38,10 +38,10 @@ export type Part = {
 /** In the order every list and table shows them. */
 export const parts: Readonly<Record<PartId, Part>> = {
   masterBox: { name: 'Master Box', plural: 'Master Boxes', price: 5999, slug: 'tetrobot-v1-master-box', sku: 'NR-TB-V1-BOX', image: '/products/tetrobot-v1/master-box.jpg' },
-  cuboid: { name: 'Cuboid Module', plural: 'Cuboid Modules', price: 15999, slug: 'tetrobot-v1-cuboid-module', sku: 'NR-TB-V1-MOD-C', image: '/products/tetrobot-renders/parts/cuboid-module.jpg' },
+  cuboid: { name: 'Cuboid Module', plural: 'Cuboid Modules', price: 15999, slug: 'tetrobot-v1-cuboid-module', sku: 'NR-TB-V1-MOD-C', image: '/products/tetrobot-renders/2027/cuboid-module-front.jpg' },
   cylinder: { name: 'Cylinder Module', plural: 'Cylinder Modules', price: 14999, slug: 'tetrobot-v1-module', sku: 'NR-TB-V1-MOD', image: '/products/tetrobot-lock/module-single.jpg' },
   wheel: { name: 'Mecanum Wheel Tip', plural: 'Mecanum Wheel Tips', price: 7999, slug: 'tetrobot-v1-wheel-tip', sku: 'NR-TB-V1-WHEEL', image: '/products/tetrobot-v1/mecanum-wheel-tip.jpg' },
-  gripper: { name: 'Gripper Tip', plural: 'Gripper Tips', price: 5999, slug: 'tetrobot-v1-gripper-tip', sku: 'NR-TB-V1-GRIP', image: '/products/tetrobot-v1/gripper-tip.jpg' },
+  gripper: { name: 'Gripper Tip', plural: 'Gripper Tips', price: 5999, slug: 'tetrobot-v1-gripper-tip', sku: 'NR-TB-V1-GRIP', image: '/products/tetrobot-renders/2027/gripper-tip-open.jpg' },
   camera: { name: 'Camera & Light Tip', plural: 'Camera & Light Tips', price: 3499, slug: 'tetrobot-v1-camera-light-tip', sku: 'NR-TB-V1-CAMLIGHT', image: '/products/tetrobot-v1/camera-light-tip.jpg' },
 }
 

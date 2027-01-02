@@ -1,7 +1,7 @@
 {
   "/": {
-    "hash": "f92592074bd7b0d4",
-    "date": "2027-01-01"
+    "hash": "63b6e73521c14373",
+    "date": "2027-01-02"
   },
   "/about": {
     "hash": "0d8d40dafbb7f317",
@@ -100,11 +100,11 @@
     "date": "2027-01-01"
   },
   "/shop": {
-    "hash": "26c586b9c5ed3eed",
-    "date": "2027-01-01"
+    "hash": "de0b4efd7c2f9e67",
+    "date": "2027-01-02"
   },
   "/shop/custom-tool-tips": {
-    "hash": "f206edfa68c8df67",
+    "hash": "5fa0d58debb9ce4a",
     "date": "2027-01-01"
   },
   "/shop/feetech-st3215-servo-12v-30kg": {
@@ -140,43 +140,43 @@
     "date": "2027-01-01"
   },
   "/shop/tetrobot-kit-v1": {
-    "hash": "f5e7f4f2e8def6e5",
-    "date": "2027-01-01"
+    "hash": "17cb913fb2a97b8f",
+    "date": "2027-01-02"
   },
   "/shop/tetrobot-kit-v1-mega": {
-    "hash": "a47fe665074d1a7d",
-    "date": "2027-01-01"
+    "hash": "0e995e16b1834196",
+    "date": "2027-01-02"
   },
   "/shop/tetrobot-kit-v1-small": {
-    "hash": "775d40b09c85a46d",
-    "date": "2027-01-01"
+    "hash": "39afba7dbc8ea56f",
+    "date": "2027-01-02"
   },
   "/shop/tetrobot-module": {
     "hash": "c7ac878fe30e69b4",
     "date": "2027-01-01"
   },
   "/shop/tetrobot-v1-camera-light-tip": {
-    "hash": "712b2fb5065b872d",
+    "hash": "6cf4bdad98660bf8",
     "date": "2027-01-01"
   },
   "/shop/tetrobot-v1-cuboid-module": {
-    "hash": "b037c8ad6c050b02",
+    "hash": "3d246ee2ee8f314a",
     "date": "2027-01-01"
   },
   "/shop/tetrobot-v1-gripper-tip": {
-    "hash": "92ffbea80d70a661",
+    "hash": "3e1b18168b12c29a",
     "date": "2027-01-01"
   },
   "/shop/tetrobot-v1-master-box": {
-    "hash": "27935fcc5e262bec",
+    "hash": "8814f074d514c616",
     "date": "2027-01-01"
   },
   "/shop/tetrobot-v1-module": {
-    "hash": "dc78491930d48d0f",
+    "hash": "2a0b6c063ada4615",
     "date": "2027-01-01"
   },
   "/shop/tetrobot-v1-wheel-tip": {
-    "hash": "22210fe01daeee98",
+    "hash": "c5aa5a92ea3bcef4",
     "date": "2027-01-01"
   },
   "/software": {
@@ -184,8 +184,8 @@
     "date": "2027-01-01"
   },
   "/tetrobot": {
-    "hash": "04c6519ccc0bbfb1",
-    "date": "2027-01-01"
+    "hash": "765cc3dfa47754e2",
+    "date": "2027-01-02"
   },
   "/use-cases": {
     "hash": "07bdb5e938babba7",

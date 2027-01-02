@@ -13,15 +13,6 @@ const R = '/products/tetrobot-renders/'
  * whenever you re-render a file that is already on the site.
  */
 const rerenders: Readonly<Record<string, number>> = {
-  'kit-large-box.jpg': 2,
-  'kit-large-box-top.jpg': 2,
-  'kit-small-box.jpg': 2,
-  'kit-small-box-top.jpg': 2,
-  'mecanum-rover-front.jpg': 2,
-  'mecanum-rover-side.jpg': 2,
-  'mecanum-rover-top.jpg': 2,
-  'parts/camera-light-tip-front.jpg': 3,
-  'parts/camera-light-tip-top.jpg': 3,
 }
 
 /** Is this picture a 3D render? Every place that shows one puts a "Render" label on it. */

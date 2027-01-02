@@ -298,6 +298,7 @@ export const docs: readonly Doc[] = [
         label: 'Tool tips',
         blocks: [
           { p: facts.tips },
+          { image: { ...shape('2027/all-parts'), caption: 'One of each TETROBOT V1.0 part. The three tool tips are the wheel, the gripper and the camera + light.' } },
           {
             cards: [
               partCard('gripper', 'Turns the end of a chain into a hand that picks things up. In every kit, and sold on its own.'),
@@ -330,8 +331,8 @@ export const docs: readonly Doc[] = [
           { p: 'More shapes the same parts can make. These are 3D renders of TETROBOT V1 parts.' },
           {
             cards: [
-              { title: 'Rover with a gripper', body: 'Four wheel tips to drive, a module and gripper at the front to pick things up.', ...shape('mecanum-rover-front') },
-              { title: 'Cross rover', body: 'A wheel tip on each side of the master box: the smallest robot that drives.', ...shape('mecanum-omni-cross') },
+              { title: 'Rover with a gripper', body: 'Four wheel tips to drive, a gripper arm at one end and the camera + light tip at the other.', ...shape('2027/rover-arm-large-kit') },
+              { title: 'Cross rover', body: 'A wheel tip on each side of the master box: the smallest robot that drives.', ...shape('2027/four-wheel-rover') },
               { title: 'Dual-arm work cell', body: 'Two arms with grippers working side by side over a tray.', ...shape('dual-arm-cell') },
             ],
           },

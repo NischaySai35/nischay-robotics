@@ -73,7 +73,7 @@ kits = {k["id"]: k for k in data["kits"]}
 
 def box(kit):
     """The render of the open box, for kits without a photo that shows exactly their parts."""
-    return "<div class=bx>" + photo(f"public/products/tetrobot-renders/kit-{kit}-box.jpg") + "<span>Render</span></div>"
+    return "<div class=bx>" + photo(f"public/products/tetrobot-renders/2027/kit-{kit}-box.jpg") + "<span>Render</span></div>"
 
 
 rows = "".join(f"<div class='{'m' if i == 'large' else ''}'><span>{kits[i]['size']}</span><b>{kits[i]['price']}</b></div>" for i in ("small", "large", "mega"))
