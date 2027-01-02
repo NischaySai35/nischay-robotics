@@ -70,7 +70,7 @@ export function WiresPage() {
                   <span className="text-chalk/60 text-sm">{servoPack.pack}</span>
                 </p>
                 <a href={whatsappServoPack} target="_blank" rel="noreferrer noopener" className={`${servoPack.ready ? primary : secondary} mt-5`}>
-                  {servoPack.ready ? 'Order on WhatsApp' : "Tell me when it's ready"}
+                  {servoPack.ready ? 'Order on WhatsApp' : 'Notify me'}
                 </a>
               </div>
             </div>
