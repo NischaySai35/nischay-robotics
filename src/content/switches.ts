@@ -8,4 +8,4 @@
  * Turn it on only after the database rules in firestore.rules are live
  * (firebase deploy --only firestore:rules), or every order is refused.
  */
-export const ACCOUNTS_LIVE = false
+export const ACCOUNTS_LIVE = true
