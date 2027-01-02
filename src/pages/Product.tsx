@@ -149,6 +149,7 @@ function CompareVersions({ item, picked, onPick }: { item: CatalogItem; picked: 
                 <th key={v.sku} scope="col" className={cell(i)}>
                   <span className="block text-sm font-bold">{v.label}</span>
                   <span className="text-chalk/65 mt-0.5 block font-medium">{v.price === null ? 'Price on request' : inr(v.price)}</span>
+                  {v.price !== null && <span className="text-chalk/65 mt-0.5 block font-medium">{availabilityLabel[v.availability ?? item.availability]}</span>}
                   <button
                     type="button"
                     onClick={() => onPick(i)}
@@ -355,6 +356,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
         ...item,
         price: variant.price,
         sku: variant.sku,
+        availability: variant.availability ?? item.availability,
         brand: variant.brand ?? item.brand,
         images: variant.images ?? item.images,
         datasheet: variant.datasheet ?? item.datasheet,
@@ -628,7 +630,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
         </div>
 
         <div className="mt-16">
-          <TrustStrip preorder={item.availability === 'preorder'} delivery={chosen.price === null ? 'We confirm the delivery time on WhatsApp' : deliveryLineFor(item)} />
+          <TrustStrip preorder={item.availability === 'preorder'} delivery={chosen.price === null ? 'We confirm the delivery time on WhatsApp' : deliveryLineFor(chosen)} />
         </div>
 
         {more.length > 0 && (

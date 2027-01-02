@@ -1,10 +1,10 @@
 {
   "/": {
-    "hash": "480157a564f269c8",
+    "hash": "8b02425e09278493",
     "date": "2027-01-02"
   },
   "/3d-printing": {
-    "hash": "7e4ab1a65360d9fe",
+    "hash": "5702911bae6ffe49",
     "date": "2027-01-02"
   },
   "/about": {
@@ -28,40 +28,40 @@
     "date": "2027-01-01"
   },
   "/build/desk-lamp": {
-    "hash": "eb032f7b8e0d3db2",
-    "date": "2027-01-01"
+    "hash": "8d2d9151c5a71718",
+    "date": "2027-01-02"
   },
   "/build/pick-and-place-arm": {
-    "hash": "3c3fb58858af2023",
-    "date": "2027-01-01"
+    "hash": "e2772b511d0a0945",
+    "date": "2027-01-02"
   },
   "/build/two-wheel-rover": {
-    "hash": "4096af7e3968cdeb",
-    "date": "2027-01-01"
+    "hash": "b01807b67b97eb1c",
+    "date": "2027-01-02"
   },
   "/community": {
     "hash": "39e269f37ddb042a",
     "date": "2027-01-02"
   },
   "/company": {
-    "hash": "51c991ad2ac0bed3",
-    "date": "2027-01-01"
+    "hash": "68e17c1b39f0b20b",
+    "date": "2027-01-02"
   },
   "/contact": {
     "hash": "e22a868925a53a0b",
     "date": "2026-12-03"
   },
   "/faq": {
-    "hash": "d8443ee72216983e",
-    "date": "2027-01-01"
+    "hash": "a80698e56b6ede1a",
+    "date": "2027-01-02"
   },
   "/how-it-works": {
-    "hash": "e97bdb2217d80384",
-    "date": "2027-01-01"
+    "hash": "c24117f3e647126b",
+    "date": "2027-01-02"
   },
   "/modules": {
-    "hash": "fd39ea5e167b867f",
-    "date": "2027-01-01"
+    "hash": "a6ea7e2a46ba7adb",
+    "date": "2027-01-02"
   },
   "/policies/app": {
     "hash": "751c2e5f0d47bc91",
@@ -84,7 +84,7 @@
     "date": "2027-01-01"
   },
   "/policies/shipping": {
-    "hash": "74f8f549c467eff2",
+    "hash": "97ba0c8959749982",
     "date": "2027-01-02"
   },
   "/policies/terms": {
@@ -96,15 +96,15 @@
     "date": "2027-01-02"
   },
   "/prototypes": {
-    "hash": "05593662d27b1ab0",
-    "date": "2027-01-01"
+    "hash": "995443b28f1c1948",
+    "date": "2027-01-02"
   },
   "/shapes": {
-    "hash": "299ff5efbe83f0b4",
-    "date": "2027-01-01"
+    "hash": "689bc0330c0c96d7",
+    "date": "2027-01-02"
   },
   "/shop": {
-    "hash": "06932658996c13db",
+    "hash": "ddaae770a9b54db3",
     "date": "2027-01-02"
   },
   "/shop/custom-tool-tips": {
@@ -112,7 +112,7 @@
     "date": "2027-01-02"
   },
   "/shop/feetech-st3215-servo-12v-30kg": {
-    "hash": "0814bfcce8a9f306",
+    "hash": "adeacda1bf1403fe",
     "date": "2027-01-02"
   },
   "/shop/so101-diy-kit-follower": {
@@ -140,7 +140,7 @@
     "date": "2027-01-02"
   },
   "/shop/tetrobot-kit": {
-    "hash": "0624936e09b22818",
+    "hash": "bf9494e32430b18a",
     "date": "2027-01-02"
   },
   "/shop/tetrobot-kit-v1": {
@@ -168,7 +168,7 @@
     "date": "2027-01-02"
   },
   "/shop/tetrobot-v1-gripper-tip": {
-    "hash": "33f7f2b2fadccd04",
+    "hash": "c6b26155930c25b7",
     "date": "2027-01-02"
   },
   "/shop/tetrobot-v1-master-box": {
@@ -184,15 +184,15 @@
     "date": "2027-01-02"
   },
   "/software": {
-    "hash": "ce725ce48ff5f566",
-    "date": "2027-01-01"
+    "hash": "2ab9f1c7cfaed268",
+    "date": "2027-01-02"
   },
   "/tetro-wires": {
-    "hash": "285d514748bbf127",
+    "hash": "cd534412fa3421d6",
     "date": "2027-01-02"
   },
   "/tetrobot": {
-    "hash": "8d9e9edaae24d3ec",
+    "hash": "62e32e24c4f6e51c",
     "date": "2027-01-02"
   },
   "/use-cases": {

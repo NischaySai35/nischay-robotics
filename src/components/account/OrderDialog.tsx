@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/primitives'
 import { Link } from '@/components/ui/Link'
 import { inr, store } from '@/content/catalog'
 import type { CatalogItem, Variant } from '@/content/catalog'
+import { PRINT_ORDERS_LIVE } from '@/content/switches'
 import { mailNewOrder } from '@/lib/account/mail'
 import { whatsappPlaced } from '@/lib/account/orderContext'
 import type { SignedIn } from '@/lib/account/store'
@@ -157,7 +158,8 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
         ...(print && { print: { orderNo: await sendFiles(print, ready.user.uid), job: packJob(print.job) } }),
       })
       setPlaced(order)
-      void mailNewOrder(order)
+      // Goes live together with the print orders, and with its line in the privacy policy.
+      if (PRINT_ORDERS_LIVE) void mailNewOrder(order)
     } catch (e) {
       if (!stop.current?.signal.aborted) setProblem(message(e))
     }

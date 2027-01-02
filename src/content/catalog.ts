@@ -47,7 +47,7 @@ export const store = {
     /** The same promise split for Google, which wants two numbers. The two must add up to deliveryDays. */
     handlingDays: [7, 9] as [number, number],
     transitDays: [3, 5] as [number, number],
-    /** Products on backorder (all SO-101 items): delivered within this many days (Nischay, 2027-01-02). Google's two maximums must add up to it. */
+    /** Products on backorder (all SO-101 items, and the ST3215 servo except 12V strong): delivered within this many days (Nischay, 2027-01-02). Google's two maximums must add up to it. */
     backorder: { days: 20, handlingDays: [12, 15] as [number, number], transitDays: [3, 5] as [number, number] },
     /** India only, all states and union territories. */
     country: 'IN',
@@ -78,7 +78,7 @@ export const freeShippingLine = `Free shipping on orders over ${rupees(store.shi
 export const deliveryLine = `Delivered anywhere in India in ${store.shipping.deliveryDays.join('–')} days, shipped from Bengaluru`
 export const backorderLine = `Delivered anywhere in India within ${store.shipping.backorder.days} days, shipped from Bengaluru`
 /** For pages that speak about the whole shop, where both promises apply. */
-export const shopDeliveryLine = `Delivered anywhere in India in ${store.shipping.deliveryDays.join('–')} days. SO-101 items are on backorder: within ${store.shipping.backorder.days} days`
+export const shopDeliveryLine = `Delivered anywhere in India in ${store.shipping.deliveryDays.join('–')} days. SO-101 items and some servos are on backorder: within ${store.shipping.backorder.days} days`
 
 /* -- Types ----------------------------------------------------------------- */
 
@@ -131,6 +131,8 @@ export type Variant = {
   images?: readonly string[]
   brand?: string
   datasheet?: Datasheet
+  /** Only when this version differs from the product's own availability. */
+  availability?: Availability
 }
 
 /** A PDF or maker's page with the technical data. */
@@ -414,6 +416,7 @@ const st3215Versions: readonly Variant[] = [
     label: '12V strong',
     price: servoPrices.v12,
     sku: 'NR-ST3215-12V',
+    availability: 'in_stock',
     brand: 'Waveshare',
     note: '30 kg·cm. The strongest one, for follower arms and joints that lift. 1:345 gears.',
     images: st3215Photos('st3215-front', 'st3215-horn', 'st3215-back', 'st3215-inside'),
@@ -1046,7 +1049,8 @@ export const catalog: readonly CatalogItem[] = [
     price: servoPrices.v7,
     variants: st3215Versions,
     variantLabel: 'Version',
-    availability: 'in_stock',
+    // The four versions added on 2027-01-02 are on backorder; only 12V strong is in stock.
+    availability: 'backorder',
     checkout: { type: 'whatsapp' },
     images: PHOTOS_7V4,
     short: 'The smart servo used in SO-100 and SO-101 robot arms. It turns a full circle and reports its position, speed and load. In 12V and 7.4V versions.',
