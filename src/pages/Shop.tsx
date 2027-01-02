@@ -178,7 +178,7 @@ export function ShopPage() {
     <main className="grain relative z-10 px-5 pt-28 pb-10 sm:px-8 sm:pt-36">
       <div className="mx-auto max-w-7xl">
         <Reveal>
-          <nav aria-label="Breadcrumb" className="text-chalk/40 flex items-center gap-2 text-[12px]">
+          <nav aria-label="Breadcrumb" className="text-chalk/40 [&_a]:-my-2 [&_a]:py-2 flex items-center gap-2 text-[12px]">
             <Link to="/" className="hover:text-accent transition-colors">
               Home
             </Link>

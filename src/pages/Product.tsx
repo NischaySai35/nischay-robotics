@@ -413,7 +413,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
   const more = related.length ? related : listed.filter((p) => p.slug !== item.slug).slice(0, 4)
 
   const crumbs = (
-    <nav aria-label="Breadcrumb" className="text-chalk/40 flex flex-wrap items-center gap-2 text-[12px]">
+    <nav aria-label="Breadcrumb" className="text-chalk/40 [&_a]:-my-2 [&_a]:py-2 flex flex-wrap items-center gap-2 text-[12px]">
       <Link to="/" className="hover:text-accent transition-colors">
         Home
       </Link>

@@ -45,13 +45,13 @@ export function AddToCart({
         : 'glass-soft text-chalk hover:bg-chalk/[0.06] relative inline-flex items-center justify-center gap-2 !rounded-full px-6 py-3 text-sm font-semibold tracking-tight transition-all duration-300 hover:-translate-y-0.5'
 
   return (
-    <span className={`relative inline-flex ${look === 'icon' ? '' : 'w-full sm:w-auto'} ${className}`}>
+    <span className={`relative inline-flex ${look === 'icon' ? 'shrink-0' : 'w-full sm:w-auto'} ${className}`}>
       {said === 'added' && look !== 'icon' ? (
         <Link to={cartPath} className={`${shape} text-accent w-full`}>
           <span className="relative z-10">Added ✓ · View cart</span>
         </Link>
       ) : (
-        <button type="button" onClick={add} aria-label={look === 'icon' ? `Add to cart: ${item.name}` : undefined} className={`${shape} w-full`}>
+        <button type="button" onClick={add} aria-label={look === 'icon' ? `Add to cart: ${item.name}` : undefined} className={`${shape} ${look === 'icon' ? '' : 'w-full'}`}>
           <span className="relative z-10 flex items-center gap-2">
             {said === 'added' ? <span aria-hidden="true" className="text-accent text-base font-bold">✓</span> : <CartIcon />}
             {look !== 'icon' && 'Add to cart'}
