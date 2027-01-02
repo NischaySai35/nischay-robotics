@@ -392,12 +392,39 @@ describe('print orders', () => {
     await setDoc(ref(asha()), printOrder())
     const pay = (status) => ({ method: '', status, ref: '', amount: 1200, link: '' })
     const cancel = () => updateDoc(ref(asha()), { status: 'cancelled', ...now() })
-    await updateDoc(ref(admin()), { status: 'confirmed', payment: pay('waiting'), ...now() })
+    const { total } = (await getDoc(ref(asha()))).data()
+    await updateDoc(ref(admin()), { status: 'confirmed', answer: { total, note: '' }, payment: pay('waiting'), ...now() })
     await assertFails(cancel())
     await updateDoc(ref(admin()), { answer: { total: 1200, note: 'Bigger' }, payment: pay('paid'), ...now() })
     await assertFails(cancel())
     await updateDoc(ref(admin()), { payment: pay('waiting'), ...now() })
     await assertSucceeds(cancel())
+  })
+
+  test('a print is confirmed and paid only with our checked price', async () => {
+    await setDoc(ref(asha()), printOrder())
+    const answer = { total: 1200, note: '' }
+    const pay = (amount, link = 'https://payments.example.com/links/a') => ({ method: '', status: 'waiting', ref: '', amount, link })
+    const save = (change) => updateDoc(ref(admin()), { ...change, ...now() })
+    for (const status of ['confirmed', 'building', 'shipped', 'delivered']) await assertFails(save({ status }))
+    await assertFails(save({ payment: pay(1200) }))
+    await assertFails(save({ status: 'confirmed', payment: pay(1200) }))
+    await assertFails(save({ answer, payment: pay(1200) }))
+    await assertFails(save({ status: 'confirmed', answer, payment: pay(5) }))
+    await assertSucceeds(save({ status: 'confirmed', answer, payment: pay(1200) }))
+    await assertFails(save({ answer: { total: 900, note: '' } }))
+    await assertSucceeds(save({ payment: { ...pay(1200), status: 'paid' } }))
+  })
+
+  test('a print can be rejected without a checked price', async () => {
+    await setDoc(ref(asha()), printOrder())
+    await assertSucceeds(updateDoc(ref(admin()), { status: 'cancelled', ...now() }))
+  })
+
+  test('a print line without its job is refused, also beside other things', async () => {
+    await assertFails(setDoc(ref(asha()), ashaOrder({ items: [printItem] })))
+    await assertFails(setDoc(ref(asha()), ashaOrder({ items: [item(), printItem] })))
+    await assertFails(setDoc(ref(asha()), ashaOrder({ items: [item(), item(), printItem] })))
   })
 })
 

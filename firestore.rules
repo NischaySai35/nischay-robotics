@@ -245,6 +245,16 @@ service cloud.firestore {
           && it.unitPrice is int  && it.unitPrice >= 0  && it.unitPrice <= 10000000;
     }
 
+    // A print's price comes from the customer's browser. It can be confirmed only with the admin's
+    // checked total (`answer`), and a pay link needs that, a confirmed order and the same amount.
+    function printIsChecked(d) {
+      return !('print' in d) || (
+          (d.status in ['placed', 'cancelled'] || 'answer' in d)
+          && (!('payment' in d) || d.payment.get('link', '') == '' || (
+               'answer' in d && d.status != 'placed'
+               && (d.payment.status != 'waiting' || d.payment.amount == d.answer.total))));
+    }
+
     function lineTotal(items, i) {
       return items.size() <= i ? 0 : items[i].qty * items[i].unitPrice;
     }
@@ -254,7 +264,10 @@ service cloud.firestore {
                                'discountPercent', 'discount', 'shipping', 'total', 'note',
                                'status', 'print', 'createdAt', 'updatedAt'])
           // `print` is the only field that may be missing: a 3D printing job, as text.
-          && (d.size() == 15 ? !('print' in d)
+          // A print line without its job is refused: nobody could check its price.
+          && (d.size() == 15 ? !('print' in d) && d.items[0].slug != '3d-printing'
+                && (d.items.size() < 2 || d.items[1].slug != '3d-printing')
+                && (d.items.size() < 3 || d.items[2].slug != '3d-printing')
               : d.size() == 16 && d.print is string && d.print.size() > 0 && d.print.size() <= 30000
                 && d.items.size() == 1 && d.items[0].slug == '3d-printing')
           && d.uid == uid
@@ -298,6 +311,7 @@ service cloud.firestore {
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'payment', 'tracking', 'answer', 'updatedAt'])
               && request.resource.data.status in ['placed', 'confirmed', 'building', 'shipped', 'delivered', 'cancelled', 'returned']
               && request.resource.data.updatedAt == request.time
+              && printIsChecked(request.resource.data)
               && (!('payment' in request.resource.data) || (
                    request.resource.data.payment.keys().hasOnly(['method', 'status', 'ref', 'amount', 'link'])
                    && request.resource.data.payment.method is string && request.resource.data.payment.method.size() <= 40
@@ -323,6 +337,7 @@ service cloud.firestore {
           || (isOwner(resource.data.uid)
               && (resource.data.status == 'placed'
                   || (resource.data.status == 'confirmed' && 'answer' in resource.data
+                      && resource.data.answer.total != resource.data.total
                       && 'payment' in resource.data && resource.data.payment.status == 'waiting'))
               && request.resource.data.status == 'cancelled'
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
