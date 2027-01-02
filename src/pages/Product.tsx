@@ -8,7 +8,6 @@ import {
   RatingLine,
   StarInput,
   Stars,
-  StockBadge,
 } from '@/components/shop/ShopParts'
 import { KitPage } from '@/components/shop/KitPage'
 import { KitSavesMore, Promises, QuotationLink } from '@/components/shop/KitParts'
@@ -16,8 +15,8 @@ import { ProductGallery } from '@/components/shop/ProductGallery'
 import { TrustStrip } from '@/pages/Shop'
 import { Link } from '@/components/ui/Link'
 import { Button, Reveal } from '@/components/ui/primitives'
-import { categories, deliveryLineFor, freeShippingLine, inr, listed, metaDescription, priceText, store } from '@/content/catalog'
-import type { CatalogItem, Variant } from '@/content/catalog'
+import { availabilityLabel, categories, deliveryLineFor, freeShippingLine, inr, listed, metaDescription, priceText, store } from '@/content/catalog'
+import type { CatalogItem, Datasheet, Variant } from '@/content/catalog'
 import { kits } from '@/content/prices'
 import { contact, seo } from '@/content/site'
 import { breadcrumbJsonLd, productJsonLd } from '@/content/structuredData'
@@ -80,6 +79,100 @@ function BuyActions({ item, variant }: { item: CatalogItem; variant?: Variant })
         ask
       )}
     </div>
+  )
+}
+
+/* -- Stock, delivery and data ---------------------------------------------- */
+
+/** In words, next to the price: can I have it, and when. A version without a price promises nothing. */
+function Availability({ item }: { item: CatalogItem }) {
+  const open = item.price === null && item.checkout.type === 'whatsapp'
+  const tone = item.availability === 'in_stock' ? 'text-zest' : item.availability === 'out_of_stock' ? 'text-chalk/60' : 'text-accent'
+  const line =
+    item.availability === 'preorder'
+      ? 'Not shipping yet. Join the waitlist and pay only when your unit is ready.'
+      : open
+        ? 'Ask on WhatsApp. We tell you the price and the delivery time.'
+        : item.availability === 'out_of_stock'
+          ? null
+          : deliveryLineFor(item)
+  return (
+    <div className="text-sm leading-relaxed">
+      {!open && (
+        <p>
+          <span className="text-chalk/60">Availability: </span>
+          <span className={`font-bold ${tone}`}>{availabilityLabel[item.availability]}</span>
+        </p>
+      )}
+      {line && <p className="text-chalk/75">{line}</p>}
+    </div>
+  )
+}
+
+function DatasheetLink({ sheet }: { sheet: Datasheet }) {
+  return (
+    <a
+      href={sheet.url}
+      target="_blank"
+      rel="noreferrer noopener"
+      className="border-chalk/20 hover:border-accent hover:text-accent inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-[13px] font-semibold transition-colors"
+    >
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M9.5 1.5H4A1.5 1.5 0 0 0 2.5 3v10A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V5.5zM9.5 1.5v4h4M5.5 9h5M5.5 11.5h3" />
+      </svg>
+      {sheet.label}
+    </a>
+  )
+}
+
+/** All versions side by side, when there are more than two to choose from. */
+function CompareVersions({ item, picked, onPick }: { item: CatalogItem; picked: number; onPick: (i: number) => void }) {
+  const list = item.variants ?? []
+  const rows = [...new Set(list.flatMap((v) => (v.specs ?? []).map(([k]) => k)))]
+  const cell = (i: number) => `px-3.5 py-3 ${i === picked ? 'bg-gold/15' : ''}`
+  return (
+    <section id="versions" className="mt-16 scroll-mt-28">
+      <h2 className="flex items-center gap-3 text-xl sm:text-2xl">
+        <span className="bg-gold h-5 w-1 rounded-full" />
+        Compare the versions
+      </h2>
+      <p className="text-chalk/60 mt-2 text-[13px] lg:hidden">Swipe the table to see every version.</p>
+      <div className="glass mt-5 overflow-x-auto">
+        <table className="relative z-10 w-full min-w-[860px] text-left text-[13px]">
+          <thead>
+            <tr className="border-chalk/10 border-b align-bottom">
+              <td className="bg-ink sticky left-0 z-10 w-[112px] px-3.5 py-3 sm:w-[150px]" />
+              {list.map((v, i) => (
+                <th key={v.sku} scope="col" className={cell(i)}>
+                  <span className="block text-sm font-bold">{v.label}</span>
+                  <span className="text-chalk/65 mt-0.5 block font-medium">{v.price === null ? 'Price on request' : inr(v.price)}</span>
+                  <button
+                    type="button"
+                    onClick={() => onPick(i)}
+                    aria-pressed={i === picked}
+                    className={`mt-2 min-h-9 rounded-full border px-3.5 text-[12px] font-semibold transition-colors ${i === picked ? 'border-gold bg-gold/25' : 'border-chalk/25 hover:border-accent hover:text-accent'}`}
+                  >
+                    {i === picked ? 'Chosen' : 'Choose'}
+                  </button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((k) => (
+              <tr key={k} className="border-chalk/[0.07] border-b last:border-0">
+                <th scope="row" className="bg-ink text-chalk/60 sticky left-0 z-10 px-3.5 py-3 font-medium">{k}</th>
+                {list.map((v, i) => (
+                  <td key={v.sku} className={`text-chalk/85 ${cell(i)}`}>
+                    {v.specs?.find(([name]) => name === k)?.[1] ?? <span className="text-chalk/50">Not given by the maker</span>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   )
 }
 
@@ -254,14 +347,35 @@ export function ProductPage({ item }: { item: CatalogItem }) {
   const vi = picked.slug === item.slug ? picked.i : 0
   const variant = item.variants?.[vi]
   /** The product as chosen: the picked version's price and SKU. */
-  const chosen: CatalogItem = variant ? { ...item, price: variant.price, sku: variant.sku } : item
-  const specs = variant
+  const chosen: CatalogItem = variant
+    ? {
+        ...item,
+        price: variant.price,
+        sku: variant.sku,
+        brand: variant.brand ?? item.brand,
+        images: variant.images ?? item.images,
+        datasheet: variant.datasheet ?? item.datasheet,
+      }
+    : item
+  const specs: readonly (readonly [string, string])[] = variant
     ? [
         [item.variantLabel ?? 'Version', variant.label] as const,
+        ...(variant.specs ?? []).filter(([k]) => !item.specs.some(([name]) => name === k)),
         ...item.specs.map((row) => variant.specs?.find(([k]) => k === row[0]) ?? row),
       ]
     : item.specs
   const cost = priceText(item)
+  const pick = (i: number) => setPicked({ slug: item.slug, i })
+  /** The technical facts a buyer looks for first. The full table is further down. */
+  const mainSpecs = specs.filter(([k]) => k !== (item.variantLabel ?? 'Version') && k !== 'Warranty' && k !== 'Age').slice(0, 6)
+  const compare = (item.variants?.length ?? 0) > 2
+  const sections = [
+    ['about', 'About'],
+    ['specs', 'Specifications'],
+    ...(item.inBox.length ? [['box', "What's in the box"]] : []),
+    ...(compare ? [['versions', 'Compare versions']] : []),
+    ['reviews', 'Reviews'],
+  ]
 
   usePageMeta({
     title: `${item.name}${cost ? ` — ${cost}` : ''} | Nischay Robotics`,
@@ -311,86 +425,107 @@ export function ProductPage({ item }: { item: CatalogItem }) {
 
         <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
           <Reveal className="min-w-0">
-            <ProductGallery item={item} />
+            {/* A version with its own photos gets its own gallery, which starts on the first photo. */}
+            <ProductGallery key={chosen.images[0]} item={chosen} />
           </Reveal>
 
           <Reveal delay={0.05}>
             <div>
-              <p className="text-accent text-[11px] font-semibold tracking-[0.22em] uppercase">{item.brand}</p>
-              <h1 className="mt-2 text-[clamp(1.9rem,4vw,2.8rem)] leading-[1.05]">{item.name}</h1>
-              <button type="button" onClick={() => scrollToId('reviews', 112)} className="mt-3 block">
-                <RatingLine summary={summary ?? undefined} />
-              </button>
-              <p className="text-chalk/65 mt-4 text-base leading-relaxed">{item.short}</p>
+              <p className="text-accent text-[11px] font-semibold tracking-[0.22em] uppercase">{chosen.brand}</p>
+              <h1 className="mt-2 text-[clamp(1.7rem,3.4vw,2.5rem)] leading-[1.1]">{item.name}</h1>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                <button type="button" onClick={() => scrollToId('reviews', 112)}>
+                  <RatingLine summary={summary ?? undefined} />
+                </button>
+                <span className="text-chalk/55 text-[13px]">SKU {chosen.sku}</span>
+              </div>
+              <p className="text-chalk/70 mt-4 text-base leading-relaxed">{item.short}</p>
 
-              <div className="border-chalk/10 mt-6 border-y py-5">
-                <Price item={chosen} large exact />
-                {item.price !== null && <p className="text-chalk/45 mt-1 text-[12px]">{store.priceNote}</p>}
+              <div className="border-chalk/10 mt-5 border-y py-5">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <Price item={chosen} large exact />
+                  {chosen.price !== null && <span className="text-chalk/60 text-[13px]">{store.priceNote}</span>}
+                </div>
+                <div className="mt-3">
+                  <Availability item={chosen} />
+                </div>
                 {item.variants && variant && (
-                  <fieldset className="mt-4">
-                    <legend className="text-chalk/55 text-[13px]">
+                  <fieldset className="mt-5">
+                    <legend className="text-chalk/60 text-[13px]">
                       {item.variantLabel ?? 'Version'}: <span className="text-chalk font-semibold">{variant.label}</span>
                     </legend>
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className={`mt-2 gap-2 ${compare ? 'grid grid-cols-2 sm:grid-cols-3' : 'flex flex-wrap'}`}>
                       {item.variants.map((v, i) => (
                         <button
                           key={v.sku}
                           type="button"
                           aria-pressed={i === vi}
-                          onClick={() => setPicked({ slug: item.slug, i })}
-                          className={`min-w-[7.5rem] rounded-2xl border-2 px-4 py-2.5 text-left transition-colors ${
+                          onClick={() => pick(i)}
+                          className={`rounded-2xl border-2 px-4 py-2.5 text-left transition-colors ${compare ? '' : 'min-w-[7.5rem]'} ${
                             i === vi ? 'border-gold bg-gold/15' : 'border-chalk/15 hover:border-chalk/40'
                           }`}
                         >
                           <span className="block text-sm font-bold">{v.label}</span>
-                          <span className="text-chalk/65 block text-[13px]">{inr(v.price)}</span>
+                          <span className="text-chalk/65 block text-[13px]">{v.price === null ? 'Ask for price' : inr(v.price)}</span>
                         </button>
                       ))}
                     </div>
-                    <p className="text-chalk/65 mt-2.5 text-[13px] leading-relaxed">{variant.note}</p>
+                    <p className="text-chalk/75 mt-2.5 text-[13px] leading-relaxed">{variant.note}</p>
+                    {compare && (
+                      <button type="button" onClick={() => scrollToId('versions', 112)} className="text-accent mt-2 text-[13px] font-semibold underline underline-offset-4">
+                        Compare all {item.variants.length} versions
+                      </button>
+                    )}
                   </fieldset>
                 )}
                 {item.anyColour && (
                   <p className="text-chalk/70 mt-3 text-[13px]">
-                    <span className="font-semibold">Any colour</span> — tell us yours when you order.
+                    <span className="font-semibold">Any colour.</span> Tell us yours when you order.
                   </p>
                 )}
-                <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <StockBadge item={item} />
-                  <span className="text-chalk/40 text-[12px]">SKU {chosen.sku}</span>
-                </div>
               </div>
 
               <div className="mt-6">
-                <BuyActions item={item} variant={variant} />
+                <BuyActions item={chosen} variant={variant} />
                 {item.part && (
-                  <>
-                    <div className="mt-5">
-                      <Promises />
-                    </div>
-                    <div className="mt-5">
-                      <QuotationLink item={item} />
-                    </div>
-                    <div className="mt-5">
-                      <KitSavesMore />
-                    </div>
-                  </>
+                  <div className="mt-5">
+                    <Promises />
+                  </div>
+                )}
+                {item.availability !== 'preorder' && (
+                  <div className="mt-5">
+                    <QuotationLink item={item} variant={variant} />
+                  </div>
+                )}
+                {item.part && (
+                  <div className="mt-5">
+                    <KitSavesMore />
+                  </div>
                 )}
               </div>
 
-              <ul className="text-chalk/60 mt-6 space-y-2 text-[13px]">
-                {[
-                  ...(item.availability === 'preorder'
-                    ? ['Not shipping yet. Join the waitlist and pay only when your unit is ready']
-                    : [...(item.part ? [] : [item.price && item.price >= store.shipping.freeAbove ? 'Free shipping' : freeShippingLine]), deliveryLineFor(item)]),
-                  `Country of origin: ${item.countryOfOrigin}`,
-                ].map((line) => (
-                  <li key={line} className="flex gap-2.5">
+              {mainSpecs.length > 0 && (
+                <dl className="mt-6 space-y-2 text-[13px] leading-relaxed">
+                  {mainSpecs.map(([k, v]) => (
+                    <div key={k} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3">
+                      <dt className="text-chalk/55">{k}</dt>
+                      <dd className="font-semibold">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {chosen.datasheet && (
+                <div className="mt-5">
+                  <DatasheetLink sheet={chosen.datasheet} />
+                </div>
+              )}
+
+              {item.availability !== 'preorder' && !item.part && (
+                <ul className="text-chalk/60 mt-6 space-y-2 text-[13px]">
+                  <li className="flex gap-2.5">
                     <span className="bg-chalk/25 mt-[7px] h-1 w-1 shrink-0 rounded-full" />
-                    {line}
+                    {chosen.price !== null && chosen.price >= store.shipping.freeAbove ? 'Free shipping' : freeShippingLine}
                   </li>
-                ))}
-                {item.availability !== 'preorder' && !item.part && (
                   <li className="flex gap-2.5">
                     <span className="bg-chalk/25 mt-[7px] h-1 w-1 shrink-0 rounded-full" />
                     <span>
@@ -400,26 +535,28 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                       </Link>
                     </span>
                   </li>
-                )}
-              </ul>
-
-              {item.highlights.length > 0 && (
-                <ul className="mt-6 space-y-2">
-                  {item.highlights.map((h) => (
-                    <li key={h} className="flex gap-2.5 text-sm">
-                      <span className="bg-gold mt-2 h-1.5 w-1.5 shrink-0 rounded-full" />
-                      <span className="text-chalk/75">{h}</span>
-                    </li>
-                  ))}
                 </ul>
               )}
             </div>
           </Reveal>
         </div>
 
+        <nav aria-label="On this page" className="border-chalk/10 mt-12 flex gap-2 overflow-x-auto border-b pb-3 [scrollbar-width:none]">
+          {sections.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => scrollToId(id, 112)}
+              className="border-chalk/15 text-chalk/75 hover:border-accent hover:text-accent min-h-10 shrink-0 rounded-full border px-4 text-[13px] font-semibold whitespace-nowrap transition-colors"
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
         {/* Details */}
-        <div className="mt-16 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <section>
+        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <section id="about" className="scroll-mt-28">
             <h2 className="flex items-center gap-3 text-xl sm:text-2xl">
               <span className="bg-gold h-5 w-1 rounded-full" />
               About this product
@@ -429,9 +566,19 @@ export function ProductPage({ item }: { item: CatalogItem }) {
                 <p key={d.slice(0, 24)}>{d}</p>
               ))}
             </div>
+            {item.highlights.length > 0 && (
+              <ul className="mt-6 space-y-2">
+                {item.highlights.map((h) => (
+                  <li key={h} className="flex gap-2.5 text-sm">
+                    <span className="bg-gold mt-2 h-1.5 w-1.5 shrink-0 rounded-full" />
+                    <span className="text-chalk/80">{h}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             {item.inBox.length > 0 && (
               <>
-                <h3 className="mt-8 text-base font-semibold">What's in the box</h3>
+                <h3 id="box" className="mt-8 scroll-mt-28 text-base font-semibold">What's in the box</h3>
                 <ul className="text-chalk/70 mt-3 list-disc space-y-1.5 pl-5 text-sm">
                   {item.inBox.map((x) => (
                     <li key={x}>{x}</li>
@@ -441,7 +588,7 @@ export function ProductPage({ item }: { item: CatalogItem }) {
             )}
           </section>
 
-          <section>
+          <section id="specs" className="scroll-mt-28">
             <h2 className="flex items-center gap-3 text-xl sm:text-2xl">
               <span className="bg-gold h-5 w-1 rounded-full" />
               Specifications
@@ -449,28 +596,35 @@ export function ProductPage({ item }: { item: CatalogItem }) {
             <table className="glass mt-5 w-full overflow-hidden text-left text-[13px]">
               <tbody className="relative z-10">
                 {[
-                  ['Brand', item.brand],
+                  ['Brand', chosen.brand],
                   ['Category', category.label],
                   ...specs,
                   ...(item.mpn ? [['Part number', item.mpn] as const] : []),
                   ['Country of origin', item.countryOfOrigin],
                 ].map(([k, v]) => (
                   <tr key={k} className="border-chalk/[0.07] border-b last:border-0">
-                    <th className="text-chalk/45 w-2/5 px-4 py-3 font-medium">{k}</th>
+                    <th className="text-chalk/60 w-2/5 px-4 py-3 font-medium">{k}</th>
                     <td className="text-chalk/80 px-4 py-3">{v}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            {chosen.datasheet && (
+              <div className="mt-4">
+                <DatasheetLink sheet={chosen.datasheet} />
+              </div>
+            )}
           </section>
         </div>
+
+        {compare && <CompareVersions item={item} picked={vi} onPick={pick} />}
 
         <div className="mt-16">
           <Reviews item={item} reviews={summary} />
         </div>
 
         <div className="mt-16">
-          <TrustStrip preorder={item.availability === 'preorder'} delivery={deliveryLineFor(item)} />
+          <TrustStrip preorder={item.availability === 'preorder'} delivery={chosen.price === null ? 'We confirm the delivery time on WhatsApp' : deliveryLineFor(item)} />
         </div>
 
         {more.length > 0 && (

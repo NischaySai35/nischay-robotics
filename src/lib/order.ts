@@ -7,9 +7,12 @@ import { servoPack, wires } from '@/content/wires'
 
 const wa = (lines: readonly string[]) => `${links.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`
 
+/** The chosen version's price, which may not be decided yet (null). */
+const priceOf = (p: CatalogItem, v?: Variant) => (v ? v.price : p.price)
+
 /** Exact product name, SKU, price and page link; the same lines open every message. */
 function productLines(p: CatalogItem, v?: Variant) {
-  const price = v?.price ?? p.price
+  const price = priceOf(p, v)
   return [
     `Product: ${p.name}${v ? `, ${v.label} version` : ''}`,
     `SKU: ${v?.sku ?? p.sku}`,
@@ -22,7 +25,7 @@ function productLines(p: CatalogItem, v?: Variant) {
 function orderLines(p: CatalogItem, v?: Variant) {
   const ask = p.price === null ? ['What it should hold or do: ', 'Robot it fits: '] : []
   return [
-    p.price === null ? 'Hi, I want a quote for:' : 'Hi, I want to order:',
+    priceOf(p, v) === null ? 'Hi, I want a quote for:' : 'Hi, I want to order:',
     ...productLines(p, v),
     '',
     'Name: ',
@@ -36,7 +39,7 @@ function orderLines(p: CatalogItem, v?: Variant) {
 export const whatsappOrder = (p: CatalogItem, v?: Variant) => wa(orderLines(p, v))
 
 export const emailOrder = (p: CatalogItem, v?: Variant) => {
-  const subject = `${p.price === null ? 'Quote' : 'Order'}: ${p.name}${v ? `, ${v.label}` : ''} (${v?.sku ?? p.sku})`
+  const subject = `${priceOf(p, v) === null ? 'Quote' : 'Order'}: ${p.name}${v ? `, ${v.label}` : ''} (${v?.sku ?? p.sku})`
   return `mailto:${contact.support}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(orderLines(p, v).join('\r\n'))}`
 }
 

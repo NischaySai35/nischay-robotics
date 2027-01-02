@@ -145,10 +145,10 @@ export const shareFacts: readonly string[] = kitList.map((k) => [k.name, k.line,
 
 /** SO-101 arms come in two servo voltages, each with its own price. */
 export const so101Prices = {
-  leaderFollower: { v7: 63999, v12: 70999 },
-  follower: { v7: 32999, v12: 36499 },
-  diyLeaderFollower: { v7: 58999, v12: 65999 },
-  diyFollower: { v7: 29999, v12: 33499 },
+  leaderFollower: { v7: 54299, v12: 61299 },
+  follower: { v7: 27999, v12: 31499 },
+  diyLeaderFollower: { v7: 41299, v12: 48299 },
+  diyFollower: { v7: 20999, v12: 24499 },
   printedPair: 6999,
   printedSingle: 3999,
 } as const

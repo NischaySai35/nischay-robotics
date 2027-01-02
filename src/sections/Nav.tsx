@@ -3,7 +3,7 @@ import { SearchIcon, SiteSearch } from '@/components/SiteSearch'
 import { Wordmark } from '@/components/ui/Logo'
 import { Link } from '@/components/ui/Link'
 import { ChannelIconView, DiscordIcon } from '@/components/ui/SocialIcons'
-import { inr, listed, productPath } from '@/content/catalog'
+import { hasPriceRange, inr, listed, productPath } from '@/content/catalog'
 import { announcement, channels, contact, links } from '@/content/site'
 import { wires } from '@/content/wires'
 import { useLocation } from '@/lib/router'
@@ -205,7 +205,7 @@ function ProductsMenu({ onPick }: { onPick: () => void }) {
                     <span className="text-chalk/50 mt-0.5 block truncate text-[12px]">{p.short}</span>
                   </span>
                   <span className={`shrink-0 text-[13px] ${p.price ? 'text-accent font-bold' : 'text-chalk/40 font-medium'}`}>
-                    {p.price ? `${p.variants ? 'From ' : ''}${inr(p.price)}` : p.availability === 'preorder' ? 'Pre-order' : 'On request'}
+                    {p.price ? `${hasPriceRange(p) ? 'From ' : ''}${inr(p.price)}` : p.availability === 'preorder' ? 'Pre-order' : 'On request'}
                   </span>
                 </Link>
               </li>

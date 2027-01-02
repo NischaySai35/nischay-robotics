@@ -6,7 +6,7 @@ import { CardPhotos, RenderTag } from '@/components/shop/CardPhotos'
 import { Link } from '@/components/ui/Link'
 import { ArrowIcon, Button } from '@/components/ui/primitives'
 import { cardPhotos, findProduct, imageAlt, imageNote, inr } from '@/content/catalog'
-import type { CatalogItem } from '@/content/catalog'
+import type { CatalogItem, Variant } from '@/content/catalog'
 import { promises } from '@/content/kitPages'
 import { canDrive, kitContents, kitList, kits, partIds, parts, saving, separatePrice, smallToLarge } from '@/content/prices'
 import type { Kit, KitId, PartId } from '@/content/prices'
@@ -165,11 +165,11 @@ export function CompareTable({ current }: { current?: KitId }) {
 
 /* -- Buy box ---------------------------------------------------------------- */
 
-export function QuotationLink({ item }: { item: CatalogItem }) {
+export function QuotationLink({ item, variant }: { item: CatalogItem; variant?: Variant }) {
   return (
     <p className="text-chalk/70 text-[13px]">
       Buying for a college, lab or company?{' '}
-      <a href={whatsappQuotation(item)} target="_blank" rel="noreferrer noopener" className="text-accent font-semibold underline underline-offset-4">
+      <a href={whatsappQuotation(item, variant)} target="_blank" rel="noreferrer noopener" className="text-accent font-semibold underline underline-offset-4">
         Ask us for a quotation.
       </a>
     </p>

@@ -47,6 +47,8 @@ export const store = {
     /** The same promise split for Google, which wants two numbers. The two must add up to deliveryDays. */
     handlingDays: [7, 9] as [number, number],
     transitDays: [3, 5] as [number, number],
+    /** Products on backorder (all SO-101 items): delivered within this many days (Nischay, 2027-01-02). Google's two maximums must add up to it. */
+    backorder: { days: 20, handlingDays: [12, 15] as [number, number], transitDays: [3, 5] as [number, number] },
     /** India only, all states and union territories. */
     country: 'IN',
   },
@@ -68,6 +70,9 @@ export const SHOP_DESCRIPTION = `Tetrobot Kit V1.0 Small ${rupees(kits.small.pri
 
 export const freeShippingLine = `Free shipping on orders over ${rupees(store.shipping.freeAbove)}`
 export const deliveryLine = `Delivered anywhere in India in ${store.shipping.deliveryDays.join('–')} days, shipped from Bengaluru`
+export const backorderLine = `Delivered anywhere in India within ${store.shipping.backorder.days} days, shipped from Bengaluru`
+/** For pages that speak about the whole shop, where both promises apply. */
+export const shopDeliveryLine = `Delivered anywhere in India in ${store.shipping.deliveryDays.join('–')} days. SO-101 items are on backorder: within ${store.shipping.backorder.days} days`
 
 /* -- Types ----------------------------------------------------------------- */
 
@@ -85,11 +90,12 @@ export const categories: Record<CategoryId, { label: string; blurb: string }> = 
 
 /**
  * - in_stock       → can be bought now
+ * - backorder      → can be ordered now, delivered within store.shipping.backorder.days
  * - out_of_stock   → listed, but not buyable right now
  * - preorder       → coming soon; visitors join the waitlist
  * - made_to_order  → built after you order; `price: null` means a quote per design
  */
-export type Availability = 'in_stock' | 'out_of_stock' | 'preorder' | 'made_to_order'
+export type Availability = 'in_stock' | 'backorder' | 'out_of_stock' | 'preorder' | 'made_to_order'
 
 /**
  * How someone buys it:
@@ -107,15 +113,22 @@ export type Checkout =
 export type Variant = {
   /** Short name on the button and on the card chip, e.g. '7.4V'. */
   label: string
-  /** Rupees, including all taxes. */
-  price: number
+  /** Rupees, including all taxes. `null` = not decided yet: shown as "Price on request", with no stock or delivery promise. */
+  price: number | null
   /** Stock code for this version. Must be unique. */
   sku: string
   /** One line under the buttons: who this version is for. */
   note: string
-  /** Spec rows that differ in this version; each replaces the row with the same name. */
+  /** Spec rows that differ in this version; each replaces the row with the same name, or is added on top. */
   specs?: readonly (readonly [string, string])[]
+  /** Photos of this version. Leave out when the product's photos fit every version. */
+  images?: readonly string[]
+  brand?: string
+  datasheet?: Datasheet
 }
+
+/** A PDF or maker's page with the technical data. */
+export type Datasheet = { label: string; url: string }
 
 export type CatalogItem = {
   /** URL name: /shop/<slug>. Lowercase-and-dashes; never change it once live. */
@@ -130,7 +143,8 @@ export type CatalogItem = {
   /**
    * Versions at different prices, CHEAPEST FIRST. `price` above must equal the
    * first one's price: cards, search and Google show it as "From ₹…", and the
-   * product page opens on it with buttons to switch.
+   * product page opens on it with buttons to switch. Versions without a price
+   * yet come after the ones with a price.
    */
   variants?: readonly Variant[]
   /** What the versions differ in, e.g. 'Servo voltage'. */
@@ -158,6 +172,8 @@ export type CatalogItem = {
   description: readonly string[]
   highlights: readonly string[]
   specs: readonly (readonly [string, string])[]
+  /** Link to the technical data, shown next to the buy button. */
+  datasheet?: Datasheet
   inBox: readonly string[]
   /** Required by Indian e-commerce rules. */
   countryOfOrigin: string
@@ -186,6 +202,10 @@ const r = renderSrc
 const v1 = (file: string) => `/products/tetrobot-v1/${file}`
 
 export const imageAlt: Readonly<Record<string, string>> = {
+  '/products/st3215/st3215-front.jpg': 'ST3215 12V serial bus servo with its brass output gear on top',
+  '/products/st3215/st3215-back.jpg': 'ST3215 servo from behind, with the free-turning shaft and the two cable sockets',
+  '/products/st3215/st3215-horn.jpg': 'ST3215 servo with a round metal horn fitted',
+  '/products/st3215/st3215-inside.jpg': 'Inside the ST3215 servo: motor, control board and cable sockets',
   [r('2027/kit-large-box.jpg')]: `Tetrobot Kit V1.0 Large in its open box, with the manual beside it: ${kitContentsText(kits.large)}`,
   [r('2027/kit-large-box-top.jpg')]: 'Tetrobot Kit V1.0 Large in its open box, seen from above',
   [r('2027/kit-large-parts.jpg')]: `Every part of the Tetrobot Kit V1.0 Large set out on a table: ${kitContentsText(kits.large)}, and the manual`,
@@ -272,6 +292,9 @@ const tetrobotSpecs = [
 const module_ = mod('module')
 const kit = mod('kit')
 
+/** Made from this file by scripts/so101_datasheet.ts. Run it again after changing an SO-101 fact. */
+const SO101_DATASHEET: Datasheet = { label: 'SO-101 datasheet (PDF)', url: '/datasheets/so101-nischay-robotics.pdf' }
+
 const SO101_CREDIT =
   'SO-101 is an open-source design by TheRobotStudio and Hugging Face (Apache-2.0); product photos are from that project. Built, calibrated and sold by Nischay Robotics.'
 
@@ -345,12 +368,12 @@ const SO101_ASSEMBLED_PROMISES = [
   'Assembled, calibrated and tested in LeRobot — we send you the test video before dispatch',
   'Setup call and WhatsApp support from our Bengaluru team',
   `${store.armWarrantyMonths}-month warranty on servos and electronics`,
-  `Delivered in ${store.shipping.deliveryDays.join('–')} days, printed in any colour you choose`,
+  `On backorder: delivered within ${store.shipping.backorder.days} days, printed in any colour you choose`,
 ] as const
 
 const SO101_DIY_PROMISES = [
   'Build help on WhatsApp from our Bengaluru team',
-  `Delivered in ${store.shipping.deliveryDays.join('–')} days, printed in any colour you choose`,
+  `On backorder: delivered within ${store.shipping.backorder.days} days, printed in any colour you choose`,
 ] as const
 
 const SO101_SPECS = [
@@ -705,7 +728,8 @@ export const catalog: readonly CatalogItem[] = [
     price: so101Prices.leaderFollower.v7,
     variants: so101Voltage('NR-SO101-LF', so101Prices.leaderFollower),
     variantLabel: 'Servo voltage',
-    availability: 'in_stock',
+    availability: 'backorder',
+    datasheet: SO101_DATASHEET,
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp', '/products/so101/SO101_Leader.webp'],
     short: 'The open-source LeRobot arm pair, assembled and calibrated: move the leader by hand, the follower copies it.',
@@ -740,7 +764,8 @@ export const catalog: readonly CatalogItem[] = [
     price: so101Prices.follower.v7,
     variants: so101Voltage('NR-SO101-F', so101Prices.follower),
     variantLabel: 'Servo voltage',
-    availability: 'in_stock',
+    availability: 'backorder',
+    datasheet: SO101_DATASHEET,
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp'],
     short: 'The SO-101 working arm on its own, assembled and calibrated — for code, AI policies, or a leader you already own.',
@@ -775,7 +800,8 @@ export const catalog: readonly CatalogItem[] = [
     price: so101Prices.diyLeaderFollower.v7,
     variants: so101Voltage('NR-SO101-LF-DIY', so101Prices.diyLeaderFollower),
     variantLabel: 'Servo voltage',
-    availability: 'in_stock',
+    availability: 'backorder',
+    datasheet: SO101_DATASHEET,
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp', '/products/so101/SO101_Leader.webp'],
     short: 'Every part for both SO-101 arms — printed parts, servos, driver boards and screws. You build it; we pre-check the parts.',
@@ -811,7 +837,8 @@ export const catalog: readonly CatalogItem[] = [
     price: so101Prices.diyFollower.v7,
     variants: so101Voltage('NR-SO101-F-DIY', so101Prices.diyFollower),
     variantLabel: 'Servo voltage',
-    availability: 'in_stock',
+    availability: 'backorder',
+    datasheet: SO101_DATASHEET,
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp'],
     short: 'Every part for one SO-101 follower arm — printed parts, 6 servos, driver board and screws. You build it.',
@@ -845,7 +872,8 @@ export const catalog: readonly CatalogItem[] = [
     category: 'arms',
     sku: 'NR-SO101-PRINT-LF',
     price: so101Prices.printedPair,
-    availability: 'in_stock',
+    availability: 'backorder',
+    datasheet: SO101_DATASHEET,
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Leader.webp', '/products/so101/SO101_Follower.webp'],
     short: 'All printed parts for both SO-101 arms, in PLA+ or PETG and your colour — cleaned and test-fitted. Bring your own servos.',
@@ -876,7 +904,8 @@ export const catalog: readonly CatalogItem[] = [
     category: 'arms',
     sku: 'NR-SO101-PRINT-1',
     price: so101Prices.printedSingle,
-    availability: 'in_stock',
+    availability: 'backorder',
+    datasheet: SO101_DATASHEET,
     checkout: { type: 'whatsapp' },
     images: ['/products/so101/SO101_Follower.webp', '/products/so101/SO101_Leader.webp'],
     short: 'Printed parts for one SO-101 arm — leader or follower, your choice — in PLA+ or PETG and your colour.',
@@ -997,9 +1026,12 @@ export const productPath = (p: Pick<CatalogItem, 'slug'>) => `/shop/${p.slug}`
 
 export const inr = rupees
 
+/** True when versions have different prices, so the lowest one must be shown with "From". */
+export const hasPriceRange = (p: Pick<CatalogItem, 'variants'>) => new Set(p.variants?.map((v) => v.price).filter((n) => n !== null)).size > 1
+
 /** '₹4,999', or 'from ₹29,999' when the product has versions; null when there is no price. */
 export const priceText = (p: Pick<CatalogItem, 'price' | 'variants'>) =>
-  p.price === null ? null : p.variants ? `from ${rupees(p.price)}` : rupees(p.price)
+  p.price === null ? null : hasPriceRange(p) ? `from ${rupees(p.price)}` : rupees(p.price)
 
 /** A product page's search-result description. Pre-orders never claim to ship. */
 export const metaDescription = (p: CatalogItem) => {
@@ -1009,14 +1041,15 @@ export const metaDescription = (p: CatalogItem) => {
     const k = kits[p.kit]
     return `${k.name}: ${kitContentsText(k)}. ${priced} ${k.notIncluded ?? k.madeToOrder ?? k.line}`
   }
-  return `${p.short} ${priced} ${p.availability === 'preorder' ? 'Not shipping yet.' : 'Ships from Bengaluru across India.'}`
+  return `${p.short} ${priced} ${p.availability === 'preorder' ? 'Not shipping yet.' : p.availability === 'backorder' ? `On backorder: delivered across India within ${store.shipping.backorder.days} days.` : 'Ships from Bengaluru across India.'}`
 }
 
 /** What to call a product's delivery, next to the buy button. */
-export const deliveryLineFor = (p: Pick<CatalogItem, 'stockNote'>) => p.stockNote ?? deliveryLine
+export const deliveryLineFor = (p: Pick<CatalogItem, 'stockNote' | 'availability'>) => p.stockNote ?? (p.availability === 'backorder' ? backorderLine : deliveryLine)
 
 export const availabilityLabel: Record<Availability, string> = {
   in_stock: 'In stock',
+  backorder: 'On backorder',
   out_of_stock: 'Out of stock',
   preorder: 'Pre-order · waitlist',
   made_to_order: 'Made to order',

@@ -13,7 +13,7 @@
    you.
    ========================================================================= */
 
-import { deliveryLine, store } from './catalog.ts'
+import { shopDeliveryLine, store } from './catalog.ts'
 import { kits, rupees } from './prices.ts'
 import { contact, founder } from './site.ts'
 
@@ -40,7 +40,7 @@ export const policies: readonly Policy[] = [
   {
     id: 'shipping',
     title: 'Shipping policy',
-    summary: `${deliveryLine}. Free over ${rupees(s.freeAbove)}. ${kits.mega.name} is made to order.`,
+    summary: `${shopDeliveryLine}. Free over ${rupees(s.freeAbove)}. ${kits.mega.name} is made to order.`,
     sections: [
       {
         heading: 'Where we ship',
@@ -57,7 +57,8 @@ export const policies: readonly Policy[] = [
         heading: 'How long it takes',
         body: [
           `Orders are delivered in ${s.deliveryDays.join('–')} days. That includes building, testing and packing your order, and the courier from Bengaluru.`,
-          `${kits.mega.name} is the exception. ${kits.mega.madeToOrder}`,
+          `SO-101 arms, DIY kits and printed parts are on backorder. They are delivered within ${s.backorder.days} days.`,
+          `${kits.mega.name} is made to order, without a fixed time. We confirm the delivery date on WhatsApp.`,
           'You get the tracking number by email or WhatsApp as soon as it ships.',
         ],
       },

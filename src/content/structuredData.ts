@@ -27,6 +27,7 @@ export type ReviewSummary = {
 
 const AVAILABILITY: Record<Availability, string> = {
   in_stock: 'https://schema.org/InStock',
+  backorder: 'https://schema.org/BackOrder',
   out_of_stock: 'https://schema.org/OutOfStock',
   preorder: 'https://schema.org/PreOrder',
   made_to_order: 'https://schema.org/MadeToOrder',
@@ -80,6 +81,7 @@ const returnPolicyJsonLd = () => ({
 function offerJsonLd(p: CatalogItem, siteUrl: string) {
   if (p.price === null || p.availability === 'preorder') return null
   const price = p.variants?.[0].price ?? p.price
+  const time = p.availability === 'backorder' ? store.shipping.backorder : store.shipping
   return {
     '@type': 'Offer',
     url: `${siteUrl}/shop/${p.slug}`,
@@ -97,8 +99,8 @@ function offerJsonLd(p: CatalogItem, siteUrl: string) {
       ...(p.availability !== 'made_to_order' && {
         deliveryTime: {
           '@type': 'ShippingDeliveryTime',
-          handlingTime: days(store.shipping.handlingDays),
-          transitTime: days(store.shipping.transitDays),
+          handlingTime: days(time.handlingDays),
+          transitTime: days(time.transitDays),
         },
       }),
     },

@@ -32,7 +32,7 @@ import madeShare from '../src/content/share.json' with { type: 'json' }
 import madeThumbs from '../src/content/thumbs.json' with { type: 'json' }
 import { shareFacts } from '../src/content/prices.ts'
 import { createServer, loadEnv } from 'vite'
-import { SHOP_DESCRIPTION, availabilityLabel, categories, isShoppable, listed, metaDescription, priceText, store } from '../src/content/catalog.ts'
+import { SHOP_DESCRIPTION, availabilityLabel, backorderLine, categories, isShoppable, listed, metaDescription, priceText, store } from '../src/content/catalog.ts'
 import type { CatalogItem } from '../src/content/catalog.ts'
 import { docToText, facts, faq, plain, posts, publishedDocs, social } from '../src/content/docs.ts'
 import { policies } from '../src/content/policies.ts'
@@ -406,13 +406,14 @@ function llmsFullTxt() {
     [
       `### ${p.name}`,
       `URL: ${u(`/shop/${p.slug}`)}`,
-      `Price: ${p.variants ? p.variants.map((v) => `${v.label} ₹${v.price.toLocaleString('en-IN')}`).join(', ') + ' (inclusive of all taxes)' : p.price ? `₹${p.price.toLocaleString('en-IN')} (inclusive of all taxes)` : 'on request'} · ${availabilityLabel[p.availability]}${p.stockNote ? ` (${p.stockNote})` : ''}`,
+      `Price: ${p.variants ? p.variants.map((v) => `${v.label} ${v.price === null ? 'on request' : `₹${v.price.toLocaleString('en-IN')}`}`).join(', ') + ' (inclusive of all taxes)' : p.price ? `₹${p.price.toLocaleString('en-IN')} (inclusive of all taxes)` : 'on request'} · ${availabilityLabel[p.availability]}${p.stockNote ? ` (${p.stockNote})` : p.availability === 'backorder' ? ` (${backorderLine})` : ''}`,
       ...(p.inBox.length ? [`In the box: ${p.inBox.join('; ')}`] : []),
       '',
       p.short,
       '',
       ...p.description,
       ...(p.specs.length ? ['', ...p.specs.map(([k, v]) => `- ${k}: ${v}`)] : []),
+      ...(p.variants ?? []).map((v) => `- ${v.label}: ${v.note} ${(v.specs ?? []).map(([k, x]) => `${k} ${x}`).join('; ')}`),
     ].join('\n'),
   )
   return `# Nischay Robotics — full text

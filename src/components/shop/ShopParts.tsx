@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Link } from '@/components/ui/Link'
-import { availabilityLabel, categories, inr, productPath } from '@/content/catalog'
+import { availabilityLabel, categories, hasPriceRange, inr, productPath } from '@/content/catalog'
 import { CardPhotos } from '@/components/shop/CardPhotos'
 import { kits, saving, separatePrice } from '@/content/prices'
 import type { CatalogItem } from '@/content/catalog'
@@ -95,7 +95,7 @@ export function Price({ item, large = false, exact = false }: { item: CatalogIte
   const kit = item.kit && kits[item.kit]
   return (
     <span className="flex flex-wrap items-baseline gap-x-2">
-      {item.variants && !exact && <span className="text-chalk/50 text-[12px] font-semibold">From</span>}
+      {hasPriceRange(item) && !exact && <span className="text-chalk/50 text-[12px] font-semibold">From</span>}
       <span className={`text-gold-grad font-display font-bold ${large ? 'text-4xl' : 'text-xl'}`}>{inr(item.price)}</span>
       {kit && (
         <span className={`block w-full ${large ? 'mt-1 text-[15px]' : 'mt-0.5 text-[12px]'}`}>
@@ -111,7 +111,7 @@ export function StockBadge({ item }: { item: CatalogItem }) {
   const tone =
     item.availability === 'in_stock'
       ? 'bg-zest/15 text-zest'
-      : item.availability === 'preorder' || item.availability === 'made_to_order'
+      : item.availability === 'preorder' || item.availability === 'made_to_order' || item.availability === 'backorder'
         ? 'bg-gold/15 text-accent'
         : 'bg-chalk/10 text-chalk/55'
   return (

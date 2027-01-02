@@ -8,7 +8,7 @@ import { WiresCard } from '@/components/wires/WiresCard'
 import { useReviewSummaries } from '@/lib/reviews'
 import { Link } from '@/components/ui/Link'
 import { Reveal } from '@/components/ui/primitives'
-import { SHOP_DESCRIPTION, categories, deliveryLine, freeShippingLine, listed, store } from '@/content/catalog'
+import { SHOP_DESCRIPTION, categories, freeShippingLine, listed, shopDeliveryLine, store } from '@/content/catalog'
 import type { CatalogItem, CategoryId } from '@/content/catalog'
 import { findDepartment, tileNames } from '@/content/departments'
 import { links } from '@/content/site'
@@ -26,7 +26,7 @@ const SORTS: Record<Sort, string> = {
 }
 
 /** The promises every product page repeats — the strip under robu.in's header. Pre-orders promise no delivery or returns. */
-export function TrustStrip({ preorder = false, delivery = deliveryLine }: { preorder?: boolean; delivery?: string }) {
+export function TrustStrip({ preorder = false, delivery = shopDeliveryLine }: { preorder?: boolean; delivery?: string }) {
   const items = [
     ...(preorder
       ? [{ title: 'Not shipping yet', body: 'Join the waitlist and pay only when your unit is ready' }]
