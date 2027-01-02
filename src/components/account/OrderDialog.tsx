@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/primitives'
 import { Link } from '@/components/ui/Link'
 import { inr, store } from '@/content/catalog'
 import type { CatalogItem, Variant } from '@/content/catalog'
-import { PRINT_ORDERS_LIVE } from '@/content/switches'
+import { ORDER_MAIL_LIVE } from '@/content/switches'
 import { mailNewOrder } from '@/lib/account/mail'
 import { whatsappPlaced } from '@/lib/account/orderContext'
 import type { SignedIn } from '@/lib/account/store'
@@ -134,8 +134,8 @@ export default function OrderDialog({ item, variant, print, onClose: closeNow }:
       const s = await accountStore()
       const mine = saved?.uid === ready.user.uid ? saved : null
       const order = mine ?? (await s.placeOrder(ready.user, customer, { items: [line], address, note, ...(print && { print: packJob(print.job) }) }))
-      // Goes live together with the print orders, and with its line in the privacy policy.
-      if (PRINT_ORDERS_LIVE && !mine) void mailNewOrder(order)
+      // After the order is saved, and never awaited: a mail that fails changes nothing for the customer.
+      if (ORDER_MAIL_LIVE && !mine) void Promise.resolve().then(() => mailNewOrder(order)).catch(() => {})
       if (print) {
         setSaved(order)
         unsent = { job: packJob(print.job), order }
