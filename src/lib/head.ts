@@ -1,5 +1,6 @@
 // REUSE-CHECKED: document.title|meta|canonical|head -> only bare `document.title =` in App.tsx and PageShell; nothing kept description/canonical in step.
 
+import { snippet } from '@/lib/snippet'
 import { useEffect } from 'react'
 import { seo } from '@/content/site'
 
@@ -38,9 +39,10 @@ export function usePageMeta({
   useEffect(() => {
     const url = seo.url + (path === '/' ? '/' : path)
     document.title = title
-    setMeta('name', 'description', description)
+    const short = snippet(description)
+    setMeta('name', 'description', short)
     setMeta('property', 'og:title', title)
-    setMeta('property', 'og:description', description)
+    setMeta('property', 'og:description', short)
     setMeta('property', 'og:url', url)
     setMeta('name', 'robots', noindex ? 'noindex' : 'index, follow')
     setMeta('property', 'og:image', seo.url + (image ?? seo.shareImage))

@@ -7,13 +7,13 @@ import { useOrderButton } from '@/lib/account/orderContext'
 
 /**
  * One line under an Order button: what happens with the money.
- * The same words as the order window, so nobody is surprised there.
+ * A confirmed order is paid with the link in My orders.
  * Shows nothing while the button still opens WhatsApp.
  */
 export function PayNote({ item, variant, className = '' }: { item: CatalogItem; variant?: Variant; className?: string }) {
   const order = useOrderButton(item, variant)
   if (!order.saved) return null
-  return <p className={`text-chalk/65 text-[13px] leading-relaxed ${className}`}>No payment now. We confirm your order on WhatsApp and then tell you how to pay.</p>
+  return <p className={`text-chalk/65 text-[13px] leading-relaxed ${className}`}>No payment now. We confirm your order first, then you pay with a secure link.</p>
 }
 
 /** An Order button for one product. `children` come after the words, e.g. an arrow. */

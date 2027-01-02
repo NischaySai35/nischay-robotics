@@ -2,8 +2,8 @@ import { createContext, useContext } from 'react'
 
 /**
  * Opens the waitlist modal, optionally preselecting a product slug.
- * With `upcoming` (names from content/upcoming.ts) it becomes "Tell me when
- * it is here": the visitor picks one of those names instead of a product.
+ * With `upcoming` (names from content/upcoming.ts) it becomes "Notify
+ * me": the visitor picks one of those names instead of a product.
  */
 export type OpenWaitlist = (productSlug?: string, upcoming?: readonly string[]) => void
 

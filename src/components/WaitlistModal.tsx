@@ -168,7 +168,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
                         <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </div>
-                    <h3 className="mt-5 text-2xl">{copy.success}</h3>
+                    <h3 className="mt-5 text-2xl">{upcoming.length ? copy.notifyDone : copy.success}</h3>
                     <p className="text-chalk/60 mx-auto mt-3 max-w-sm text-sm leading-relaxed">
                       {upcoming.length ? copy.notifySuccess : copy.successBlurb}
                     </p>
@@ -303,7 +303,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
                           rows={3}
                           maxLength={LIMITS.message}
                           className={`${field} resize-none`}
-                          placeholder={upcoming.length ? 'Your answer helps us choose what to make first.' : 'Your answer helps us choose which tool tip to make first.'}
+                          placeholder={upcoming.length ? 'It helps us choose what to make first.' : 'Your answer helps us choose which tool tip to make first.'}
                         />
                       </label>
                     </div>
@@ -323,7 +323,7 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
                       disabled={phase === 'sending'}
                       className="from-sun via-gold to-ember text-onbrand mt-7 w-full rounded-full bg-gradient-to-br py-3.5 text-sm font-bold shadow-[0_10px_36px_-10px_rgba(255,201,60,0.75)] transition-all disabled:opacity-60"
                     >
-                      {phase === 'sending' ? 'Adding you…' : upcoming.length ? 'Tell me when it is here' : 'Join the waitlist'}
+                      {phase === 'sending' ? 'Adding you…' : upcoming.length ? 'Notify me' : 'Join the waitlist'}
                     </button>
 
                     {!isFirebaseConfigured && !isEmailConfigured && (
