@@ -62,8 +62,8 @@ const OFF_FIRST: Step = {
   body: `Start with a charged Master Box and the app on your device: the [Getting started page](${START}) shows how. Every part is joined and taken off with the switch **off**. Joining with the power on can destroy the electronics. Read the [safety page](${SAFETY}) once before your first build.`,
 }
 
-const JOIN_HOW = 'Push it on straight and fully.'
-const JOIN_ALL = 'Push each one on straight and fully.'
+const JOIN_HOW = 'Line up the marks on the two faces and push it straight on until it locks.'
+const JOIN_ALL = 'For each one, line up the marks on the two faces and push it straight on until it locks.'
 
 const SWITCH_ON: Step = {
   title: 'Switch on and connect the app',
@@ -72,7 +72,7 @@ const SWITCH_ON: Step = {
 
 const CHECK_SHAPE = (what: string): Step => ({
   title: 'Check that the app sees every part',
-  body: `Open ${APP.shape}. You should see ${what}. Is a part missing? Switch off, push that part on again, switch on and wait 15 seconds.`,
+  body: `Open ${APP.shape}. You should see ${what}. Is a part missing? Switch off, take that part off, push it on again until it locks, switch on and wait 15 seconds.`,
 })
 
 const WAKE: Step = {
@@ -82,7 +82,7 @@ const WAKE: Step = {
 
 const FINISH: Step = {
   title: 'When you are done',
-  body: 'Bring the robot to a pose where nothing can fall, then switch the Master Box off. To build the next shape, take the parts off with the switch off. The app finds the new shape by itself.',
+  body: 'Bring the robot to a pose where nothing can fall, then switch the Master Box off. To build the next shape, take the parts off with the switch off: press all four buttons on the connector and pull the part straight off. The app finds the new shape by itself.',
 }
 
 const STOP_NOTE_WHEELS = '**To stop at once:** let go of the stick. If that is not enough, press the emergency stop on the Master Box or **E-STOP** in the app (space bar or Esc on a computer).'
@@ -151,7 +151,7 @@ export const buildGuides = {
     build: [
       OFF_FIRST,
       { title: 'Lay the Master Box flat on the floor', body: 'Lay it down with the power switch facing up. All four connector faces now point sideways: two end faces and two side faces.' },
-      { title: 'Join a Mecanum Wheel Tip on each face', body: `Four faces, four wheels: the robot looks like a plus sign. ${JOIN_ALL} A wheel tip joins like a module and has its own motor.` },
+      { title: 'Join a Mecanum Wheel Tip on each face', body: `Four faces, four wheels: the robot looks like a plus sign. ${JOIN_ALL} A wheel tip joins like a module and has its own motor. Each wheel tip is marked left or right.` },
       { title: 'Check that it stands on all four wheels', body: 'All four wheels touch the floor and the Master Box hangs between them. Nothing else touches the floor.' },
       SWITCH_ON,
       CHECK_SHAPE('the hub (that is the Master Box) with a wheel on each of its four faces'),
@@ -160,7 +160,7 @@ export const buildGuides = {
       { title: 'Open the drive page', body: `Open ${APP.capabilities}. The app works out the drive from the shape you built and says in one line what this robot can do, for example “It drives every way.”` },
       { title: 'Drive slowly first', body: 'Drag the stick a little and the robot goes that way. Let go and it stops. The buttons around the stick drive or turn for as long as you hold them.' },
       { title: 'Sideways and turning', body: 'Mecanum wheels have small rollers, so this rover also drives sideways and turns on the spot. Try each move on its own before you mix them.' },
-      { title: 'If the app gives a wheel tip', body: 'Mecanum wheels come as left-hand and right-hand wheels. With some mixes the robot loses one move. It still drives, and the app names the two wheels to exchange to get every move. Switch off before you exchange them.' },
+      { title: 'If the app gives a wheel tip', body: 'Mecanum wheels come as left-hand and right-hand wheels, and each wheel tip is marked. With some mixes the robot loses one move. It still drives, and the app names the two wheels to exchange to get every move. Switch off before you exchange them.' },
       FINISH,
     ],
     notes: [
@@ -279,11 +279,13 @@ export const gettingStartedSections: readonly DocSection[] = [
       {
         steps: [
           { title: 'Switch off', body: 'Always join and take off parts with the Master Box switched **off**.' },
-          { title: 'Join the parts by hand', body: 'Every part has the same connector face, so any part fits any other. Push each part on straight and fully. There are no wires to plug: power and signal pass through the connectors.' },
+          { title: 'Join the parts by hand', body: 'Every part has the same connector face, so any part fits any other. Line up the marks on the two faces and push the part straight on until it locks. No tools, no screws and no wires: power and signal pass through the connectors.' },
+          { title: 'Take a part off', body: 'Press all four buttons on the connector and pull the part straight off. Do not twist it or pull it without pressing the buttons.' },
           { title: 'Pick a first build', body: `A good start: the [rover](${ROVER_PATH}) if your kit has wheels, or the [pick-and-place arm](/build/pick-and-place-arm). ${kits.small.size} kit: ${kits.small.notIncluded}` },
           { title: 'Put it down safely', body: 'On the floor or a wide table, away from the edge. Fingers, hair and loose clothes stay away from the joints, the gripper and the wheels.' },
         ],
       },
+      { image: { src: '/products/tetrobot-renders/2027/cylinder-module-front.jpg', alt: 'A TETROBOT Cylinder Module with its connector face on top and the ribbed release buttons on the connector ring', caption: 'The connector face is on top. The ribbed buttons on the ring release the part.' } },
       { p: '**Never turn a twist joint by hand more than half a turn from straight**, even when the robot is off. The wires inside can break. If it feels stiff, do not force it.' },
     ],
   },
