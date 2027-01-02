@@ -36,7 +36,8 @@ import { SHOP_DESCRIPTION, availabilityLabel, backorderLine, categories, isShopp
 import type { CatalogItem } from '../src/content/catalog.ts'
 import { ROVER_PATH } from '../src/content/drafts.ts'
 import { docToText, facts, faq, plain, posts, publishedDocs, social } from '../src/content/docs.ts'
-import { policies } from '../src/content/policies.ts'
+import { policies, policyDescription } from '../src/content/policies.ts'
+import { snippet } from '../src/lib/snippet.ts'
 import { ACCOUNTS_LIVE } from '../src/content/switches.ts'
 import { keepOldAssets } from './keep-assets.ts'
 import { SHOP_TITLE_TEXT, contact, pageDescription, pageTitle, pages, seo } from '../src/content/site.ts'
@@ -207,7 +208,7 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
     list.push({
       path: `/policies/${p.id}`,
       title: `${p.title} — Nischay Robotics`,
-      description: p.summary,
+      description: policyDescription(p),
       priority: 0.3,
     })
   }
@@ -229,13 +230,14 @@ const GLOBAL_LD = { 'ld-org': organizationJsonLd(seo.url), 'ld-website': website
 function render(base: string, r: Route, body = '') {
   const url = seo.url + (r.path === '/' ? '/' : r.path)
   let html = base.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(r.title)}</title>`)
-  html = setMeta(html, 'name', 'description', r.description)
+  const short = snippet(r.description)
+  html = setMeta(html, 'name', 'description', short)
   html = setMeta(html, 'property', 'og:title', r.title)
-  html = setMeta(html, 'property', 'og:description', r.description)
+  html = setMeta(html, 'property', 'og:description', short)
   html = setMeta(html, 'property', 'og:url', url)
   html = setMeta(html, 'property', 'og:type', r.ogType ?? 'website')
   html = setMeta(html, 'name', 'twitter:title', r.title)
-  html = setMeta(html, 'name', 'twitter:description', r.description)
+  html = setMeta(html, 'name', 'twitter:description', short)
   if (r.noindex) html = setMeta(html, 'name', 'robots', 'noindex, follow')
   if (r.image) {
     html = setMeta(html, 'property', 'og:image', seo.url + r.image)

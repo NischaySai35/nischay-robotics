@@ -82,7 +82,7 @@ function NotFound() {
         <div className="relative z-10">
           <p className="text-gold-grad font-display text-5xl font-bold">404</p>
           <h1 className="mt-4 text-2xl">This page changed shape.</h1>
-          <p className="text-chalk/55 mt-3 text-sm">It doesn't exist — or it moved when the site got its pages.</p>
+          <p className="text-chalk/55 mt-3 text-sm">This address does not exist, or the page has moved.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-2.5">
             <Link to="/shop" className="from-sun via-gold to-ember text-onbrand inline-block rounded-full bg-gradient-to-br px-6 py-3 text-sm font-semibold">
               Go to the shop

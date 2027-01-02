@@ -37,6 +37,9 @@ export type Policy = {
 const s = store.shipping
 const r = store.returns
 
+/** For search results: the summary, then whose policy it is. The summary alone is too short to say that. */
+export const policyDescription = (p: Policy) => `${p.summary} ${p.title} of Nischay Robotics, Bengaluru, India.`
+
 export const policies: readonly Policy[] = [
   {
     id: 'shipping',

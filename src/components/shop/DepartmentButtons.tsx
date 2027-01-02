@@ -111,7 +111,7 @@ export function UpcomingList({ title, names, className = 'mt-5' }: { title: stri
       <p className="text-chalk/60 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px] font-semibold">
         {title}
         <button type="button" onClick={() => join(undefined, names)} className="text-accent hover:text-sun font-semibold underline underline-offset-4">
-          Tell me when one is here
+          Notify me
         </button>
       </p>
       <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">

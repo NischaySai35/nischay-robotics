@@ -611,7 +611,7 @@ export const docs: readonly Doc[] = [
       path: ROVER_PATH,
       label: 'Rover',
       title: 'Build a Four-Wheel Rover with TETROBOT (was the Two-Wheel Rover Guide)',
-      description: 'The four-wheel rover guide, earlier called the two-wheel rover. Step by step: four Mecanum Wheel Tips on the TETROBOT Master Box make a rover that drives forward, sideways and turns. Then add an arm with a gripper.',
+      description: 'Step by step: four Mecanum Wheel Tips on the TETROBOT Master Box make a rover that drives forward, sideways and turns. Then add an arm with a gripper. Earlier called the two-wheel rover guide.',
       h1: 'Build a four-wheel rover',
       lead: 'Four Mecanum Wheel Tips on the Master Box: the smallest TETROBOT that drives. Then the same rover with an arm and a gripper.',
       about: 'This guide was called the 2-wheel rover before. The rover stands on four wheels, so that is its name now. The cross rover is the quickest TETROBOT build: the Master Box and four Mecanum Wheel Tips, no modules. It drives forward, sideways and turns on the spot. Further down, the same wheels carry an arm with a gripper.',

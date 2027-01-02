@@ -2,13 +2,14 @@
 
 import { Link } from '@/components/ui/Link'
 import { policies } from '@/content/policies'
+import { policyDescription } from '@/content/policies'
 import type { Policy } from '@/content/policies'
 import { usePageMeta } from '@/lib/head'
 
 export function PolicyPage({ policy }: { policy: Policy }) {
   usePageMeta({
     title: `${policy.title} — Nischay Robotics`,
-    description: policy.summary,
+    description: policyDescription(policy),
     path: `/policies/${policy.id}`,
   })
 
