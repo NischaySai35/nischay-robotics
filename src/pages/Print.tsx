@@ -1,9 +1,10 @@
 import { PrintStudio } from '@/components/print/PrintStudio'
+import { UpcomingTile } from '@/components/print/Upcoming'
 import { Link } from '@/components/ui/Link'
 import { Reveal } from '@/components/ui/primitives'
 import { store } from '@/content/catalog'
 import { printPrices, rupees } from '@/content/prices'
-import { BED, materials, print } from '@/content/print'
+import { BED, materials, print, upcoming } from '@/content/print'
 import { usePageMeta } from '@/lib/head'
 
 const facts = [
@@ -57,7 +58,17 @@ export function PrintPage() {
           ))}
         </ul>
 
-        <div className="text-chalk/65 mt-8 max-w-3xl space-y-2 text-[13px] leading-relaxed">
+        <h2 className="mt-12 text-2xl font-bold sm:text-3xl">Upcoming</h2>
+        <p className="text-chalk/65 mt-1.5 text-sm">We plan to add these, and many more colours. You can't order them yet.</p>
+        <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          {[...upcoming.methods, ...upcoming.materials, ...upcoming.extras].map((u) => (
+            <li key={u.label} className="h-full">
+              <UpcomingTile {...u} />
+            </li>
+          ))}
+        </ul>
+
+        <div className="text-chalk/65 mt-12 max-w-3xl space-y-2 text-[13px] leading-relaxed">
           <p>The smallest order is {rupees(printPrices.minOrder)} of printing. One big part or several small ones together both count.</p>
           <p>Your file stays on your device while the price is worked out. We get it only when you send it to us on WhatsApp. The weight is a close estimate. We check your file and confirm the price before you pay.</p>
           <p>

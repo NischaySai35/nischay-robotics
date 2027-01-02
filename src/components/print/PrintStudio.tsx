@@ -3,10 +3,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowIcon } from '@/components/ui/primitives'
+import { UpcomingColours, UpcomingTile } from '@/components/print/Upcoming'
 import type { Shown } from '@/components/print/PrintScene'
 import { store } from '@/content/catalog'
 import { printPrices, rupees } from '@/content/prices'
-import { BED, PRINT_FORMATS, PRINT_LIMITS, finishes, materials, strengths } from '@/content/print'
+import { BED, PRINT_FORMATS, PRINT_LIMITS, finishes, materials, strengths, upcoming } from '@/content/print'
 import type { Finish, MaterialId, Strength } from '@/content/print'
 import { QUARTER, arrange, bestTurn, bounds, fits, scaled, turned, volume } from '@/lib/print/mesh'
 import type { Tri } from '@/lib/print/mesh'
@@ -548,8 +549,17 @@ export function PrintStudio() {
       {/* Right: choices and the price */}
       <div className="border-chalk/10 min-w-0 border-t p-4 sm:p-6 lg:border-t-0 lg:border-l">
         <fieldset className="min-w-0 pb-5">
-          <legend className="float-left mb-3 w-full text-base font-bold">Material</legend>
+          <legend className="float-left mb-3 w-full text-base font-bold">Printing</legend>
           <div className="clear-both grid grid-cols-2 gap-2">
+            <Choice name="method" on pick={() => {}} label="FDM" hint="Plastic, layer by layer" />
+            {upcoming.methods.map((u) => (
+              <UpcomingTile key={u.label} {...u} />
+            ))}
+          </div>
+        </fieldset>
+
+        <Step title="Material">
+          <div className="grid grid-cols-2 gap-2">
             {materials.map((m) => (
               <Choice
                 key={m.id}
@@ -564,7 +574,12 @@ export function PrintStudio() {
               />
             ))}
           </div>
-        </fieldset>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {upcoming.materials.map((u) => (
+              <UpcomingTile key={u.label} {...u} />
+            ))}
+          </div>
+        </Step>
 
         <Step title="Colour" value={parts.some((p) => p.colour && p.colour !== colour && mat.colours.some((c) => c.id === p.colour)) ? 'mixed' : undefined}>
           <Swatches
@@ -577,12 +592,16 @@ export function PrintStudio() {
               setParts((all) => all.map((p) => ({ ...p, colour: null })))
             }}
           />
+          <UpcomingColours colours={upcoming.colours[material]} />
         </Step>
 
         <Step title="Strength">
           <div className="grid grid-cols-2 gap-2">
             {strengths.map((s) => (
               <Choice key={s.id} name="strength" on={strength === s.id} pick={() => setStrength(s.id)} label={s.label} hint={s.hint} />
+            ))}
+            {upcoming.strengths.map((u) => (
+              <UpcomingTile key={u.label} {...u} />
             ))}
           </div>
         </Step>
@@ -592,6 +611,9 @@ export function PrintStudio() {
             {finishes.map((f) => (
               <Choice key={f.id} name="finish" on={finish === f.id} pick={() => setFinish(f.id)} label={f.label} hint={f.hint} />
             ))}
+            {upcoming.finishes.map((u) => (
+              <UpcomingTile key={u.label} {...u} />
+            ))}
           </div>
         </Step>
 
@@ -600,6 +622,14 @@ export function PrintStudio() {
             {anyOwnSupports && <Choice name="supports" on={supports === 'file'} pick={() => setSupports('file')} label="From my file" hint="As you set them" />}
             <Choice name="supports" on={supports === 'auto'} pick={() => setSupports('auto')} label="Automatic" hint="Only where needed" />
             <Choice name="supports" on={supports === 'none'} pick={() => setSupports('none')} label="None" hint="Parts in the air may fail" />
+          </div>
+        </Step>
+
+        <Step title="Extras">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {upcoming.extras.map((u) => (
+              <UpcomingTile key={u.label} {...u} />
+            ))}
           </div>
         </Step>
 

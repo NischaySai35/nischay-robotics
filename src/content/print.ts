@@ -55,6 +55,55 @@ export const materials: readonly Material[] = [
   { id: 'tpu', label: 'TPU', hint: 'Bends like rubber. For grips and springs.', perGram: printPrices.tpu, colours: [{ id: 'green', label: 'Green', hex: '#35a853' }] },
 ]
 
+/**
+ * Shown grey, can't be picked: things Nischay may offer later (his wish, 2027-01-02).
+ * Names only. No price, date or numbers here until he offers it; then it moves to the lists above and below.
+ */
+export const upcoming = {
+  methods: [{ label: 'SLA resin printing', hint: 'Very fine detail' }],
+  materials: [
+    { label: 'PETG', hint: 'Tougher than PLA' },
+    { label: 'ABS', hint: 'Takes more heat' },
+    { label: 'ASA', hint: 'For outdoors' },
+    { label: 'Nylon', hint: 'For gears and hinges' },
+    { label: 'Carbon fibre', hint: 'Stiff and light' },
+    { label: 'Wood PLA', hint: 'Looks like wood' },
+  ],
+  colours: {
+    pla: [
+      { label: 'Black', hex: '#1d1d1f' },
+      { label: 'Grey', hex: '#8b8f96' },
+      { label: 'Orange', hex: '#f07c1f' },
+      { label: 'Green', hex: '#35a853' },
+      { label: 'Light blue', hex: '#62c3ee' },
+      { label: 'Purple', hex: '#7c4bc4' },
+      { label: 'Pink', hex: '#ee7fb0' },
+      { label: 'Brown', hex: '#7d5236' },
+      { label: 'Silk gold', hex: '#c9a13b' },
+      { label: 'Silk silver', hex: '#c3c7cc' },
+      { label: 'Glow in the dark', hex: '#d5f5c0' },
+    ],
+    tpu: [
+      { label: 'Black', hex: '#1d1d1f' },
+      { label: 'White', hex: '#f4f2ec' },
+      { label: 'Clear', hex: '#e4eef2' },
+      { label: 'Red', hex: '#d93636' },
+      { label: 'Blue', hex: '#2f6fe0' },
+      { label: 'Yellow', hex: '#f5c518' },
+    ],
+  },
+  strengths: [{ label: 'Solid', hint: 'Filled all the way' }],
+  finishes: [{ label: 'Extra smooth', hint: 'The thinnest layers' }],
+  extras: [
+    { label: 'Many colours in one print' },
+    { label: 'Bigger parts in one piece' },
+    { label: 'Sanding' },
+    { label: 'Painting' },
+    { label: 'Metal thread inserts' },
+    { label: 'Joining the parts for you' },
+  ],
+} as const satisfies { [k: string]: readonly { label: string; hint?: string }[] | Record<MaterialId, readonly { label: string; hex: string }[]> }
+
 export type Strength = 'normal' | 'strong'
 export const strengths: readonly { id: Strength; label: string; hint: string }[] = [
   { id: 'normal', label: 'Normal', hint: '2 walls, 15% filled' },
