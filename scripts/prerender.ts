@@ -37,6 +37,7 @@ import type { CatalogItem } from '../src/content/catalog.ts'
 import { docToText, facts, faq, plain, posts, publishedDocs, social } from '../src/content/docs.ts'
 import { policies } from '../src/content/policies.ts'
 import { contact, pages, seo } from '../src/content/site.ts'
+import { wires } from '../src/content/wires.ts'
 import {
   breadcrumbJsonLd,
   docJsonLd,
@@ -153,6 +154,14 @@ function routes(summaries: Map<string, ReviewSummary>): Route[] {
     description: SHOP_DESCRIPTION,
     priority: 0.9,
     jsonLd: { 'ld-breadcrumb': breadcrumbJsonLd(seo.url, [{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }]) },
+  })
+
+  list.push({
+    path: wires.path,
+    title: wires.title,
+    description: wires.description,
+    priority: 0.8,
+    jsonLd: { 'ld-breadcrumb': breadcrumbJsonLd(seo.url, [{ name: 'Home', path: '/' }, { name: wires.name, path: wires.path }]) },
   })
 
   for (const p of listed) {

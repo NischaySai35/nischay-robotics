@@ -6,6 +6,7 @@ import { listed, priceText, productPath } from '@/content/catalog'
 import { publishedDocs } from '@/content/docs'
 import { policies } from '@/content/policies'
 import { channels, company, contact, links } from '@/content/site'
+import { wires } from '@/content/wires'
 import { useWaitlist } from '@/lib/waitlistContext'
 
 const SOCIALS = channels.filter((c) => !['mail', 'whatsapp'].includes(c.icon))
@@ -97,6 +98,11 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link to={wires.path} className={linkCls}>
+                  {wires.name}: custom wires
+                </Link>
+              </li>
               <li>
                 <Link to="/software" className={linkCls}>
                   Tetrobot software

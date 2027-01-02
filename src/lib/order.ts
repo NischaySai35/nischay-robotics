@@ -3,6 +3,7 @@
 import { inr, productPath, store } from '@/content/catalog'
 import type { CatalogItem, Variant } from '@/content/catalog'
 import { contact, links, seo } from '@/content/site'
+import { servoPack, wires } from '@/content/wires'
 
 const wa = (lines: readonly string[]) => `${links.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`
 
@@ -45,3 +46,29 @@ export const whatsappAsk = (p: CatalogItem) => wa(['Hi, I have a question about:
 /** "Buying for a college, lab or company?" */
 export const whatsappQuotation = (p: CatalogItem, v?: Variant) =>
   wa(['Hi, I want a quotation for a college, lab or company.', ...productLines(p, v), '', 'Name: ', 'College / lab / company: ', 'Pin code: ', 'Quantity: '])
+
+/* -- Tetro-Wires ------------------------------------------------------------ */
+
+export type WireRequest = { a: string; b: string; pins: number; cm: number; qty: number; note: string }
+
+export const whatsappWire = (w: WireRequest) =>
+  wa([
+    'Hi, I want a custom wire:',
+    `Plugs: ${w.a} to ${w.b}`,
+    `Length: ${w.cm} cm`,
+    `Wires in the cable: ${w.pins}`,
+    `Pieces: ${w.qty}`,
+    ...(w.note.trim() ? [`Note: ${w.note.trim()}`] : []),
+    `Page: ${seo.url}${wires.path}`,
+    '',
+    'Name: ',
+    'Pin code: ',
+  ])
+
+export const whatsappPlugPhoto = wa(['Hi, I need a custom wire but I am not sure of the plug. Here is a photo:', ''])
+
+export const whatsappServoPack = wa(
+  servoPack.ready
+    ? ['Hi, I want to order:', `${servoPack.name}, ${servoPack.pack.toLowerCase()}${servoPack.priceText && ` (${servoPack.priceText})`}`, '', 'Length (15, 30 or 50 cm): ', 'Packs: ', 'Name: ', 'Pin code: ']
+    : [`Hi, please tell me when the ${servoPack.name} are ready.`, '', 'Length I need: ', 'How many cables: '],
+)

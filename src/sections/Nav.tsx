@@ -5,6 +5,7 @@ import { Link } from '@/components/ui/Link'
 import { ChannelIconView, DiscordIcon } from '@/components/ui/SocialIcons'
 import { inr, listed, productPath } from '@/content/catalog'
 import { announcement, channels, contact, links } from '@/content/site'
+import { wires } from '@/content/wires'
 import { useLocation } from '@/lib/router'
 import { scrollToTop } from '@/lib/scroll'
 import { useWaitlist } from '@/lib/waitlistContext'
@@ -298,7 +299,7 @@ function ProductsDropdown({ active }: { active: boolean }) {
       <Link
         to="/shop"
         aria-current={active ? 'page' : undefined}
-        className={`relative flex items-center gap-1 rounded-full px-3 py-2 text-[13px] font-medium transition-colors duration-300 xl:px-3.5 ${
+        className={`relative flex items-center gap-1 rounded-full px-2 py-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 xl:px-3 ${
           active ? 'text-onbrand' : 'text-chalk/65 hover:text-chalk'
         }`}
       >
@@ -347,6 +348,10 @@ const MOBILE_GROUPS = [
     ],
   },
   {
+    title: wires.name,
+    items: [{ path: wires.path, label: wires.line }],
+  },
+  {
     title: 'Shop',
     items: [
       { path: '/shop', label: 'All products' },
@@ -381,7 +386,7 @@ function NavLink({ path, label, on }: { path: string; label: string; on: boolean
       <Link
         to={path}
         aria-current={on ? 'page' : undefined}
-        className={`relative block rounded-full px-3 py-2 text-[13px] font-medium transition-colors duration-300 xl:px-3.5 ${
+        className={`relative block rounded-full px-2 py-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 xl:px-3 ${
           on ? 'text-onbrand' : 'text-chalk/65 hover:text-chalk'
         }`}
       >
@@ -440,7 +445,7 @@ export function Nav() {
 
       <div className="relative flex w-full justify-center px-4 pt-3 sm:pt-4">
         <nav
-          className={`glass-strong flex w-full max-w-6xl items-center justify-between gap-2 !rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`glass-strong flex w-full max-w-6xl items-center xl:max-w-7xl justify-between gap-2 !rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             scrolled ? 'nav-scrolled px-3 py-2 sm:px-4' : 'refract-soft px-4 py-2.5 sm:px-5 sm:py-3'
           }`}
         >
@@ -454,9 +459,10 @@ export function Nav() {
           </Link>
 
           {/* Desktop links */}
-          <ul className="relative z-10 hidden items-center gap-0.5 lg:flex xl:gap-1">
+          <ul className="relative z-10 hidden items-center lg:flex xl:gap-0.5">
             <NavLink path="/" label="Home" on={path === '/'} />
             <NavLink path="/tetrobot" label="TETROBOT" on={path === '/tetrobot' || path === '/how-it-works'} />
+            <NavLink path={wires.path} label={wires.name} on={path === wires.path} />
             <ProductsDropdown active={isShopPath(path)} />
             {AFTER_SHOP.map((item) => (
               <NavLink key={item.path} {...item} on={path === item.path || path.startsWith(`${item.path}/`)} />

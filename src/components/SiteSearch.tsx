@@ -15,6 +15,7 @@ import {
 import { availabilityLabel, categories, listed, priceText, productPath } from '@/content/catalog'
 import { policies } from '@/content/policies'
 import { faq, publishedDocs } from '@/content/docs'
+import { wires } from '@/content/wires'
 import { navigate } from '@/lib/router'
 import { pauseScroll, resumeScroll } from '@/lib/scroll'
 import { useWaitlist } from '@/lib/waitlistContext'
@@ -52,6 +53,8 @@ function buildIndex(): Entry[] {
       out.push({ title: s.label, group: p.label, to: `${p.path}#${s.id}` })
     }
   }
+
+  out.push({ title: `${wires.name}: custom wires and plugs`, group: 'Shop', keywords: 'cable connector jst xt30 xt60 servo st3215 so-101 length crimp', to: wires.path })
 
   for (const p of listed) {
     out.push({

@@ -28,6 +28,7 @@ import { Footer } from '@/sections/Footer'
 import { ShopPage } from '@/pages/Shop'
 import { ProductPage } from '@/pages/Product'
 import { PolicyPage } from '@/pages/Policy'
+import { WiresPage } from '@/pages/Wires'
 import { findProduct } from '@/content/catalog'
 import { findPolicy } from '@/content/policies'
 import { findDoc } from '@/content/docs'
@@ -86,6 +87,7 @@ function NotFound() {
 const ROUTES: Record<string, () => ReactNode> = {
   '/': () => <Home />,
   '/shop': () => <ShopPage />,
+  '/tetro-wires': () => <WiresPage />,
   '/modules': () => <ModulesPage />,
   '/shapes': () => <ShapesPage />,
   '/software': () => <TetrobotPage />,

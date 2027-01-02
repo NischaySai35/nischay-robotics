@@ -100,7 +100,7 @@
     "date": "2027-01-01"
   },
   "/shop": {
-    "hash": "de0b4efd7c2f9e67",
+    "hash": "e5a1167dfc662c56",
     "date": "2027-01-02"
   },
   "/shop/custom-tool-tips": {
@@ -182,6 +182,10 @@
   "/software": {
     "hash": "ce725ce48ff5f566",
     "date": "2027-01-01"
+  },
+  "/tetro-wires": {
+    "hash": "63cc967766d66171",
+    "date": "2027-01-02"
   },
   "/tetrobot": {
     "hash": "765cc3dfa47754e2",

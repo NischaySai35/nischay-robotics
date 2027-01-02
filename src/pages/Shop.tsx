@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { CompareTable, KitCards } from '@/components/shop/KitParts'
 import { ProductCard } from '@/components/shop/ShopParts'
+import { WiresCard } from '@/components/wires/WiresCard'
 import { useReviewSummaries } from '@/lib/reviews'
 import { Link } from '@/components/ui/Link'
 import { Reveal } from '@/components/ui/primitives'
@@ -221,6 +222,8 @@ export function ShopPage() {
             ) : (
               grid(shown)
             )}
+
+            <WiresCard />
 
             <p className="text-chalk/40 mt-12 text-[12px]">
               Before you buy:{' '}
